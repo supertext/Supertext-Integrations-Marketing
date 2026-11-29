@@ -1515,6 +1515,52 @@ async function addSiteExamples(strapi) {
   return true;
 }
 
+/**
+ * Shorter search titles (seo.metaTitle) for news whose title passes 70 characters, so search
+ * results don't cut them off. Only where no search title is set yet or it is the long one.
+ */
+const SHORT_NEWS_TITLES = {
+  'craft-1-1': {
+    en: 'Craft CMS: translate categories, global sets and SEOmatic',
+    de: 'Craft CMS: Kategorien, globale Sets und SEOmatic übersetzen',
+    fr: 'Craft CMS\u00a0: traduire catégories, ensembles globaux et SEOmatic',
+    it: 'Craft CMS: tradurre categorie, set globali e SEOmatic',
+  },
+  'hubspot-links-follow-the-language': { de: 'HubSpot übersetzen: Links, die der Sprache folgen' },
+  'new-languages-id-ro-th-vi': {
+    de: 'Neu: Indonesisch, Rumänisch, Thailändisch und Vietnamesisch',
+    fr: 'Nouveau\u00a0: indonésien, roumain, thaï et vietnamien',
+    it: 'Novità: indonesiano, rumeno, tailandese e vietnamita',
+  },
+  'wpml-strings': {
+    de: 'WPML-Strings mit Supertext übersetzen: WPForms, Gravity Forms',
+    fr: 'Traduire les chaînes WPML (WPForms, Gravity Forms) avec Supertext',
+    it: 'Tradurre le stringhe WPML (WPForms, Gravity Forms) con Supertext',
+  },
+  'plugin-updates-november-2026': {
+    fr: 'Plugins Supertext\u00a0: export XLIFF, choix de la langue et plus',
+    it: 'Plugin Supertext: esportazione XLIFF, scelta della lingua e altro',
+  },
+};
+
+async function shortNewsTitles(strapi) {
+  const docs = strapi.documents('api::article.article');
+  for (const [slug, titles] of Object.entries(SHORT_NEWS_TITLES)) {
+    for (const [locale, metaTitle] of Object.entries(titles)) {
+      const doc = await docs.findFirst({ locale, status: 'draft', filters: { slug }, populate: { seo: { populate: '*' } } });
+      if (!doc) continue;
+      const current = doc.seo?.metaTitle || '';
+      if (current && current.length <= 70) continue;
+      const live = await docs.findOne({ documentId: doc.documentId, locale, status: 'published', fields: ['updatedAt'] });
+      if (live && new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+      const seo = { metaTitle, metaDescription: doc.seo?.metaDescription ?? null, noIndex: doc.seo?.noIndex ?? false, ogImage: doc.seo?.ogImage?.id ?? null };
+      await docs.update({ documentId: doc.documentId, locale, data: { seo } });
+      if (live) await docs.publish({ documentId: doc.documentId, locale });
+    }
+  }
+  return true;
+}
+
 /** One news article from the seed, by slug, unless it exists (so a deleted one stays deleted after its update ran). */
 async function addNewsArticle(strapi, slug) {
   const ARTICLE = 'api::article.article';
@@ -1892,6 +1938,8 @@ const UPDATES = [
   },
   // Articles about Swiss Standard German and Swiss German: the site's own language versions as examples.
   { id: '2026-11-site-examples', run: addSiteExamples },
+  // News titles over 70 characters get a shorter search title.
+  { id: '2026-11-short-news-titles', run: shortNewsTitles },
 ];
 
 async function runContentUpdates(strapi) {
