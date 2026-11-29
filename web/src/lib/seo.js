@@ -1,4 +1,4 @@
-import { LOCALES, langTag, newsLocale, ogLocale } from './i18n';
+import { LOCALES, hreflangTag, hreflangs, newsLocale, ogLocale } from './i18n';
 import { DEFAULT_CARD } from './og-cards';
 
 export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -27,16 +27,17 @@ export const ORG = {
 /**
  * canonical + hreflang for a path that exists in `locales` (translated versions).
  * A locale without its own version shows the English text, so its canonical is the English page
- * (news: the parent language's article). hreflang keys are language tags (de-CH), paths use the
- * site's codes (/de-ch/).
+ * (news: the parent language's article). hreflang keys are language tags (de-CH, plus the de/fr
+ * catch-alls; none for Swiss German), paths use the site's codes (/de-ch/).
  * `path` is the part after the locale ('' for the start page, '/pricing', …).
  */
 export function alternates(locale, path, locales = LOCALES) {
   // An article in a regional variant is its parent language's (de-de shows de-ch's article).
   const parent = path.startsWith('/news/') ? newsLocale(locale) : null;
   const own = locales.includes(locale) ? locale : parent && locales.includes(parent) ? parent : 'en';
-  const languages = Object.fromEntries(locales.map((l) => [langTag(l), `/${l}${path}`]));
-  if (locales.includes('en')) languages['x-default'] = `/en${path}`;
+  // Swiss German pages carry no hreflang (Google has no code for them, hreflangTag), so they
+  // aren't part of the set; every other version lists the set without them.
+  const languages = hreflangTag(locale) ? hreflangs(locales, (l) => `/${l}${path}`) : {};
   return { canonical: `/${own}${path}`, languages };
 }
 

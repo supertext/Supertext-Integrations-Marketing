@@ -43,3 +43,20 @@ test('per-language texts (supertext.com menu, og:locale) find every site languag
     assert.match(ogLocale(l.code), /^[a-z]{2,3}_[A-Z]{2}$/, `${l.code}: og:locale`);
   }
 });
+
+test('hreflang: no Swiss German (Google has no code for it), de and fr catch-alls, x-default', async () => {
+  const { LOCALES, NEWS_LOCALES, hreflangs, hreflangTag } = await import('../src/lib/i18n.js');
+  const all = hreflangs(LOCALES, (l) => `/${l}`);
+  assert.equal(hreflangTag('gsw-zh'), null);
+  assert.ok(!Object.keys(all).some((tag) => tag.startsWith('gsw')));
+  assert.equal(all.de, '/de-de');
+  assert.equal(all.fr, '/fr-fr');
+  assert.equal(all['x-default'], '/en');
+  assert.equal(all['de-CH'], '/de-ch');
+  // Only Google's codes: ISO 639-1 language, optional ISO 3166-1 region.
+  for (const tag of Object.keys(all)) assert.match(tag, /^([a-z]{2}(-[A-Z]{2})?|x-default)$/);
+  // News exists in de-ch and fr-ch only: the catch-alls go there.
+  const news = hreflangs(NEWS_LOCALES, (l) => `/${l}`);
+  assert.equal(news.de, '/de-ch');
+  assert.equal(news.fr, '/fr-ch');
+});

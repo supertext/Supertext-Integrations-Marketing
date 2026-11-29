@@ -1,9 +1,12 @@
-import { LOCALES, NEWS_LOCALES, langTag } from '@/lib/i18n';
+import { LOCALES, NEWS_LOCALES, hreflangTag, hreflangs } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
 import { listAll } from '@/lib/strapi';
 
 // Built on request (the CMS isn't reachable during the build); Strapi responses are cached for a minute.
 export const dynamic = 'force-dynamic';
+
+/** hreflang alternates for a URL; Swiss German URLs have none (see hreflangTag). */
+const alternatesFor = (code, languages) => (hreflangTag(code) ? { alternates: { languages } } : {});
 
 /** Every page and integration in each language it's translated into, with hreflang alternates. */
 export default async function sitemap() {
@@ -15,8 +18,7 @@ export default async function sitemap() {
     for (const slug of slugs) {
       const suffix = path === '/pages' && slug === 'home' ? '' : `${base}/${slug}`;
       const locales = LOCALES.filter((l) => perLocale[l].some((d) => d.slug === slug));
-      const languages = Object.fromEntries(locales.map((l) => [langTag(l), `${SITE_URL}/${l}${suffix}`]));
-      if (locales.includes('en')) languages['x-default'] = `${SITE_URL}/en${suffix}`;
+      const languages = hreflangs(locales, (l) => `${SITE_URL}/${l}${suffix}`);
       for (const l of locales) {
         const doc = perLocale[l].find((d) => d.slug === slug);
         entries.push({
@@ -24,32 +26,31 @@ export default async function sitemap() {
           lastModified: doc?.updatedAt,
           changeFrequency: 'weekly',
           priority: suffix === '' ? 1 : base ? 0.7 : 0.8,
-          alternates: { languages },
+          ...alternatesFor(l, languages),
         });
         // The integration's XLIFF and HTML export page.
         if (base && doc?.fileFormats) {
           const files = Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, `${v}/files`]));
-          entries.push({ url: `${SITE_URL}/${l}${suffix}/files`, lastModified: doc.updatedAt, changeFrequency: 'monthly', priority: 0.6, alternates: { languages: files } });
+          entries.push({ url: `${SITE_URL}/${l}${suffix}/files`, lastModified: doc.updatedAt, changeFrequency: 'monthly', priority: 0.6, ...alternatesFor(l, files) });
         }
       }
     }
   }
   // News: the list in every language, each article in the languages it's translated into.
-  const newsLanguages = Object.fromEntries([...LOCALES.map((l) => [langTag(l), `${SITE_URL}/${l}/news`]), ['x-default', `${SITE_URL}/en/news`]]);
-  for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/news`, changeFrequency: 'weekly', priority: 0.6, alternates: { languages: newsLanguages } });
+  const newsLanguages = hreflangs(LOCALES, (l) => `${SITE_URL}/${l}/news`);
+  for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/news`, changeFrequency: 'weekly', priority: 0.6, ...alternatesFor(l, newsLanguages) });
   // Articles only in the languages with news of their own (the regional variants show those).
   const articles = Object.fromEntries(await Promise.all(NEWS_LOCALES.map(async (l) => [l, (await listAll('/articles', l, ['slug', 'updatedAt', 'date'])).filter((a) => !a.date || new Date(a.date) <= new Date())])));
   for (const slug of new Set(Object.values(articles).flat().map((a) => a.slug))) {
     const locales = NEWS_LOCALES.filter((l) => articles[l].some((a) => a.slug === slug));
-    const languages = Object.fromEntries(locales.map((l) => [langTag(l), `${SITE_URL}/${l}/news/${slug}`]));
-    if (locales.includes('en')) languages['x-default'] = `${SITE_URL}/en/news/${slug}`;
+    const languages = hreflangs(locales, (l) => `${SITE_URL}/${l}/news/${slug}`);
     for (const l of locales) {
       const doc = articles[l].find((a) => a.slug === slug);
       entries.push({ url: `${SITE_URL}/${l}/news/${slug}`, lastModified: doc?.updatedAt, changeFrequency: 'monthly', priority: 0.5, alternates: { languages } });
     }
   }
   // The support page is part of the website (not the CMS) and exists in every language.
-  const languages = Object.fromEntries([...LOCALES.map((l) => [langTag(l), `${SITE_URL}/${l}/support`]), ['x-default', `${SITE_URL}/en/support`]]);
-  for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/support`, changeFrequency: 'monthly', priority: 0.5, alternates: { languages } });
+  const languages = hreflangs(LOCALES, (l) => `${SITE_URL}/${l}/support`);
+  for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/support`, changeFrequency: 'monthly', priority: 0.5, ...alternatesFor(l, languages) });
   return entries;
 }

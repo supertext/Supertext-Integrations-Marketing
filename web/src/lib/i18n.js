@@ -31,8 +31,36 @@ export const cmsLocale = (code, forNews = false) => {
   const row = siteLanguage(code);
   return forNews && row.news ? siteLanguage(row.news).cms : row.cms;
 };
-/** Language tag for html lang and hreflang. */
+/** Language tag for html lang (hreflang: hreflangTag). */
 export const langTag = (code) => siteLanguage(code).lang;
+/**
+ * hreflang tag of a site language, or null. Google takes only ISO 639-1 languages (and ISO 3166-1
+ * regions), so Swiss German (gsw, and its dialect subtags) gets none: its pages stay indexed under
+ * their own address and canonical, but aren't offered to searchers as an alternate version.
+ */
+export const hreflangTag = (code) => {
+  const { lang } = siteLanguage(code);
+  return lang.startsWith('gsw') ? null : lang;
+};
+/** Catch-alls for German and French speakers outside the listed countries: the first version there is. */
+const HREFLANG_FALLBACKS = { de: ['de-de', 'de-ch'], fr: ['fr-fr', 'fr-ch'] };
+/**
+ * hreflang → address for the versions in `locales`; `url(code)` builds the address. Adds `de`
+ * and `fr` (HREFLANG_FALLBACKS) and x-default (English).
+ */
+export function hreflangs(locales, url) {
+  const out = {};
+  for (const code of locales) {
+    const tag = hreflangTag(code);
+    if (tag) out[tag] = url(code);
+  }
+  for (const [tag, order] of Object.entries(HREFLANG_FALLBACKS)) {
+    const code = order.find((c) => locales.includes(c));
+    if (code && !out[tag]) out[tag] = url(code);
+  }
+  if (locales.includes('en')) out['x-default'] = url('en');
+  return out;
+}
 /** Locale for dates and numbers: the language's country (Swiss formats where Switzerland is meant). */
 export const formatLocale = (code) => {
   const { lang } = siteLanguage(code);

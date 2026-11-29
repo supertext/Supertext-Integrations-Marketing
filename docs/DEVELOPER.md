@@ -104,7 +104,7 @@ The plugin isn't on npm. `cms/scripts/fetch-plugin.sh` clones [Strapi-Supertext-
 
 ## Languages
 
-One table in `web/src/lib/i18n.js` (`SITE_LANGUAGES`) describes each site language: its path code (`de-ch`), Strapi locale (`de`), language tag (`de-CH`, used for `<html lang>` and hreflang), name in the language menu (Supertext's list names, in the language itself), its reviewed interface table (`strings`) or, for the regional variants, `news` (whose articles its news pages show). `strapi()` in `web/src/lib/strapi.js` maps the path code to the Strapi locale (news to the parent's), so pages pass the site code. Dates and numbers use `formatLocale()` (de-DE, de-AT, fr-FR; Swiss formats otherwise).
+One table in `web/src/lib/i18n.js` (`SITE_LANGUAGES`) describes each site language: its path code (`de-ch`), Strapi locale (`de`), language tag (`de-CH`, used for `<html lang>` and, except for Swiss German, hreflang), name in the language menu (Supertext's list names, in the language itself), its reviewed interface table (`strings`) or, for the regional variants, `news` (whose articles its news pages show). `strapi()` in `web/src/lib/strapi.js` maps the path code to the Strapi locale (news to the parent's), so pages pass the site code. Dates and numbers use `formatLocale()` (de-DE, de-AT, fr-FR; Swiss formats otherwise).
 
 | Site | Strapi | Supertext target | Interface texts | News |
 | --- | --- | --- | --- | --- |
@@ -115,6 +115,8 @@ One table in `web/src/lib/i18n.js` (`SITE_LANGUAGES`) describes each site langua
 | `fr-ch` | `fr` | `fr-CH` | code (reviewed) | own |
 | `fr-fr` | `fr-FR` | `fr-FR` | CMS | `fr-ch`'s |
 | `it` | `it` | `it-CH` | code (reviewed) | own |
+
+**hreflang** (`hreflangs()` in `web/src/lib/i18n.js`, used by `alternates()` in `seo.js` and the sitemap): Google accepts only ISO 639-1 languages with an optional ISO 3166-1 region, so Swiss German (`gsw`, let alone `gsw-u-sd-chzh`) has no tag. Its pages carry no hreflang and aren't listed as alternates; they stay indexed under their own address and canonical, and the language menu links to them. `de` and `fr` are catch-alls for German and French speakers elsewhere (de-de and fr-fr, or de-ch and fr-ch where only those exist, as for news); `x-default` is English.
 
 The Strapi locales are created on start (`cms/src/index.js` → `LOCALES`, through the i18n service, since the admin form only accepts codes from Strapi's ISO list, which lacks the Swiss German dialects); the plugin's `locales` in `cms/config/plugins.js` maps them to Supertext codes. To add a language: a row in `SITE_LANGUAGES`, `LOCALES`, the plugin mapping, `TARGETS` in `translate-site.js` (and `WITHOUT_NEWS` if it gets no news), `SITE_CODES` in `cms/src/site-languages.js`, and the language menu's groups (`LanguageSwitcher.js`). `web/test/i18n.test.mjs` checks the table.
 

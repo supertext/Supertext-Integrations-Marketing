@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SEO: hreflang no longer lists Swiss German (`gsw-u-sd-chzh` and `gsw-u-sd-chbe` aren't codes Google accepts; the dialect pages stay indexed on their own), and gets `de` and `fr` catch-alls for German and French speakers outside Switzerland, Germany, Austria and France.
 - New languages: German (Germany) `/de-de/`, German (Austria) `/de-at/`, Swiss German (Zurich) `/gsw-zh/` and (Bern) `/gsw-be/`, French (France) `/fr-fr/`, translated from English by the CMS's Supertext plugin (pages, integrations, plans, roadmap, menus and interface texts; news shows the Swiss version). German and French in Switzerland moved to `/de-ch/` and `/fr-ch/`; `/de/…` and `/fr/…` redirect permanently for two weeks. The language menu groups the variants; hreflang uses language tags (de-CH); dates and numbers follow each variant.
 - First review of the new languages: German (Germany) and (Austria) use ß, „“ and no Swiss words (*innerhalb von* instead of *innert*); French (France) says *boutiques en ligne*. Both are derived from the reviewed Swiss wording, so they match it everywhere. The Swiss German dialects now differ clearly (Bernese *Dir*, *viu*, *nid*, *u*; Zurich *Sie*, *vill*, *nöd*, *und*): interface, menus, home, integrations and pricing pages are written by hand, the rest is translated from the reviewed German (Switzerland) version instead of English.
 - Fixed right after: supertext.com's menu and og:locale fell back to English on the new addresses; both now go by the base language (`baseLanguage()`, `ogLocale()`).
