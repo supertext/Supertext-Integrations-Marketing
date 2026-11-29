@@ -6,14 +6,16 @@
 // of Supertext's own list, written in the language itself). `strings` names a reviewed table
 // below; languages without one get their interface texts from the CMS (Supertext translations,
 // lib/interface-texts.js). `news` is the site language whose articles the news pages show: the
-// regional variants have no news of their own.
+// regional variants have no news of their own. `noindex` keeps a language out of search engines
+// (the Swiss German dialects, November 2026: machine translations, and Google has no search
+// language for them); its pages stay reachable from the language menu.
 export const SITE_LANGUAGES = [
   { code: 'en', cms: 'en', lang: 'en', name: 'English', strings: 'en' },
   { code: 'de-ch', cms: 'de', lang: 'de-CH', name: 'Deutsch (Schweiz)', strings: 'de' },
   { code: 'de-de', cms: 'de-DE', lang: 'de-DE', name: 'Deutsch (Deutschland)', news: 'de-ch' },
   { code: 'de-at', cms: 'de-AT', lang: 'de-AT', name: 'Deutsch (Österreich)', news: 'de-ch' },
-  { code: 'gsw-zh', cms: 'gsw-u-sd-chzh', lang: 'gsw-u-sd-chzh', name: 'Schweizerdeutsch (Zürich)', news: 'de-ch' },
-  { code: 'gsw-be', cms: 'gsw-u-sd-chbe', lang: 'gsw-u-sd-chbe', name: 'Schweizerdeutsch (Bern)', news: 'de-ch' },
+  { code: 'gsw-zh', cms: 'gsw-u-sd-chzh', lang: 'gsw-u-sd-chzh', name: 'Schweizerdeutsch (Zürich)', news: 'de-ch', noindex: true },
+  { code: 'gsw-be', cms: 'gsw-u-sd-chbe', lang: 'gsw-u-sd-chbe', name: 'Schweizerdeutsch (Bern)', news: 'de-ch', noindex: true },
   { code: 'fr-ch', cms: 'fr', lang: 'fr-CH', name: 'Français (Suisse)', strings: 'fr' },
   { code: 'fr-fr', cms: 'fr-FR', lang: 'fr-FR', name: 'Français (France)', news: 'fr-ch' },
   { code: 'it', cms: 'it', lang: 'it', name: 'Italiano', strings: 'it' },
@@ -74,6 +76,10 @@ export const baseLanguage = (code) => {
 };
 /** Open Graph locale (language_TERRITORY): en_US, de_CH, de_DE, gsw_CH, fr_FR … */
 export const ogLocale = (code) => (code === 'en' ? 'en_US' : formatLocale(code).replace('-', '_'));
+/** Whether search engines may index a site language's pages (see `noindex` above). */
+export const indexedLanguage = (code) => !siteLanguage(code).noindex;
+/** Site languages search engines may index: the sitemap lists these only. */
+export const INDEXED_LOCALES = SITE_LANGUAGES.filter((l) => !l.noindex).map((l) => l.code);
 /** Site languages with news of their own (the others show these articles). */
 export const NEWS_LOCALES = SITE_LANGUAGES.filter((l) => !l.news).map((l) => l.code);
 /** The site language whose article a news page shows (itself, or de-ch / fr-ch). */

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Markdown from '@/components/Markdown';
 import Mark from '@/components/Mark';
 import { getIntegration, mediaUrl, translatedLocales } from '@/lib/strapi';
-import { JsonLd, SITE_URL, alternates, indexingAllowed, brandTitle, metaDescription, social } from '@/lib/seo';
+import { JsonLd, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
 import { format, isLocale } from '@/lib/i18n';
 import { localizeVersions } from '@/lib/versions';
 import { ogCard } from '@/lib/og-cards';
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: title },
     description,
     alternates: alt,
-    robots: indexingAllowed() ? undefined : { index: false, follow: true },
+    robots: robotsFor(locale),
     ...social({ title, description, path: alt.canonical, locale, image: ogCard(item.repo) || mediaUrl(item.screenshot) }),
   };
 }
@@ -48,6 +48,7 @@ export default async function FilesPage({ params }) {
     '@graph': [
       {
         '@type': 'HowTo',
+        ...translatedBy(locale),
         name: `${kicker} ${item.system}`,
         description: item.fileIntro,
         step: [

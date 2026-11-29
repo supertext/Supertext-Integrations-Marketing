@@ -60,3 +60,10 @@ test('hreflang: no Swiss German (Google has no code for it), de and fr catch-all
   assert.equal(news.de, '/de-ch');
   assert.equal(news.fr, '/fr-ch');
 });
+
+test('the Swiss German dialects are kept out of search, everything else is indexed', async () => {
+  const { INDEXED_LOCALES, LOCALES, indexedLanguage } = await import('../src/lib/i18n.js');
+  assert.equal(indexedLanguage('gsw-zh'), false);
+  assert.equal(indexedLanguage('gsw-be'), false);
+  assert.deepEqual(INDEXED_LOCALES, LOCALES.filter((l) => !l.startsWith('gsw')));
+});

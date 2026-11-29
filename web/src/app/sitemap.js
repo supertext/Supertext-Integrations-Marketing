@@ -1,4 +1,4 @@
-import { LOCALES, NEWS_LOCALES, hreflangTag, hreflangs } from '@/lib/i18n';
+import { INDEXED_LOCALES as LOCALES, NEWS_LOCALES, hreflangTag, hreflangs } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
 import { listAll } from '@/lib/strapi';
 
@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 /** hreflang alternates for a URL; Swiss German URLs have none (see hreflangTag). */
 const alternatesFor = (code, languages) => (hreflangTag(code) ? { alternates: { languages } } : {});
 
-/** Every page and integration in each language it's translated into, with hreflang alternates. */
+/** Every page and integration in each language it's translated into, with hreflang alternates.
+ * Languages kept out of search (the Swiss German dialects) aren't listed: INDEXED_LOCALES. */
 export default async function sitemap() {
   const entries = [];
   for (const [path, base] of [['/pages', ''], ['/integrations', '/integrations']]) {

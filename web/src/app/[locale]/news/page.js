@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import NewsCard from '@/components/NewsCard';
 import { getArticles, getIntegrations, imageProps, mediaUrl } from '@/lib/strapi';
 import { articleHref, isLocale, langTag, LOCALES } from '@/lib/i18n';
-import { JsonLd, SITE_URL, alternates, indexingAllowed, social } from '@/lib/seo';
+import { JsonLd, SITE_URL, alternates, social, robotsFor, translatedBy } from '@/lib/seo';
 import { getStrings } from '@/lib/interface-texts';
 
 const CATEGORIES = ['plugins', 'guides', 'website', 'roadmap'];
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: t.newsMetaTitle },
     description: t.newsMetaDescription,
     alternates: { ...alt, types: { 'application/rss+xml': `${SITE_URL}/${locale}/news/feed.xml` } },
-    robots: indexingAllowed() ? undefined : { index: false, follow: true },
+    robots: robotsFor(locale),
     ...social({ title: t.newsMetaTitle, description: t.newsMetaDescription, path: alt.canonical, locale }),
   };
 }
@@ -36,6 +36,7 @@ export default async function NewsPage({ params, searchParams }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
+    ...translatedBy(locale),
     name: t.newsTitle,
     url: `${SITE_URL}/${locale}/news`,
     inLanguage: langTag(locale),

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Blocks from '@/components/Blocks';
 import { getPage, mediaUrl, translatedLocales } from './strapi';
 import { isLocale } from './i18n';
-import { JsonLd, alternates, brandTitle, indexingAllowed, metaDescription, social } from './seo';
+import { JsonLd, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from './seo';
 import { getStrings } from './interface-texts';
 
 const pathOf = (slug) => (slug === 'home' ? '' : `/${slug}`);
@@ -23,7 +23,7 @@ export async function pageMetadata(slug, locale) {
   return {
     title: titleOf(title),
     description,
-    robots: seo.noIndex || !indexingAllowed() ? { index: false, follow: !seo.noIndex } : undefined,
+    robots: robotsFor(locale, seo.noIndex),
     alternates: alt,
     ...social({ title, description, path: alt.canonical, locale, image: mediaUrl(seo.ogImage) }),
   };
@@ -41,12 +41,13 @@ export const plainText = (md = '') =>
     .join(' ');
 
 /** FAQ blocks as schema.org FAQPage, so search and answer engines can quote them. */
-export function faqJsonLd(blocks) {
+export function faqJsonLd(blocks, locale = 'en') {
   const items = (blocks || []).filter((b) => b.__component === 'blocks.faq').flatMap((b) => b.items || []);
   if (!items.length) return null;
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    ...translatedBy(locale),
     mainEntity: items.map((i) => ({ '@type': 'Question', name: i.question, acceptedAnswer: { '@type': 'Answer', text: plainText(i.answer) } })),
   };
 }
@@ -56,7 +57,7 @@ export async function CmsPage({ slug, locale, searchParams }) {
   if (!isLocale(locale)) notFound();
   const page = await getPage(slug, locale);
   if (!page) notFound();
-  const faq = faqJsonLd(page.blocks);
+  const faq = faqJsonLd(page.blocks, locale);
   return (
     <>
       {faq && <JsonLd data={faq} />}

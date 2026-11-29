@@ -2,7 +2,7 @@ import Link from 'next/link';
 import IntegrationCard from './IntegrationCard';
 import Mark from './Mark';
 import Markdown from './Markdown';
-import { JsonLd, SITE_URL } from '@/lib/seo';
+import { JsonLd, SITE_URL, translatedBy } from '@/lib/seo';
 import { format } from '@/lib/i18n';
 import { plainText } from '@/lib/page';
 
@@ -40,12 +40,14 @@ export default function PlannedIntegration({ item, locale, t, all, requests = 0 
     '@graph': [
       {
         '@type': 'FAQPage',
+        ...translatedBy(locale),
         mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plainText(a) } })),
       },
       ...(steps.length
         ? [
             {
               '@type': 'HowTo',
+              ...translatedBy(locale),
               name: format(t, 'plannedUntilTitle', system),
               description: plainText(lead),
               step: steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),

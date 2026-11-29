@@ -14,7 +14,7 @@ import VideoPlayer from '@/components/VideoPlayer';
 import { posterFor, youtubeId } from '@/lib/video';
 import { getArticles, getIntegration, getIntegrations, getRequestCounts, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { ogCard } from '@/lib/og-cards';
-import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDescription, social } from '@/lib/seo';
+import { JsonLd, ORG, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
 import { plainText } from '@/lib/page';
 import { faqJsonLd } from '@/lib/page';
 import { localizeVersions } from '@/lib/versions';
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: title },
     description,
     alternates: alt,
-    robots: item.seo?.noIndex || !indexingAllowed() ? { index: false, follow: !item.seo?.noIndex } : undefined,
+    robots: robotsFor(locale, item.seo?.noIndex),
     ...social({ title, description, path: alt.canonical, locale, image }),
   };
 }
@@ -121,6 +121,7 @@ export default async function IntegrationPage({ params }) {
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
         publisher: ORG,
+        ...translatedBy(locale),
         dateModified: item.updatedAt,
       },
       {
@@ -133,7 +134,7 @@ export default async function IntegrationPage({ params }) {
       },
     ],
   };
-  const faq = faqJsonLd(item.blocks);
+  const faq = faqJsonLd(item.blocks, locale);
   const docs = item.repo ? `https://github.com/${item.repo}/blob/main/docs` : null;
 
   return (

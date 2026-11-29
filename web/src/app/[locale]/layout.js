@@ -7,7 +7,7 @@ import Footer from '@/components/Footer';
 import PreviewListener from '@/components/PreviewListener';
 import { getGlobal } from '@/lib/strapi';
 import { LOCALES, isLocale, langTag } from '@/lib/i18n';
-import { JsonLd, ORG, SITE_URL, indexingAllowed, metaDescription } from '@/lib/seo';
+import { JsonLd, ORG, SITE_URL, metaDescription, robotsFor, translatedBy } from '@/lib/seo';
 import '../globals.css';
 import { getStrings } from '@/lib/interface-texts';
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }) {
       ],
       apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
     },
-    robots: indexingAllowed() ? undefined : { index: false, follow: true },
+    robots: robotsFor(locale),
     // Search engines' ownership checks (meta tag method): GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION.
     verification: {
       ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION.split(',').map((s) => s.trim()) }),
@@ -64,6 +64,7 @@ export default async function LocaleLayout({ children, params }) {
                 name: 'Supertext integrations',
                 inLanguage: langTag(locale),
                 publisher: { '@id': ORG['@id'] },
+                ...translatedBy(locale),
               },
             ],
           }}

@@ -6,7 +6,7 @@ import Markdown from '@/components/Markdown';
 import NewsCard, { articleSystems, newsDate } from '@/components/NewsCard';
 import SectionHead from '@/components/blocks/SectionHead';
 import { getArticle, getArticles, getIntegrations, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
-import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDescription, social } from '@/lib/seo';
+import { JsonLd, ORG, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
 import { articleHref, isLocale, langTag, newsLocale } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: brandTitle(title) },
     description,
     alternates: alt,
-    robots: seo.noIndex || !indexingAllowed() ? { index: false, follow: !seo.noIndex } : undefined,
+    robots: robotsFor(locale, seo.noIndex),
     ...base,
     openGraph: { ...base.openGraph, type: 'article', publishedTime: article.date },
   };
@@ -33,10 +33,11 @@ export async function generateMetadata({ params }) {
 export default async function ArticlePage({ params }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const [article, articles, integrations] = await Promise.all([
+  const [article, articles, integrations, versions] = await Promise.all([
     getArticle(slug, locale),
     getArticles(locale, 20),
     getIntegrations(locale).catch(() => []),
+    translatedLocales('/articles', slug).catch(() => []),
   ]);
   if (!article) notFound();
   const t = await getStrings(locale);
@@ -56,6 +57,8 @@ export default async function ArticlePage({ params }) {
         datePublished: article.date,
         dateModified: article.updatedAt || article.date,
         inLanguage: langTag(newsLocale(locale)),
+        // Translated from English, unless the article was written in its language (no English version).
+        ...translatedBy(newsLocale(locale), versions.includes('en')),
         mainEntityOfPage: pageUrl,
         ...(cover && { image: [cover.src] }),
         author: { '@type': 'Organization', name: 'Supertext', url: ORG.url },

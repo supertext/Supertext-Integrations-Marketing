@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import SupportForm from '@/components/SupportForm';
 import { getIntegrations, hasPlugin } from '@/lib/strapi';
 import { isLocale, LOCALES } from '@/lib/i18n';
-import { alternates, indexingAllowed, social } from '@/lib/seo';
+import { alternates, social, robotsFor } from '@/lib/seo';
 import { getStrings } from '@/lib/interface-texts';
 
 export async function generateMetadata({ params }) {
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
     title: { absolute: t.supportMetaTitle },
     description: t.supportMetaDescription,
     alternates: alt,
-    robots: indexingAllowed() ? undefined : { index: false, follow: true },
+    robots: robotsFor(locale),
     ...social({ title: t.supportMetaTitle, description: t.supportMetaDescription, path: alt.canonical, locale }),
   };
 }

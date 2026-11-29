@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SEO: the Swiss German dialect pages (`/gsw-zh/`, `/gsw-be/`) are `noindex, follow` and no longer in the sitemap; they stay in the language menu.
+- Structured data: every page in a language other than English names Supertext as its `translator` (schema.org).
 - SEO: the CMS's address (admin, API) answers with `X-Robots-Tag: noindex, nofollow` and has a `robots.txt`, so it stays out of search; the uploads (images the site shows) stay indexable.
 - Fixed: links in the machine-translated regional pages that pointed nowhere (translated slugs such as `/de-de/integrations/claude-chatgpt-und-copilot`, `/sdk` without a language), and headings that came back one level too high (several H1s on the Swiss German *Swiss German* page). The translation now puts back link targets the English text doesn't have, and the existing versions were repaired once.
 - SEO: news cards, news links in texts, the RSS feed and structured data on the regional variants point to the article's canonical address (`/de-ch/news/…` instead of `/de-de/news/…`); `inLanguage` uses language tags.

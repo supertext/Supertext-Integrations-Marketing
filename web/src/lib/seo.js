@@ -1,4 +1,4 @@
-import { LOCALES, hreflangTag, hreflangs, newsLocale, ogLocale } from './i18n';
+import { LOCALES, hreflangTag, hreflangs, indexedLanguage, newsLocale, ogLocale } from './i18n';
 import { DEFAULT_CARD } from './og-cards';
 
 export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -8,6 +8,13 @@ export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replac
  * (set it once the site runs on its real domain with final prices).
  */
 export const indexingAllowed = () => process.env.ALLOW_INDEXING === 'true';
+
+/**
+ * robots metadata for a page: noindex (links still followed) before launch, in languages kept out
+ * of search (indexedLanguage) and where the CMS entry says so (`noIndex`, then nofollow too).
+ */
+export const robotsFor = (locale, noIndex = false) =>
+  noIndex || !indexingAllowed() || !indexedLanguage(locale) ? { index: false, follow: !noIndex } : undefined;
 
 export const ORG = {
   '@type': 'Organization',
@@ -40,6 +47,14 @@ export function alternates(locale, path, locales = LOCALES) {
   const languages = hreflangTag(locale) ? hreflangs(locales, (l) => `/${l}${path}`) : {};
   return { canonical: `/${own}${path}`, languages };
 }
+
+/**
+ * schema.org `translator` for structured data: every language but English is a translation of the
+ * English site, made with Supertext. `original: false` for a text written in that language (news
+ * articles without an English version).
+ */
+export const translatedBy = (locale, original = true) =>
+  locale === 'en' || !original ? {} : { translator: { '@id': ORG['@id'] } };
 
 /** "Title | Supertext", without the suffix when that would pass the ~60 characters search results show. */
 export function brandTitle(title, max = 60) {
