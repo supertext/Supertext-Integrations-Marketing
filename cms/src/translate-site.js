@@ -257,7 +257,9 @@ async function translateSite(strapi) {
   const save = () => store.set({ key: 'autoTranslations', value: state });
   await refreshRegional(store, state, save);
   let translated = 0;
-  if (!strapi.plugin('supertext').service('translator').status().configured) return reviewTranslations(strapi, state, save);
+  // Reviewed wording for what is translated already first (quick, no API calls), then the rest.
+  await reviewTranslations(strapi, state, save);
+  if (!strapi.plugin('supertext').service('translator').status().configured) return;
 
   for (const uid of TYPES) {
     const entries = await strapi.documents(uid).findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
