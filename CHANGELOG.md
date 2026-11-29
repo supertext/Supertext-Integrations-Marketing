@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The footer of German (Germany), German (Austria), Swiss German (Zurich and Bern) and French (France) says the page was translated automatically from English with Supertext.
 - SEO: the Swiss German dialect pages (`/gsw-zh/`, `/gsw-be/`) are `noindex, follow` and no longer in the sitemap; they stay in the language menu.
 - Structured data: every page in a language other than English names Supertext as its `translator` (schema.org).
 - SEO: the CMS's address (admin, API) answers with `X-Robots-Tag: noindex, nofollow` and has a `robots.txt`, so it stays out of search; the uploads (images the site shows) stay indexable.

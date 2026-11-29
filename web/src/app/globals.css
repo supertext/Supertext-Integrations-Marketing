@@ -380,6 +380,8 @@ button { font: inherit; }
 .footer a:hover { color: var(--mint); }
 .footer a:hover { color: var(--dark-green); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid #ffffff33; padding-top: 24px; font-size: 13px; color: #eef2f1; }
+.footer-translated { margin: 0 0 16px; font-size: 13px; color: #eef2f1; }
+.footer-translated a { color: inherit; text-decoration: underline; }
 .footer .lang-select { width: fit-content; background: transparent; color: var(--solid-white); border-color: #ffffffaa; }
 .footer .lang-select option { color: #000; }
 @media (max-width: 960px) { .footer-cols { grid-template-columns: repeat(2, 1fr); } .footer-brand { grid-column: 1 / -1; } .footer { border-radius: 24px 24px 0 0; } }

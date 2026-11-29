@@ -239,6 +239,7 @@
   "language": "Language",
   "previewMode": "Preview: you are seeing unpublished changes.",
   "exitPreview": "Exit preview",
+  "machineTranslated": "This page was translated automatically from English with [Supertext](https://www.supertext.com).",
   "noResults": "No integrations in this category yet.",
   "searchLabel": "Search integrations",
   "searchPlaceholder": "Search integrations, e.g. WordPress, shop, PHP",
