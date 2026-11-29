@@ -6,9 +6,10 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PreviewListener from '@/components/PreviewListener';
 import { getGlobal } from '@/lib/strapi';
-import { LOCALES, isLocale, strings } from '@/lib/i18n';
+import { LOCALES, isLocale, langTag } from '@/lib/i18n';
 import { JsonLd, ORG, SITE_URL, indexingAllowed, metaDescription } from '@/lib/seo';
 import '../globals.css';
+import { getStrings } from '@/lib/interface-texts';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Stand-in for ABC Ginto Nord (the neo heading font) until its files are added.
@@ -46,10 +47,10 @@ export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [{ isEnabled: preview }, global] = await Promise.all([draftMode(), getGlobal(locale).catch(() => null)]);
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const strapiOrigin = (process.env.STRAPI_PUBLIC_URL || process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
   return (
-    <html lang={locale} className={`${inter.variable} ${archivo.variable}`}>
+    <html lang={langTag(locale)} className={`${inter.variable} ${archivo.variable}`}>
       <body>
         <JsonLd
           data={{

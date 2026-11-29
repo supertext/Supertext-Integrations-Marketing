@@ -15,3 +15,23 @@ test('every language has the same keys, placeholders and links as English', () =
     }
   }
 });
+
+test('the CMS translates the current English texts (cms/src/seed/interface-texts.json)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const seed = JSON.parse(await readFile(new URL('../../cms/src/seed/interface-texts.json', import.meta.url), 'utf8'));
+  assert.deepEqual(seed, STRING_TABLES.en, 'run node web/scripts/export-interface-texts.mjs');
+});
+
+test('site languages: unique codes, existing tables, news from a language with news', async () => {
+  const { SITE_LANGUAGES, NEWS_LOCALES, formatLocale, LOCALE_PREFIX } = await import('../src/lib/i18n.js');
+  const codes = SITE_LANGUAGES.map((l) => l.code);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.equal(new Set(SITE_LANGUAGES.map((l) => l.cms)).size, codes.length, 'one CMS locale per site language');
+  for (const l of SITE_LANGUAGES) {
+    if (l.strings) assert.ok(STRING_TABLES[l.strings], `${l.code}: table ${l.strings}`);
+    if (l.news) assert.ok(NEWS_LOCALES.includes(l.news), `${l.code}: news from ${l.news}`);
+    assert.doesNotThrow(() => new Intl.DateTimeFormat(formatLocale(l.code)), `${l.code}: date format`);
+    assert.equal(`/${l.code}/pricing`.match(LOCALE_PREFIX)?.[1], l.code);
+  }
+  assert.equal('/de/pricing'.match(LOCALE_PREFIX)?.[1], 'de', 'old addresses are recognised too');
+});

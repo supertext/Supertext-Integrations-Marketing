@@ -1,4 +1,4 @@
-import { LOCALES } from '@/lib/i18n';
+import { LOCALES, NEWS_LOCALES, langTag } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
 import { listAll } from '@/lib/strapi';
 
@@ -15,7 +15,7 @@ export default async function sitemap() {
     for (const slug of slugs) {
       const suffix = path === '/pages' && slug === 'home' ? '' : `${base}/${slug}`;
       const locales = LOCALES.filter((l) => perLocale[l].some((d) => d.slug === slug));
-      const languages = Object.fromEntries(locales.map((l) => [l, `${SITE_URL}/${l}${suffix}`]));
+      const languages = Object.fromEntries(locales.map((l) => [langTag(l), `${SITE_URL}/${l}${suffix}`]));
       if (locales.includes('en')) languages['x-default'] = `${SITE_URL}/en${suffix}`;
       for (const l of locales) {
         const doc = perLocale[l].find((d) => d.slug === slug);
@@ -35,12 +35,13 @@ export default async function sitemap() {
     }
   }
   // News: the list in every language, each article in the languages it's translated into.
-  const newsLanguages = Object.fromEntries([...LOCALES.map((l) => [l, `${SITE_URL}/${l}/news`]), ['x-default', `${SITE_URL}/en/news`]]);
+  const newsLanguages = Object.fromEntries([...LOCALES.map((l) => [langTag(l), `${SITE_URL}/${l}/news`]), ['x-default', `${SITE_URL}/en/news`]]);
   for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/news`, changeFrequency: 'weekly', priority: 0.6, alternates: { languages: newsLanguages } });
-  const articles = Object.fromEntries(await Promise.all(LOCALES.map(async (l) => [l, (await listAll('/articles', l, ['slug', 'updatedAt', 'date'])).filter((a) => !a.date || new Date(a.date) <= new Date())])));
+  // Articles only in the languages with news of their own (the regional variants show those).
+  const articles = Object.fromEntries(await Promise.all(NEWS_LOCALES.map(async (l) => [l, (await listAll('/articles', l, ['slug', 'updatedAt', 'date'])).filter((a) => !a.date || new Date(a.date) <= new Date())])));
   for (const slug of new Set(Object.values(articles).flat().map((a) => a.slug))) {
-    const locales = LOCALES.filter((l) => articles[l].some((a) => a.slug === slug));
-    const languages = Object.fromEntries(locales.map((l) => [l, `${SITE_URL}/${l}/news/${slug}`]));
+    const locales = NEWS_LOCALES.filter((l) => articles[l].some((a) => a.slug === slug));
+    const languages = Object.fromEntries(locales.map((l) => [langTag(l), `${SITE_URL}/${l}/news/${slug}`]));
     if (locales.includes('en')) languages['x-default'] = `${SITE_URL}/en/news/${slug}`;
     for (const l of locales) {
       const doc = articles[l].find((a) => a.slug === slug);
@@ -48,7 +49,7 @@ export default async function sitemap() {
     }
   }
   // The support page is part of the website (not the CMS) and exists in every language.
-  const languages = Object.fromEntries([...LOCALES.map((l) => [l, `${SITE_URL}/${l}/support`]), ['x-default', `${SITE_URL}/en/support`]]);
+  const languages = Object.fromEntries([...LOCALES.map((l) => [langTag(l), `${SITE_URL}/${l}/support`]), ['x-default', `${SITE_URL}/en/support`]]);
   for (const l of LOCALES) entries.push({ url: `${SITE_URL}/${l}/support`, changeFrequency: 'monthly', priority: 0.5, alternates: { languages } });
   return entries;
 }

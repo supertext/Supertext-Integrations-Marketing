@@ -1,10 +1,56 @@
-// Site languages and the few interface strings that don't come from the CMS.
+// Site languages and the interface strings that don't come from the CMS.
 // Formal address (Sie, vous, Lei); "Supertext", placeholders and URLs stay as they are.
-export const LOCALES = ['en', 'de', 'fr', 'it'];
+//
+// One row per site language: `code` is the path segment (/de-ch/…), `cms` the Strapi locale,
+// `lang` the language tag (html lang, hreflang), `name` the name in the language list (the names
+// of Supertext's own list, written in the language itself). `strings` names a reviewed table
+// below; languages without one get their interface texts from the CMS (Supertext translations,
+// lib/interface-texts.js). `news` is the site language whose articles the news pages show: the
+// regional variants have no news of their own.
+export const SITE_LANGUAGES = [
+  { code: 'en', cms: 'en', lang: 'en', name: 'English', strings: 'en' },
+  { code: 'de-ch', cms: 'de', lang: 'de-CH', name: 'Deutsch (Schweiz)', strings: 'de' },
+  { code: 'de-de', cms: 'de-DE', lang: 'de-DE', name: 'Deutsch (Deutschland)', news: 'de-ch' },
+  { code: 'de-at', cms: 'de-AT', lang: 'de-AT', name: 'Deutsch (Österreich)', news: 'de-ch' },
+  { code: 'gsw-zh', cms: 'gsw-u-sd-chzh', lang: 'gsw-u-sd-chzh', name: 'Schweizerdeutsch (Zürich)', news: 'de-ch' },
+  { code: 'gsw-be', cms: 'gsw-u-sd-chbe', lang: 'gsw-u-sd-chbe', name: 'Schweizerdeutsch (Bern)', news: 'de-ch' },
+  { code: 'fr-ch', cms: 'fr', lang: 'fr-CH', name: 'Français (Suisse)', strings: 'fr' },
+  { code: 'fr-fr', cms: 'fr-FR', lang: 'fr-FR', name: 'Français (France)', news: 'fr-ch' },
+  { code: 'it', cms: 'it', lang: 'it', name: 'Italiano', strings: 'it' },
+];
+export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
 export const DEFAULT_LOCALE = 'en';
-export const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' };
+export const LANGUAGE_NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
+const BY_CODE = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l]));
 
 export const isLocale = (value) => LOCALES.includes(value);
+/** The row of a site language (English for an unknown code). */
+export const siteLanguage = (code) => BY_CODE[code] || BY_CODE.en;
+/** Strapi locale of a site language; `forNews` gives the one whose articles it shows. */
+export const cmsLocale = (code, forNews = false) => {
+  const row = siteLanguage(code);
+  return forNews && row.news ? siteLanguage(row.news).cms : row.cms;
+};
+/** Language tag for html lang and hreflang. */
+export const langTag = (code) => siteLanguage(code).lang;
+/** Locale for dates and numbers: the language's country (Swiss formats where Switzerland is meant). */
+export const formatLocale = (code) => {
+  const { lang } = siteLanguage(code);
+  if (lang.startsWith('gsw')) return 'gsw-CH';
+  return lang.includes('-') ? lang : `${lang}-CH`;
+};
+/** Site languages with news of their own (the others show these articles). */
+export const NEWS_LOCALES = SITE_LANGUAGES.filter((l) => !l.news).map((l) => l.code);
+/** The site language whose article a news page shows (itself, or de-ch / fr-ch). */
+export const newsLocale = (code) => siteLanguage(code).news || siteLanguage(code).code;
+/**
+ * Old addresses (/de/…, /fr/…) and where they went in November 2026. The proxy redirects them
+ * for two weeks; LOCALE_PREFIX keeps recognising them for good, so links written with /de/ in
+ * CMS texts still turn into the reader's language.
+ */
+export const MOVED_LOCALES = { de: 'de-ch', fr: 'fr-ch' };
+/** Matches the language segment at the start of a path. */
+export const LOCALE_PREFIX = new RegExp(`^/(${[...LOCALES, ...Object.keys(MOVED_LOCALES)].map((c) => c.replace('-', '\\-')).join('|')})(?=/|\\?|#|$)`);
 
 const STRINGS = {
   en: {
@@ -1113,8 +1159,12 @@ export const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
 export const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
 
-/** The string table of a language (plain object, so it can be passed to client components). */
-export const strings = (locale) => ({ ...STRINGS.en, ...(STRINGS[locale] || {}) });
+/**
+ * The reviewed string table of a language (plain object, so it can be passed to client
+ * components). Languages without a reviewed table get English here; pages use getStrings()
+ * (lib/interface-texts.js), which adds their Supertext translations from the CMS.
+ */
+export const strings = (locale) => ({ ...STRINGS.en, ...(STRINGS[siteLanguage(locale).strings] || {}) });
 
 /** One string with {placeholder} substitution. */
 export const format = (table, key, values = {}) =>
@@ -1123,7 +1173,7 @@ export const format = (table, key, values = {}) =>
 /** CMS links are written with /en/…; show them in the reader's language. */
 export function localizeHref(url, locale) {
   if (!url) return '#';
-  const match = url.match(/^\/(en|de|fr|it)(?=\/|\?|#|$)/);
+  const match = url.match(LOCALE_PREFIX);
   if (match) return `/${locale}${url.slice(match[0].length)}`;
   return url;
 }

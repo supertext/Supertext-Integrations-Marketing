@@ -2,7 +2,7 @@
 
 const Stripe = require('stripe');
 
-const LOCALES = ['en', 'de', 'fr', 'it'];
+const { baseLanguage, siteCode } = require('../../../site-languages');
 let client;
 
 function stripe() {
@@ -32,7 +32,8 @@ module.exports = ({ strapi }) => ({
 
   /** Creates a Stripe Checkout session for a subscription; returns its URL. */
   async createCheckout({ plan: slug, interval, locale, platform }) {
-    const lang = LOCALES.includes(locale) ? locale : 'en';
+    const lang = siteCode(locale); // the site's language code, for the links back
+    const stripeLocale = baseLanguage(locale);
     const plan = typeof slug === 'string' ? await this.findPlan(slug) : null;
     if (!plan || plan.contactOnly) throw Object.assign(new Error('Unknown plan.'), { status: 400 });
     const price = interval === 'year' ? plan.stripePriceAnnual : plan.stripePriceMonthly;
@@ -52,7 +53,7 @@ module.exports = ({ strapi }) => ({
     const session = await stripe().checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
-      locale: lang,
+      locale: stripeLocale,
       allow_promotion_codes: true,
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },

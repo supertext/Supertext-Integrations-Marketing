@@ -1,13 +1,14 @@
 import { notFound } from 'next/navigation';
 import SupportForm from '@/components/SupportForm';
 import { getIntegrations, hasPlugin } from '@/lib/strapi';
-import { isLocale, LOCALES, strings } from '@/lib/i18n';
+import { isLocale, LOCALES } from '@/lib/i18n';
 import { alternates, indexingAllowed, social } from '@/lib/seo';
+import { getStrings } from '@/lib/interface-texts';
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const alt = alternates(locale, '/support', LOCALES);
   return {
     title: { absolute: t.supportMetaTitle },
@@ -22,7 +23,7 @@ export default async function SupportPage({ params, searchParams }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { platform, kind, system } = await searchParams;
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const all = (await getIntegrations(locale).catch(() => [])).map((i) => ({ slug: i.slug, system: i.system, category: i.category, stage: i.stage }));
   all.sort((a, b) => a.system.localeCompare(b.system, locale));
   // Questions and problems are about existing plugins; requests about systems without one yet.

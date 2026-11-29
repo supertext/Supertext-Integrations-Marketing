@@ -42,7 +42,7 @@ A page's **blocks** field holds the sections from top to bottom. *Add a componen
 
 ## Translating
 
-The site is in English, German, French and Italian. English is the source.
+The site is in English (the source), German (Switzerland), German (Germany), German (Austria), Swiss German (Zurich and Bern), French (Switzerland), French (France) and Italian. In Strapi's language menu: `de` is German (Switzerland), `fr` French (Switzerland); the other variants have their own entries (`de-DE`, `de-AT`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `fr-FR`). On the website they are `/de-ch/`, `/de-de/`, `/de-at/`, `/gsw-zh/`, `/gsw-be/`, `/fr-ch/`, `/fr-fr/` and `/it/`.
 
 1. Open the English entry and choose the target language in the language menu at the top right.
 2. In the **Supertext translation** panel, translate the entry. Check the result and publish it.
@@ -50,6 +50,10 @@ The site is in English, German, French and Italian. English is the source.
 The first German, French and Italian versions of all pages and integrations were made with Supertext and then rewritten by translators (Swiss spelling, formal address), and published. Review them and correct what needs it; your changes are never overwritten. When you change the English text later, translate again with the panel.
 
 **German in Switzerland**: in running text, write **Swiss Standard German** (*Schweizer Hochdeutsch*, *allemand standard suisse*, *tedesco standard svizzero*) for the written standard, code de-CH, and **Swiss German** (*Schweizerdeutsch*, *suisse allemand*, *svizzero tedesco*) for the spoken dialect, as Zurich or Bernese German. In lists of languages (tables, language pickers, a plugin's settings), use the name from Supertext's language list: **German (Switzerland)** (*Deutsch (Schweiz)*, *allemand (Suisse)*, *tedesco (Svizzera)*). Labels quoted from another system's screens stay as that system shows them.
+
+**Regional variants** (German (Germany), German (Austria), Swiss German, French (France)), added in November 2026: every page, integration, plan, roadmap item and the interface texts were translated from English with Supertext in the background and published, with nobody rewriting them. News is not translated into them: their news pages show the German (Switzerland) or French (Switzerland) articles. Correct what needs it in Strapi; your changes are never overwritten.
+
+**Interface texts** (*Interface texts* in the content manager: buttons, labels, form texts of the website): English, German (Switzerland), French (Switzerland) and Italian come from the website code and are reviewed there. For the regional variants Strapi holds the Supertext translation of each text (key and text); correct a text there and the site shows it within a minute. When the English texts change, the variants are translated again and such corrections are replaced. A translated text that lost a placeholder (`{system}`) or a link is shown in English instead.
 
 Not translated yet? Visitors see the English version of that page or integration. Names, categories, repositories, prices and Stripe IDs are shared by all languages and only edited in English.
 

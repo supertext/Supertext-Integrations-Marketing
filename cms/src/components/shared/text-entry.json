@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_text_entry",
+  "info": {
+    "displayName": "Text entry",
+    "icon": "feather",
+    "description": "One interface text: its key in the website code and the text"
+  },
+  "options": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

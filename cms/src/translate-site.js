@@ -1,6 +1,6 @@
 'use strict';
 
-// First translation of the site into German, French and Italian with the Supertext plugin.
+// Translation of the site into its other languages with the Supertext plugin.
 // Runs in the background after start-up (translating takes a while and must not hold up the
 // health check). Each entry and language is translated once: a published language version
 // that wasn't made here (an editor's translation) is never touched; unpublished drafts are replaced. Progress is kept in
@@ -9,9 +9,17 @@
 // The plugin translates every text field, so afterwards the parts that must stay as they are
 // get the English value back: slugs, link targets, code blocks and inline code.
 
-const TARGETS = ['de', 'fr', 'it'];
-const TYPES = ['api::global.global', 'api::page.page', 'api::integration.integration', 'api::service-plan.service-plan', 'api::roadmap-item.roadmap-item', 'api::article.article'];
-const KEEP = new Set(['slug', 'url']);
+const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR'];
+// Regional variants added in November 2026 get everything but the news: the website shows
+// their parent language's article there (de-CH for German and Swiss German, fr-CH for French).
+const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR']);
+// Interface texts: German (Switzerland), French (Switzerland) and Italian have reviewed tables in
+// the website code, so only the other languages need them translated.
+const REVIEWED_INTERFACE = new Set(['de', 'fr', 'it']);
+/** The languages the interface texts are translated into. */
+const INTERFACE_TARGETS = TARGETS.filter((l) => !REVIEWED_INTERFACE.has(l));
+const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::page.page', 'api::integration.integration', 'api::service-plan.service-plan', 'api::roadmap-item.roadmap-item', 'api::article.article'];
+const KEEP = new Set(['slug', 'url', 'key']);
 const SKIP = new Set(['id', 'documentId', 'locale', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations']);
 
 /** Populate everything: components, dynamic zones and media, nested. */
@@ -161,6 +169,7 @@ async function applyReviewed(strapi, uid, documentId, locale, dict) {
 }
 
 const dictionary = (locale) => {
+  if (!/^(de|fr|it)$/.test(locale)) return null; // reviewed wording exists for these only
   try {
     return require(`./seed/translations/${locale}.json`);
   } catch {
@@ -175,6 +184,7 @@ async function reviewTranslations(strapi, state, save) {
     if (value !== 'done') continue;
     const parts = key.split(':'); // api::type.type:documentId:locale
     const locale = parts.pop();
+    if (!dictionary(locale)) continue;
     const documentId = parts.pop();
     const uid = parts.join(':');
     const target = await strapi.documents(uid).findOne({ documentId, locale, status: 'draft', fields: ['updatedAt'] });
@@ -209,6 +219,8 @@ async function translateSite(strapi) {
         )
       );
       for (const locale of TARGETS) {
+        if (uid === 'api::article.article' && WITHOUT_NEWS.has(locale)) continue;
+        if (uid === 'api::interface-text.interface-text' && REVIEWED_INTERFACE.has(locale)) continue;
         const key = `${uid}:${documentId}:${locale}`;
         if (['done', 'reviewed', 'skipped'].includes(state[key])) continue;
         // Published already and not started here: an editor's translation, leave it.
@@ -233,8 +245,8 @@ async function translateSite(strapi) {
       }
     }
   }
-  if (translated) strapi.log.info(`[translate] Translated ${translated} entries into German, French and Italian`);
+  if (translated) strapi.log.info(`[translate] Translated ${translated} language versions`);
   await reviewTranslations(strapi, state, save);
 }
 
-module.exports = { populateAll, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };
+module.exports = { INTERFACE_TARGETS, populateAll, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };

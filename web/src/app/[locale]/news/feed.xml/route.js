@@ -1,6 +1,7 @@
 import { getArticles } from '@/lib/strapi';
-import { isLocale, strings } from '@/lib/i18n';
+import { isLocale } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
+import { getStrings } from '@/lib/interface-texts';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,7 @@ const escape = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 export async function GET(request, { params }) {
   const { locale } = await params;
   if (!isLocale(locale)) return new Response('Not found', { status: 404 });
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const articles = await getArticles(locale, 50).catch(() => []);
   const link = `${SITE_URL}/${locale}/news`;
   const items = articles

@@ -5,16 +5,24 @@ const content = require('./seed/content');
 const { importScreenshots } = require('./screenshots');
 const { syncVideos } = require('./videos');
 const { runContentUpdates, articleCovers, integrationLogos } = require('./content-updates');
-const { translateSite } = require('./translate-site');
+const { translateSite, INTERFACE_TARGETS } = require('./translate-site');
+const { syncInterfaceTexts } = require('./interface-texts');
 
+// The CMS codes de and fr are the Swiss versions (the site shows them at /de-ch/ and /fr-ch/);
+// the other variants use Supertext's own codes (Strapi's list has no Swiss German dialects).
 const LOCALES = [
-  { code: 'de', name: 'German (de)' },
-  { code: 'fr', name: 'French (fr)' },
+  { code: 'de', name: 'German (Switzerland) (de)' },
+  { code: 'de-DE', name: 'German (Germany) (de-DE)' },
+  { code: 'de-AT', name: 'German (Austria) (de-AT)' },
+  { code: 'gsw-u-sd-chzh', name: 'Swiss German (Zurich) (gsw-u-sd-chzh)' },
+  { code: 'gsw-u-sd-chbe', name: 'Swiss German (Bern) (gsw-u-sd-chbe)' },
+  { code: 'fr', name: 'French (Switzerland) (fr)' },
+  { code: 'fr-FR', name: 'French (France) (fr-FR)' },
   { code: 'it', name: 'Italian (it)' },
 ];
 
 /** Content types the front end reads with its API token (read only). */
-const PUBLIC_READ = ['page', 'integration', 'service-plan', 'global', 'github-release', 'roadmap-item', 'article'];
+const PUBLIC_READ = ['page', 'integration', 'service-plan', 'global', 'github-release', 'roadmap-item', 'article', 'interface-text'];
 
 /**
  * Admin accounts from environment variables, so a fresh deployment is ready without
@@ -54,11 +62,15 @@ async function ensureAccounts(strapi) {
 
 async function ensureLocales(strapi) {
   const locales = strapi.plugin('i18n').service('locales');
-  const existing = (await locales.find()).map((l) => l.code);
+  const existing = await locales.find();
   for (const locale of LOCALES) {
-    if (!existing.includes(locale.code)) {
+    const found = existing.find((l) => l.code === locale.code);
+    if (!found) {
+      // The service, not the admin form: the form only takes codes from Strapi's ISO list.
       await locales.create(locale);
       strapi.log.info(`[setup] Added locale ${locale.code}`);
+    } else if (found.name !== locale.name) {
+      await strapi.db.query('plugin::i18n.locale').update({ where: { id: found.id }, data: { name: locale.name } });
     }
   }
   return (await locales.find()).map((l) => l.code);
@@ -191,6 +203,7 @@ module.exports = {
     if (codes) await step('Editor locales', () => grantEditorAllLocales(strapi, codes));
     await step('Web API token', () => ensureWebToken(strapi));
     await step('Seed content', () => seed(strapi));
+    await step('Interface texts', () => syncInterfaceTexts(strapi, INTERFACE_TARGETS));
     await step('Content updates', () => runContentUpdates(strapi));
     await step('Videos', () => syncVideos(strapi));
     await step('Integration logos', () => integrationLogos(strapi));

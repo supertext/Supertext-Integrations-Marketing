@@ -18,7 +18,8 @@ import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDes
 import { plainText } from '@/lib/page';
 import { faqJsonLd } from '@/lib/page';
 import { localizeVersions } from '@/lib/versions';
-import { ACCOUNT_URL, API_KEY_URL, format, isLocale, strings } from '@/lib/i18n';
+import { ACCOUNT_URL, API_KEY_URL, format, isLocale, formatLocale } from '@/lib/i18n';
+import { getStrings } from '@/lib/interface-texts';
 
 /** The main button's label, by where it leads. */
 function linkLabel(url, t) {
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   const item = await getIntegration(slug, locale).catch(() => null);
   if (!item) return {};
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const planned = !hasPlugin(item);
   // Systems without a plugin yet: their own title and description, about the plugin to come.
   const system = { system: item.system };
@@ -68,14 +69,14 @@ export async function generateMetadata({ params }) {
 }
 
 const dateFormat = (iso, locale) =>
-  new Intl.DateTimeFormat(`${locale}-CH`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
 export default async function IntegrationPage({ params }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const [item, all] = await Promise.all([getIntegration(slug, locale), getIntegrations(locale)]);
   if (!item) notFound();
-  const t = strings(locale);
+  const t = await getStrings(locale);
   // No plugin yet: a page about the plugin to come, with the request button.
   if (!hasPlugin(item)) {
     const counts = await getRequestCounts();

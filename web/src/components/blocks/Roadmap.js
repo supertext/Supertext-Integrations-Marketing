@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Mark from '../Mark';
 import SectionHead from './SectionHead';
 import { integrationHref } from '../IntegrationCard';
-import { format } from '@/lib/i18n';
+import { format, formatLocale } from '@/lib/i18n';
 import { getRequestCounts, getRoadmapItems } from '@/lib/strapi';
 
 const CATEGORIES = ['cms', 'pim', 'ecommerce', 'email', 'design', 'docs', 'support', 'pm', 'code', 'automation', 'language', 'analytics', 'ai'];
@@ -63,7 +63,7 @@ export default async function Roadmap({ block, integrations, locale, t }) {
         .filter((i) => i.stage === 'live' && i.release?.releasedAt && new Date(i.release.releasedAt) >= since)
         .sort((a, b) => new Date(b.release.releasedAt) - new Date(a.release.releasedAt))
         .slice(0, 8);
-  const date = (iso) => new Intl.DateTimeFormat(`${locale}-CH`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  const date = (iso) => new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
   const requestable = integrations.filter((i) => i.stage === 'request');
   const byCount = (a, b) => (counts[b.slug] || 0) - (counts[a.slug] || 0);

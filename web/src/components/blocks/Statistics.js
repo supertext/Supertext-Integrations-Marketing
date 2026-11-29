@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Mark from '../Mark';
 import SectionHead from './SectionHead';
-import { format } from '@/lib/i18n';
+import { format, formatLocale } from '@/lib/i18n';
 import { getRepoStats, getRequestCounts, getSupportStats, hasPlugin } from '@/lib/strapi';
 import { getPluginHealthStats, integrationFor } from '@/lib/pluginHealth';
 
@@ -54,7 +54,7 @@ function Stat({ value, label, note }) {
 /** Running total per month as columns; the last month is the current one. */
 function GrowthChart({ points, locale, title }) {
   const max = Math.max(...points.map((p) => p.total), 1);
-  const month = (m) => new Intl.DateTimeFormat(`${locale}-CH`, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
+  const month = (m) => new Intl.DateTimeFormat(formatLocale(locale), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
   const shown = points.slice(-18);
   return (
     <figure className="tile stats-growth">
@@ -188,7 +188,7 @@ function Pace({ integrations, repos, locale, t, nf }) {
     .filter(({ r }) => r.releasedAt && r.version)
     .sort((a, b) => new Date(b.r.releasedAt) - new Date(a.r.releasedAt))
     .slice(0, 12);
-  const date = (iso) => new Intl.DateTimeFormat(`${locale}-CH`, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+  const date = (iso) => new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
   return (
     <section className="stats-section" aria-labelledby="stats-pace">
@@ -303,9 +303,9 @@ export default async function Statistics({ block, integrations, locale, t }) {
     block.showDemand !== false ? getRequestCounts() : {},
     block.showDemand !== false ? getSupportStats() : null,
   ]);
-  const nf = new Intl.NumberFormat(`${locale}-CH`);
+  const nf = new Intl.NumberFormat(formatLocale(locale));
   const updated = health?.generated_at
-    ? new Intl.DateTimeFormat(`${locale}-CH`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(health.generated_at))
+    ? new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(health.generated_at))
     : null;
 
   return (

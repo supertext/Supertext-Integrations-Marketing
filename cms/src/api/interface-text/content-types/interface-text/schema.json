@@ -1,0 +1,30 @@
+{
+  "kind": "singleType",
+  "collectionName": "interface_texts",
+  "info": {
+    "singularName": "interface-text",
+    "pluralName": "interface-texts",
+    "displayName": "Interface texts",
+    "description": "Buttons, labels and form texts of the website for the regional languages, translated by Supertext. English comes from the website code (web/src/lib/i18n.js) and is replaced on every start; German (Switzerland), French (Switzerland) and Italian use the reviewed tables in the code."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "entries": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.text-entry",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

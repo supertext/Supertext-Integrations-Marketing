@@ -1677,7 +1677,7 @@ async function swissTermsLive(strapi, which = 'RULES', label = 'German (Switzerl
   const terms = require('./swiss-terms');
   const rules = typeof which === 'string' ? terms[which] : which;
   let changed = 0;
-  for (const uid of articleSlug ? ['api::article.article'] : ['api::article.article', PAGE, INTEGRATION, GLOBAL]) {
+  for (const uid of articleSlug ? ['api::article.article'] : ['api::article.article', PAGE, INTEGRATION, GLOBAL, 'api::service-plan.service-plan', 'api::roadmap-item.roadmap-item']) {
     const ct = strapi.contentType(uid);
     const populate = populateAll(strapi, ct.attributes);
     const fields = Object.keys(ct.attributes).filter((name) => name !== 'slug' && ['string', 'text', 'richtext', 'component', 'dynamiczone'].includes(ct.attributes[name].type));

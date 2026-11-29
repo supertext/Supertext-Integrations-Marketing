@@ -7,7 +7,8 @@ import NewsCard, { articleSystems, newsDate } from '@/components/NewsCard';
 import SectionHead from '@/components/blocks/SectionHead';
 import { getArticle, getArticles, getIntegrations, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDescription, social } from '@/lib/seo';
-import { isLocale, strings } from '@/lib/i18n';
+import { isLocale } from '@/lib/i18n';
+import { getStrings } from '@/lib/interface-texts';
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
@@ -38,7 +39,7 @@ export default async function ArticlePage({ params }) {
     getIntegrations(locale).catch(() => []),
   ]);
   if (!article) notFound();
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const all = integrations.map((i) => ({ ...i, logoUrl: mediaUrl(i.logo), screenshot: imageProps(i.screenshot) }));
   const systems = articleSystems(article, all);
   const cards = systems.filter(hasPlugin);

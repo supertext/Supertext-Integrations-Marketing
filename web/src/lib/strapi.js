@@ -1,6 +1,7 @@
 import 'server-only';
 import qs from 'qs';
 import { draftMode } from 'next/headers';
+import { cmsLocale, NEWS_LOCALES } from './i18n';
 
 const STRAPI_URL = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 const PUBLIC_URL = (process.env.STRAPI_PUBLIC_URL || STRAPI_URL).replace(/\/$/, '');
@@ -25,7 +26,10 @@ export function imageProps(media) {
  */
 export async function strapi(path, query = {}) {
   const { isEnabled: draft } = await draftMode();
-  const params = qs.stringify({ ...query, ...(draft && { status: 'draft' }) }, { encodeValuesOnly: true });
+  // Callers pass the site language (de-ch); Strapi knows its own locale (de). News of the regional
+  // variants is their parent language's (lib/i18n.js → SITE_LANGUAGES).
+  const locale = query.locale && cmsLocale(query.locale, path.startsWith('/articles'));
+  const params = qs.stringify({ ...query, ...(locale && { locale }), ...(draft && { status: 'draft' }) }, { encodeValuesOnly: true });
   const res = await fetch(`${STRAPI_URL}/api${path}${params ? `?${params}` : ''}`, {
     headers: { Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}` },
     ...(draft ? { cache: 'no-store' } : { next: { revalidate: 60, tags: ['strapi'] } }),
@@ -89,11 +93,12 @@ export async function getIntegrations(locale) {
   });
 }
 
-/** Locales in which a page / integration has its own (translated) version, e.g. ['en', 'de']. */
+/** Site languages in which a page / integration has its own (translated) version, e.g. ['en', 'de-ch']. */
 export async function translatedLocales(path, slug) {
   const { LOCALES } = await import('./i18n');
+  // Articles exist only in the languages with news of their own.
   const found = await Promise.all(
-    LOCALES.map(async (locale) => {
+    (path === '/articles' ? NEWS_LOCALES : LOCALES).map(async (locale) => {
       try {
         const list = await strapi(path, { locale, filters: { slug: { $eq: slug } }, fields: ['slug'], pagination: { pageSize: 1 } });
         return list?.length ? locale : null;

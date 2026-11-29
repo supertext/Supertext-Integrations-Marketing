@@ -4,9 +4,10 @@ import Markdown from '@/components/Markdown';
 import Mark from '@/components/Mark';
 import { getIntegration, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { JsonLd, SITE_URL, alternates, indexingAllowed, brandTitle, metaDescription, social } from '@/lib/seo';
-import { format, isLocale, strings } from '@/lib/i18n';
+import { format, isLocale } from '@/lib/i18n';
 import { localizeVersions } from '@/lib/versions';
 import { ogCard } from '@/lib/og-cards';
+import { getStrings } from '@/lib/interface-texts';
 
 // /integrations/<slug>/files: translating with your own agency or CAT tool through the plugin's
 // XLIFF and HTML export and import. Only for integrations whose fileExport is filled in.
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
   const item = await getIntegration(slug, locale).catch(() => null);
   if (!item?.fileExport) return {};
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const xliffOnly = !/html/i.test(item.fileFormats || '');
   // Search results cut titles at about 60 characters; long ones drop the brand suffix instead.
   const title = brandTitle(format(t, xliffOnly ? 'filesMetaTitleXliff' : 'filesMetaTitle', { system: item.system }).replace(/\s*\|\s*Supertext$/, ''));
@@ -35,7 +36,7 @@ export default async function FilesPage({ params }) {
   if (!isLocale(locale)) notFound();
   const item = await getIntegration(slug, locale);
   if (!item?.fileExport) notFound();
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const formats = localizeVersions(item.fileFormats, locale);
   const html = /html/i.test(item.fileFormats || '');
   const kicker = html ? t.filesKicker : t.filesKickerXliff;

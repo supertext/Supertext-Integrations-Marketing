@@ -2,9 +2,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Mark from './Mark';
 import { imageProps } from '@/lib/strapi';
+import { formatLocale } from '@/lib/i18n';
 
 export const newsDate = (iso, locale) =>
-  new Intl.DateTimeFormat(`${locale}-CH`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
 /** Integration slugs of an article ("typo3,contao") → { slug, system, logoUrl } from the list. */
 export const articleSystems = (article, systems) =>

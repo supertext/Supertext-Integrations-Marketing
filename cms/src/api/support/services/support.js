@@ -1,5 +1,7 @@
 'use strict';
 
+const { baseLanguage, siteCode } = require('../../../site-languages');
+
 const crypto = require('crypto');
 const { redact } = require('./redact');
 const { message } = require('./messages');
@@ -25,7 +27,6 @@ const ATTACHMENT_TYPES = {
   pdf: 'application/pdf', txt: 'text/plain', log: 'text/plain', csv: 'text/csv', json: 'application/json',
   xml: 'application/xml', xlf: 'application/xliff+xml', xliff: 'application/xliff+xml', html: 'text/html',
 };
-const LOCALES = ['en', 'de', 'fr', 'it'];
 const REPLY_MARK = '<!-- supertext:reply -->';
 const INTERNAL_MARK = '<!-- internal -->';
 const TEAM = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
@@ -120,13 +121,14 @@ module.exports = ({ strapi }) => {
 
   /** Sends an email to the request's sender; logs instead when no SMTP server is configured. */
   async function notify(request, subjectKey, paragraphs) {
-    const locale = request.locale || 'en';
+    const code = siteCode(request.locale); // the site's language (de-ch), for the link back
+    const locale = baseLanguage(code); // the email's language (de, fr, it, en)
     const site = (process.env.CLIENT_URL || '').replace(/\/$/, '');
     const values = {
       ref: request.reference,
       platform: request.platformName || 'Supertext',
       url: request.issueUrl,
-      page: request.platform ? `${site}/${locale}/integrations/${request.platform}` : site,
+      page: request.platform ? `${site}/${code}/integrations/${request.platform}` : site,
     };
     const parts = [
       plainName(request.name) ? `${{ de: 'Guten Tag', fr: 'Bonjour', it: 'Buongiorno' }[locale] || 'Hello'} ${plainName(request.name)},` : null,
@@ -342,7 +344,7 @@ module.exports = ({ strapi }) => {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail(400, 'Please enter a valid email address.', 'email');
       const uploads = checkAttachments(files);
 
-      const locale = LOCALES.includes(input.locale) ? input.locale : 'en';
+      const locale = siteCode(input.locale);
       const created = await strapi.documents(UID).create({
         data: {
           subject,

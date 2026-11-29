@@ -2,15 +2,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import NewsCard from '@/components/NewsCard';
 import { getArticles, getIntegrations, imageProps, mediaUrl } from '@/lib/strapi';
-import { isLocale, LOCALES, strings } from '@/lib/i18n';
+import { isLocale, LOCALES } from '@/lib/i18n';
 import { JsonLd, SITE_URL, alternates, indexingAllowed, social } from '@/lib/seo';
+import { getStrings } from '@/lib/interface-texts';
 
 const CATEGORIES = ['plugins', 'guides', 'website', 'roadmap'];
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const alt = alternates(locale, '/news', LOCALES);
   return {
     title: { absolute: t.newsMetaTitle },
@@ -25,7 +26,7 @@ export default async function NewsPage({ params, searchParams }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { category } = await searchParams;
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const [articles, integrations] = await Promise.all([getArticles(locale), getIntegrations(locale).catch(() => [])]);
   const systems = integrations.map((i) => ({ slug: i.slug, system: i.system, logoUrl: mediaUrl(i.logo), screenshot: imageProps(i.screenshot) }));
   const chosen = CATEGORIES.includes(category) ? category : null;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New languages: German (Germany) `/de-de/`, German (Austria) `/de-at/`, Swiss German (Zurich) `/gsw-zh/` and (Bern) `/gsw-be/`, French (France) `/fr-fr/`, translated from English by the CMS's Supertext plugin (pages, integrations, plans, roadmap, menus and interface texts; news shows the Swiss version). German and French in Switzerland moved to `/de-ch/` and `/fr-ch/`; `/de/…` and `/fr/…` redirect permanently for two weeks. The language menu groups the variants; hreflang uses language tags (de-CH); dates and numbers follow each variant.
+- Interface texts (buttons, labels, form texts) for the regional variants come from the CMS (*Interface texts*), translated by Supertext; texts with a changed placeholder or link fall back to English.
 - Security: `/.well-known/security.txt` says where to report a vulnerability (RFC 9116).
 - Security: what the Content-Security-Policy blocks in a browser is reported to Supertext Plugin Health (*CSP reports*).
 - Security: `Referrer-Policy: strict-origin-when-cross-origin` (was `origin-when-cross-origin`, which also sent the origin to plain-HTTP sites; Mozilla Observatory).

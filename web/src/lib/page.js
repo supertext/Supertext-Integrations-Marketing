@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import Blocks from '@/components/Blocks';
 import { getPage, mediaUrl, translatedLocales } from './strapi';
-import { isLocale, strings } from './i18n';
+import { isLocale } from './i18n';
 import { JsonLd, alternates, brandTitle, indexingAllowed, metaDescription, social } from './seo';
+import { getStrings } from './interface-texts';
 
 const pathOf = (slug) => (slug === 'home' ? '' : `/${slug}`);
 
@@ -59,7 +60,7 @@ export async function CmsPage({ slug, locale, searchParams }) {
   return (
     <>
       {faq && <JsonLd data={faq} />}
-      <Blocks blocks={page.blocks} locale={locale} t={strings(locale)} searchParams={searchParams} />
+      <Blocks blocks={page.blocks} locale={locale} t={await getStrings(locale)} searchParams={searchParams} />
     </>
   );
 }

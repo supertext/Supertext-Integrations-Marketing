@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { format, isLocale, strings } from '@/lib/i18n';
+import { format, isLocale } from '@/lib/i18n';
 import { notFound } from 'next/navigation';
+import { getStrings } from '@/lib/interface-texts';
 
 export const metadata = { title: 'Thank you', robots: { index: false } };
 
@@ -19,7 +20,7 @@ export default async function Thanks({ params, searchParams }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { session_id: sessionId } = await searchParams;
-  const t = strings(locale);
+  const t = await getStrings(locale);
   const data = await summary(sessionId);
   const portal = process.env.STRIPE_PORTAL_URL;
   return (
