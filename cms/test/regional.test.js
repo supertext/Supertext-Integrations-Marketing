@@ -1,0 +1,39 @@
+'use strict';
+
+// Reviewed wording for the regional variants (seed/translations/<locale>.json).
+const test = require('node:test');
+const assert = require('node:assert');
+const { dictionary } = require('../src/translate-site');
+
+const REGIONAL = ['de-DE', 'de-AT', 'fr-FR', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe'];
+const marks = (text) => (text.match(/\{\w+\}|\]\([^)\s]+\)|https?:\/\/[^\s)"']+|`[^`\n]+`/g) || []).sort();
+
+test('every regional variant has reviewed wording', () => {
+  for (const locale of REGIONAL) assert.ok(Object.keys(dictionary(locale) || {}).length > 100, locale);
+  assert.strictEqual(dictionary('en'), null);
+});
+
+test('reviewed wording keeps placeholders, links and code of the English text', () => {
+  for (const locale of REGIONAL) {
+    for (const [english, text] of Object.entries(dictionary(locale))) {
+      assert.deepStrictEqual(marks(text), marks(english), `${locale}: ${english.slice(0, 60)}`);
+    }
+  }
+});
+
+test('German (Germany) uses ß and German quotation marks, Swiss spelling only in examples', () => {
+  const texts = Object.values(dictionary('de-DE')).join('\n');
+  assert.ok(!texts.includes('«'));
+  assert.match(texts, /außerdem/);
+  assert.doesNotMatch(texts, /\binnert\b/);
+  assert.match(texts, /„Straße“ statt „Strasse“/);
+});
+
+test('the two Swiss German dialects differ', () => {
+  const zurich = dictionary('gsw-u-sd-chzh');
+  const bern = dictionary('gsw-u-sd-chbe');
+  const shared = Object.keys(zurich).filter((english) => bern[english]);
+  const different = shared.filter((english) => zurich[english] !== bern[english] && /\s/.test(english));
+  const sentences = shared.filter((english) => /\s/.test(english));
+  assert.ok(different.length / sentences.length > 0.6, `${different.length} of ${sentences.length} differ`);
+});

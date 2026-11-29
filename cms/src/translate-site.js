@@ -1,5 +1,7 @@
 'use strict';
 
+const crypto = require('node:crypto');
+
 // Translation of the site into its other languages with the Supertext plugin.
 // Runs in the background after start-up (translating takes a while and must not hold up the
 // health check). Each entry and language is translated once: a published language version
@@ -18,6 +20,12 @@ const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe'
 const REVIEWED_INTERFACE = new Set(['de', 'fr', 'it']);
 /** The languages the interface texts are translated into. */
 const INTERFACE_TARGETS = TARGETS.filter((l) => !REVIEWED_INTERFACE.has(l));
+// Swiss German is translated from the reviewed German (Switzerland) version where there is one:
+// Supertext's dialect translation from standard German is closer than from English.
+const SOURCE = { 'gsw-u-sd-chzh': 'de', 'gsw-u-sd-chbe': 'de' };
+// Bump a locale's number to translate its machine translations once more (from SOURCE).
+// 1: Swiss German from German (Switzerland) instead of English (November 2026).
+const RETRANSLATE = { 'gsw-u-sd-chzh': 1, 'gsw-u-sd-chbe': 1 };
 const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::page.page', 'api::integration.integration', 'api::service-plan.service-plan', 'api::roadmap-item.roadmap-item', 'api::article.article'];
 const KEEP = new Set(['slug', 'url', 'key']);
 const SKIP = new Set(['id', 'documentId', 'locale', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations']);
@@ -87,12 +95,20 @@ function toData(value) {
   return value;
 }
 
+/** The language a version is translated from: SOURCE when that version exists, else English. */
+async function sourceFor(strapi, uid, documentId, locale) {
+  const from = SOURCE[locale];
+  if (!from) return 'en';
+  const version = await strapi.documents(uid).findOne({ documentId, locale: from, status: 'draft', fields: ['id'] });
+  return version ? from : 'en';
+}
+
 async function translateEntry(strapi, uid, documentId, locale) {
   const model = strapi.contentType(uid);
   const [result] = await strapi.plugin('supertext').service('translator').translate({
     uid,
     documentId,
-    sourceLocale: 'en',
+    sourceLocale: await sourceFor(strapi, uid, documentId, locale),
     targetLocales: [locale],
   });
   if (result?.status === 'error') {
@@ -168,14 +184,47 @@ async function applyReviewed(strapi, uid, documentId, locale, dict) {
   return true;
 }
 
+/** Reviewed wording for a locale (seed/translations/<locale>.json), or null when there is none. */
 const dictionary = (locale) => {
-  if (!/^(de|fr|it)$/.test(locale)) return null; // reviewed wording exists for these only
+  if (!TARGETS.includes(locale)) return null;
   try {
     return require(`./seed/translations/${locale}.json`);
   } catch {
-    return {};
+    return null;
   }
 };
+
+const dictionaryHash = (locale) => {
+  const dict = dictionary(locale);
+  return dict ? crypto.createHash('sha1').update(JSON.stringify(dict)).digest('hex') : null;
+};
+
+/**
+ * Regional variants (WITHOUT_NEWS) are machine translations only, so when their reviewed wording
+ * changes it is applied again (reviewed → done), and RETRANSLATE translates them once more.
+ * Kept in the store key regionalVersions. The Swiss versions (de, fr, it) are never redone:
+ * editors may have changed them since.
+ */
+async function refreshRegional(store, state, save) {
+  const stored = (await store.get({ key: 'regionalVersions' })) || {};
+  let changed = false;
+  for (const locale of WITHOUT_NEWS) {
+    const want = { hash: dictionaryHash(locale), retranslate: RETRANSLATE[locale] || 0 };
+    const have = stored[locale] || {};
+    if (have.hash === want.hash && have.retranslate === want.retranslate) continue;
+    const redo = (have.retranslate || 0) < want.retranslate;
+    for (const key of Object.keys(state)) {
+      if (!key.endsWith(`:${locale}`)) continue;
+      if (redo && ['done', 'reviewed'].includes(state[key])) state[key] = 'started';
+      else if (state[key] === 'reviewed') state[key] = 'done';
+    }
+    stored[locale] = want;
+    changed = true;
+  }
+  if (!changed) return;
+  await save();
+  await store.set({ key: 'regionalVersions', value: stored });
+}
 
 /** Machine translations made here get the reviewed wording (once; unpublished edits are left alone). */
 async function reviewTranslations(strapi, state, save) {
@@ -206,6 +255,7 @@ async function translateSite(strapi) {
   const store = strapi.store({ type: 'plugin', name: 'site-setup' });
   const state = (await store.get({ key: 'autoTranslations' })) || {};
   const save = () => store.set({ key: 'autoTranslations', value: state });
+  await refreshRegional(store, state, save);
   let translated = 0;
   if (!strapi.plugin('supertext').service('translator').status().configured) return reviewTranslations(strapi, state, save);
 
