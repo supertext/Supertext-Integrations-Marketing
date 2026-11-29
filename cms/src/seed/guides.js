@@ -4,6 +4,8 @@
 // systems first. An article with a date in the future stays off the website until that date.
 // Facts from each plugin's INSTALLATION.md and USER_GUIDE.md (November 2026).
 
+const { en: siteExamples } = require('./site-examples');
+
 const guide = (slug, date, systems, title, excerpt, body, seo) => ({
   slug,
   date,
@@ -21,6 +23,8 @@ const swissGerman = `
 Websites in German-speaking Switzerland are written in **Swiss Standard German**: standard German with "ss" instead of "ß" and Swiss words and spellings. In Supertext that is **de-CH**, and it is what this guide uses.
 
 **Swiss German** is the spoken dialect. For a deliberately local tone, Supertext writes it too, as Zurich or Bernese German, something most machine translation can't do. To translate into dialect, choose **Swiss German (Zurich)** (\`gsw-u-sd-chzh\`) or **Swiss German (Bern)** (\`gsw-u-sd-chbe\`) where this guide chooses de-CH.
+
+${siteExamples}
 `;
 
 module.exports = [

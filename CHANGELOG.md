@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- News: the Swiss German guides (TYPO3, WordPress, Shopify, Drupal; English, German, French, Italian) and the German articles on TYPO3, Contao, Shopify, WordPress and Joomla link to this site's own language versions as examples: Swiss Standard German, German for Germany, Zurich and Bernese German (`seed/site-examples.js`, content update `2026-11-site-examples`).
 - The footer of German (Germany), German (Austria), Swiss German (Zurich and Bern) and French (France) says the page was translated automatically from English with Supertext.
 - SEO: the Swiss German dialect pages (`/gsw-zh/`, `/gsw-be/`) are `noindex, follow` and no longer in the sitemap; they stay in the language menu.
 - Structured data: every page in a language other than English names Supertext as its `translator` (schema.org).

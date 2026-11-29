@@ -1,5 +1,7 @@
 'use strict';
 
+const { deBox } = require('./site-examples');
+
 // German content (November 2026), written for what people in Switzerland, Germany and Austria
 // search for, instead of translated from English:
 // - the Swiss German page (/swiss-german): English and German written separately, French and
@@ -243,7 +245,7 @@ const article = (slug, date, systems, title, excerpt, body, seo) => ({
 // nosemgrep: node_api_key -- seed text with the account and key page links, not a key
 const apiKey = `[Melden Sie sich bei Supertext an oder erstellen Sie ein Konto](${ACCOUNT_URL}) und erzeugen Sie unter [Integrations → API](${API_KEY_URL}) einen API-Key. Dafür brauchen Sie die Admin-Rolle in Ihrem Supertext-Konto; sonst fragen Sie die Person, die Ihr Konto verwaltet.`;
 
-const swissNote = `> **Schweizer Hochdeutsch:** Wählen Sie als Zielsprache **de-CH**, dann schreibt Supertext «Strasse» statt «Straße», «Velo» statt «Fahrrad» und Preise als «CHF 1’250.50». Mehr dazu: [Schweizer Hochdeutsch und Schweizerdeutsch übersetzen](/de/swiss-german).`;
+const swissNote = `> **Schweizer Hochdeutsch:** Wählen Sie als Zielsprache **de-CH**, dann schreibt Supertext «Strasse» statt «Straße», «Velo» statt «Fahrrad» und Preise als «CHF 1’250.50». Mehr dazu: [Schweizer Hochdeutsch und Schweizerdeutsch übersetzen](/de/swiss-german).${deBox}`;
 
 const germanArticles = [
   article(

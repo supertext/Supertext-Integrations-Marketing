@@ -1471,6 +1471,50 @@ async function replaceInArticle(strapi, slug, pairs) {
   return true;
 }
 
+/**
+ * Links to the site's own language versions as examples (seed/site-examples.js) in the articles
+ * about Swiss Standard German and Swiss German, in each of their languages: the guides get a
+ * paragraph after the one naming the dialect codes, the German-only articles a sentence in their
+ * «Schweizer Hochdeutsch» box. Written per language (no new machine translation); a version an
+ * editor is working on, or that has the examples already, is left alone.
+ */
+async function addSiteExamples(strapi) {
+  const ARTICLE = 'api::article.article';
+  const examples = require('./seed/site-examples');
+  const docs = strapi.documents(ARTICLE);
+  const GUIDES = ['guide-typo3-swiss-german', 'guide-wordpress-swiss-german', 'guide-shopify-swiss-german', 'guide-drupal-swiss-german'];
+  const GERMAN = ['typo3-automatisch-uebersetzen', 'contao-uebersetzen', 'shopify-shop-uebersetzen', 'wordpress-mehrsprachig', 'joomla-automatisch-uebersetzen'];
+  const change = async (slug, locale, edit) => {
+    const doc = await docs.findFirst({ locale, status: 'draft', filters: { slug } });
+    if (!doc?.body || doc.body.includes('integrations.supertext.com/gsw-zh')) return;
+    const body = edit(doc.body);
+    if (!body || body === doc.body) return;
+    const live = await docs.findOne({ documentId: doc.documentId, locale, status: 'published', fields: ['updatedAt'] });
+    if (live && new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) return; // unpublished edits
+    await docs.update({ documentId: doc.documentId, locale, data: { body } });
+    if (live) await docs.publish({ documentId: doc.documentId, locale });
+    strapi.log.info(`[setup] ${slug} (${locale}): examples added`);
+  };
+  const afterDialects = (text) => (body) => {
+    const paragraphs = body.split('\n\n');
+    const i = paragraphs.findIndex((p) => p.includes('gsw-u-sd-chbe'));
+    if (i < 0) return null;
+    paragraphs.splice(i + 1, 0, text);
+    return paragraphs.join('\n\n');
+  };
+  for (const slug of GUIDES) {
+    for (const [locale, key] of [['en', 'en'], ['de', 'de'], ['fr', 'fr'], ['it', 'it']]) {
+      await change(slug, locale, afterDialects(examples[key]));
+    }
+  }
+  for (const slug of GERMAN) {
+    await change(slug, 'de', (body) =>
+      body.replace(/^(> \*\*Schweizer Hochdeutsch:\*\*.*?)$/m, (line) => line + examples.deBox)
+    );
+  }
+  return true;
+}
+
 /** One news article from the seed, by slug, unless it exists (so a deleted one stays deleted after its update ran). */
 async function addNewsArticle(strapi, slug) {
   const ARTICLE = 'api::article.article';
@@ -1846,6 +1890,8 @@ const UPDATES = [
         },
       ]),
   },
+  // Articles about Swiss Standard German and Swiss German: the site's own language versions as examples.
+  { id: '2026-11-site-examples', run: addSiteExamples },
 ];
 
 async function runContentUpdates(strapi) {
