@@ -42,3 +42,17 @@ test('the sender name in support emails carries no links or markup', () => {
   assert.ok(!toHtml('Hello Click here,').includes('<a'));
   assert.ok(toHtml('See [docs](https://x.example/a"b)').includes('&quot;'));
 });
+
+test('the CMS address is kept out of search, except the uploads', async () => {
+  const noindex = require('../src/middlewares/noindex')();
+  const run = async (path) => {
+    const headers = {};
+    const ctx = { path, set: (k, v) => (headers[k] = v) };
+    await noindex(ctx, async () => {});
+    return { headers, body: ctx.body };
+  };
+  assert.strictEqual((await run('/admin')).headers['X-Robots-Tag'], 'noindex, nofollow');
+  assert.strictEqual((await run('/api/pages')).headers['X-Robots-Tag'], 'noindex, nofollow');
+  assert.strictEqual((await run('/uploads/logo.png')).headers['X-Robots-Tag'], undefined);
+  assert.match((await run('/robots.txt')).body, /Allow: \//);
+});

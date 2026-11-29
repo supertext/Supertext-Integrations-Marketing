@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SEO: the CMS's address (admin, API) answers with `X-Robots-Tag: noindex, nofollow` and has a `robots.txt`, so it stays out of search; the uploads (images the site shows) stay indexable.
 - Fixed: links in the machine-translated regional pages that pointed nowhere (translated slugs such as `/de-de/integrations/claude-chatgpt-und-copilot`, `/sdk` without a language), and headings that came back one level too high (several H1s on the Swiss German *Swiss German* page). The translation now puts back link targets the English text doesn't have, and the existing versions were repaired once.
 - SEO: news cards, news links in texts, the RSS feed and structured data on the regional variants point to the article's canonical address (`/de-ch/news/…` instead of `/de-de/news/…`); `inLanguage` uses language tags.
 - SEO: hreflang no longer lists Swiss German (`gsw-u-sd-chzh` and `gsw-u-sd-chbe` aren't codes Google accepts; the dialect pages stay indexed on their own), and gets `de` and `fr` catch-alls for German and French speakers outside Switzerland, Germany, Austria and France.

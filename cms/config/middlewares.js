@@ -2,6 +2,8 @@ module.exports = ({ env }) => {
   const clientUrl = env('CLIENT_URL', 'http://localhost:3000').replace(/\/$/, '');
   return [
     'strapi::logger',
+    // Keep the CMS's own address out of search (src/middlewares/noindex.js).
+    'global::noindex',
     'strapi::errors',
     {
       name: 'strapi::security',
