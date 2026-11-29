@@ -285,6 +285,9 @@ async function translateSite(strapi) {
         try {
           await translateEntry(strapi, uid, documentId, locale);
           state[key] = 'done';
+          // Reviewed wording right away, so the page is right before the whole run ends.
+          const dict = dictionary(locale);
+          if (dict && (await applyReviewed(strapi, uid, documentId, locale, dict))) state[key] = 'reviewed';
           await save();
           translated++;
         } catch (error) {
