@@ -1206,11 +1206,22 @@ export const format = (table, key, values = {}) =>
   (table[key] ?? key).replace(/\{(\w+)\}/g, (m, name) => (name in values ? values[name] : m));
 
 /** CMS links are written with /en/…; show them in the reader's language. */
+/**
+ * The language segment for a path: an article (/news/<slug>) of a regional variant goes to its
+ * parent's address (de-de → de-ch), the one the article's canonical names, so links don't point
+ * at a copy. Everything else, the news list included, stays in the reader's language.
+ */
+export const articleLocale = (locale, path) => (/^\/news\/[^/?#]+/.test(path) ? newsLocale(locale) : locale);
+
+/** `/${locale}/news/${slug}`: an article's address for a reader of `locale` (see articleLocale). */
+export const articleHref = (locale, slug) => `/${newsLocale(locale)}/news/${slug}`;
+
 export function localizeHref(url, locale) {
   if (!url) return '#';
   const match = url.match(LOCALE_PREFIX);
-  if (match) return `/${locale}${url.slice(match[0].length)}`;
-  return url;
+  if (!match) return url;
+  const rest = url.slice(match[0].length);
+  return `/${articleLocale(locale, rest)}${rest}`;
 }
 
 export const isExternal = (url) => /^https?:\/\//.test(url || '');

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Mark from './Mark';
 import { imageProps } from '@/lib/strapi';
-import { formatLocale } from '@/lib/i18n';
+import { articleHref, formatLocale } from '@/lib/i18n';
 
 export const newsDate = (iso, locale) =>
   new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -22,7 +22,7 @@ export default function NewsCard({ article, locale, t, systems = [], featured = 
   const own = imageProps(article.cover);
   const cover = own || marks.find((m) => m.screenshot)?.screenshot || null;
   return (
-    <Link href={`/${locale}/news/${article.slug}`} className={`tile news-card${featured ? ' featured' : ''}`}>
+    <Link href={articleHref(locale, article.slug)} className={`tile news-card${featured ? ' featured' : ''}`}>
       <div className={`news-visual cat-${article.category}`} aria-hidden="true">
         {cover ? (
           <>

@@ -60,11 +60,48 @@ function restoreMatches(source, target, pattern) {
   return target.replace(pattern, () => original[index++]);
 }
 
-/** Code blocks, inline code and link targets come back from the English text. */
+/** Edit distance, for matching a mangled link target to the original (short strings only). */
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+const LINK = /\]\(([^)\s]+)\)/g;
+
+/**
+ * A link target the English text doesn't have was changed by the translation (a slug translated,
+ * the language segment dropped): it gets the most similar target of the English text. Runs when
+ * the number of links differs, so restoreMatches couldn't put them back in order.
+ */
+function restoreLinkTargets(source, target) {
+  const original = [...source.matchAll(LINK)].map((m) => m[1]);
+  if (!original.length) return target;
+  const known = new Set(original);
+  return target.replace(LINK, (whole, href) => {
+    if (known.has(href)) return whole;
+    const best = original.reduce((a, b) => (distance(href, b) < distance(href, a) ? b : a));
+    return `](${best})`;
+  });
+}
+
+/** Heading levels (# … ######) come back from the English text when both have the same headings. */
+function restoreHeadings(source, target) {
+  const pattern = /^(#{1,6})(?= )/gm;
+  return restoreMatches(source, target, pattern);
+}
+
+/** Code blocks, inline code, link targets and heading levels come back from the English text. */
 function restoreText(source, target) {
   let text = restoreMatches(source, target, /```[\s\S]*?```/g);
   text = restoreMatches(source, text, /`[^`\n]+`/g);
   text = restoreMatches(source, text, /\]\([^)\s]+\)/g);
+  text = restoreLinkTargets(source, text);
+  text = restoreHeadings(source, text);
   return text;
 }
 
@@ -226,6 +263,54 @@ async function refreshRegional(store, state, save) {
   await store.set({ key: 'regionalVersions', value: stored });
 }
 
+// Bump to run repairRegional() once more after changing what restore() puts back.
+// 1: link targets the translation changed, heading levels (November 2026).
+const REPAIR_VERSION = 1;
+
+/**
+ * Puts back what restore() restores (code, link targets, heading levels) in the regional variants'
+ * versions made before it did: machine translations had translated link targets into addresses
+ * that don't exist. Once per REPAIR_VERSION (store key regionalRepair); a version an editor is
+ * working on (unpublished changes) is left alone.
+ */
+async function repairRegional(strapi, store) {
+  if ((await store.get({ key: 'regionalRepair' })) === REPAIR_VERSION) return;
+  let repaired = 0;
+  for (const uid of TYPES) {
+    if (uid === 'api::article.article') continue;
+    const model = strapi.contentType(uid);
+    const populate = populateAll(strapi, model.attributes);
+    const documents = strapi.documents(uid);
+    const entries = await documents.findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
+    for (const { documentId } of entries) {
+      const source = await documents.findOne({ documentId, locale: 'en', status: 'draft', populate });
+      for (const locale of WITHOUT_NEWS) {
+        try {
+          const target = await documents.findOne({ documentId, locale, status: 'draft', populate });
+          if (!source || !target) continue;
+          const live = await documents.findOne({ documentId, locale, status: 'published', fields: ['updatedAt'] });
+          if (live && new Date(target.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+          const fixed = restore(source, target);
+          if (JSON.stringify(toData(fixed)) === JSON.stringify(toData(target))) continue;
+          const data = {};
+          for (const [name, attribute] of Object.entries(model.attributes)) {
+            if (SKIP.has(name) || attribute.type === 'relation') continue;
+            const value = attribute.pluginOptions?.i18n?.localized === false ? source[name] : fixed[name];
+            if (value !== undefined) data[name] = toData(value);
+          }
+          await documents.update({ documentId, locale, data });
+          if (live) await documents.publish({ documentId, locale });
+          repaired++;
+        } catch (error) {
+          strapi.log.warn(`[translate] Repair ${uid} ${documentId} ${locale}: ${error.message}`);
+        }
+      }
+    }
+  }
+  await store.set({ key: 'regionalRepair', value: REPAIR_VERSION });
+  strapi.log.info(`[translate] Repaired links and headings in ${repaired} regional language versions`);
+}
+
 /** Machine translations made here get the reviewed wording (once; unpublished edits are left alone). */
 async function reviewTranslations(strapi, state, save) {
   let reviewed = 0;
@@ -256,6 +341,7 @@ async function translateSite(strapi) {
   const state = (await store.get({ key: 'autoTranslations' })) || {};
   const save = () => store.set({ key: 'autoTranslations', value: state });
   await refreshRegional(store, state, save);
+  await repairRegional(strapi, store);
   let translated = 0;
   // Reviewed wording for what is translated already first (quick, no API calls), then the rest.
   await reviewTranslations(strapi, state, save);

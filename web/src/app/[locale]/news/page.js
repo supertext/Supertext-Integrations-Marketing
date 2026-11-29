@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import NewsCard from '@/components/NewsCard';
 import { getArticles, getIntegrations, imageProps, mediaUrl } from '@/lib/strapi';
-import { isLocale, LOCALES } from '@/lib/i18n';
+import { articleHref, isLocale, langTag, LOCALES } from '@/lib/i18n';
 import { JsonLd, SITE_URL, alternates, indexingAllowed, social } from '@/lib/seo';
 import { getStrings } from '@/lib/interface-texts';
 
@@ -38,12 +38,12 @@ export default async function NewsPage({ params, searchParams }) {
     '@type': 'Blog',
     name: t.newsTitle,
     url: `${SITE_URL}/${locale}/news`,
-    inLanguage: locale,
+    inLanguage: langTag(locale),
     blogPost: articles.slice(0, 20).map((a) => ({
       '@type': 'BlogPosting',
       headline: a.title,
       datePublished: a.date,
-      url: `${SITE_URL}/${locale}/news/${a.slug}`,
+      url: `${SITE_URL}${articleHref(locale, a.slug)}`,
     })),
   };
 

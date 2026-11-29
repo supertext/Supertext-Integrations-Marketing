@@ -37,3 +37,13 @@ test('the two Swiss German dialects differ', () => {
   const sentences = shared.filter((english) => /\s/.test(english));
   assert.ok(different.length / sentences.length > 0.6, `${different.length} of ${sentences.length} differ`);
 });
+
+test('restore puts back link targets the translation changed, and heading levels', () => {
+  const { restoreText } = require('../src/translate-site');
+  const english = 'See [the SDK](/en/sdk) and [MCP](/en/integrations/claude-chatgpt-and-copilot).\n\n## Title';
+  const translated = 'Lueg [SDK](/sdk), [MCP](/de-de/integrations/claude-chatgpt-und-copilot) und [SDK](/en/sdk).\n\n# Titu';
+  assert.strictEqual(
+    restoreText(english, translated),
+    'Lueg [SDK](/en/sdk), [MCP](/en/integrations/claude-chatgpt-and-copilot) und [SDK](/en/sdk).\n\n## Titu'
+  );
+});

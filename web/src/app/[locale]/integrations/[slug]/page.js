@@ -18,7 +18,7 @@ import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDes
 import { plainText } from '@/lib/page';
 import { faqJsonLd } from '@/lib/page';
 import { localizeVersions } from '@/lib/versions';
-import { ACCOUNT_URL, API_KEY_URL, format, isLocale, formatLocale } from '@/lib/i18n';
+import { ACCOUNT_URL, API_KEY_URL, format, isLocale, formatLocale, langTag } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
 
 /** The main button's label, by where it leads. */
@@ -110,7 +110,7 @@ export default async function IntegrationPage({ params }) {
         url: pageUrl,
         applicationCategory: 'BusinessApplication',
         applicationSubCategory: 'Translation plugin',
-        inLanguage: locale,
+        inLanguage: langTag(locale),
         ...(item.supportedVersions && { softwareRequirements: item.supportedVersions }),
         ...(release?.version && { softwareVersion: release.version }),
         ...(release?.releasedAt && { datePublished: release.releasedAt }),

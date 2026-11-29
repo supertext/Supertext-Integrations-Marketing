@@ -1,5 +1,5 @@
 import { getArticles } from '@/lib/strapi';
-import { isLocale } from '@/lib/i18n';
+import { articleHref, isLocale } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
 import { getStrings } from '@/lib/interface-texts';
 
@@ -16,7 +16,7 @@ export async function GET(request, { params }) {
   const link = `${SITE_URL}/${locale}/news`;
   const items = articles
     .map((a) => {
-      const url = `${link}/${a.slug}`;
+      const url = `${SITE_URL}${articleHref(locale, a.slug)}`;
       return [
         '<item>',
         `<title>${escape(a.title)}</title>`,

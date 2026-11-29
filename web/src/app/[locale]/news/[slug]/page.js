@@ -7,7 +7,7 @@ import NewsCard, { articleSystems, newsDate } from '@/components/NewsCard';
 import SectionHead from '@/components/blocks/SectionHead';
 import { getArticle, getArticles, getIntegrations, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { JsonLd, ORG, SITE_URL, alternates, brandTitle, indexingAllowed, metaDescription, social } from '@/lib/seo';
-import { isLocale } from '@/lib/i18n';
+import { articleHref, isLocale, langTag, newsLocale } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
 
 export async function generateMetadata({ params }) {
@@ -45,7 +45,7 @@ export default async function ArticlePage({ params }) {
   const cards = systems.filter(hasPlugin);
   const more = articles.filter((a) => a.slug !== slug).slice(0, 3);
   const cover = imageProps(article.cover);
-  const pageUrl = `${SITE_URL}/${locale}/news/${slug}`;
+  const pageUrl = `${SITE_URL}${articleHref(locale, slug)}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -55,7 +55,7 @@ export default async function ArticlePage({ params }) {
         description: article.excerpt,
         datePublished: article.date,
         dateModified: article.updatedAt || article.date,
-        inLanguage: locale,
+        inLanguage: langTag(newsLocale(locale)),
         mainEntityOfPage: pageUrl,
         ...(cover && { image: [cover.src] }),
         author: { '@type': 'Organization', name: 'Supertext', url: ORG.url },

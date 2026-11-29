@@ -62,7 +62,7 @@ export default async function LocaleLayout({ children, params }) {
                 '@id': `${SITE_URL}/#website`,
                 url: `${SITE_URL}/${locale}`,
                 name: 'Supertext integrations',
-                inLanguage: locale,
+                inLanguage: langTag(locale),
                 publisher: { '@id': ORG['@id'] },
               },
             ],
