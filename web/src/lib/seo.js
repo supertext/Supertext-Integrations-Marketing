@@ -1,4 +1,4 @@
-import { LOCALES, langTag, newsLocale } from './i18n';
+import { LOCALES, langTag, newsLocale, ogLocale } from './i18n';
 import { DEFAULT_CARD } from './og-cards';
 
 export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -62,7 +62,7 @@ export function social({ title, description, path, locale, image }) {
       title,
       description,
       url: `${SITE_URL}${path}`,
-      locale: { en: 'en_US', de: 'de_CH', fr: 'fr_CH', it: 'it_CH' }[locale] || 'en_US',
+      locale: ogLocale(locale),
       images,
     },
     twitter: { card: 'summary_large_image', title, description, images },

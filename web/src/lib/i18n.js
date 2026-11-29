@@ -39,6 +39,13 @@ export const formatLocale = (code) => {
   if (lang.startsWith('gsw')) return 'gsw-CH';
   return lang.includes('-') ? lang : `${lang}-CH`;
 };
+/** en, de, fr or it: for texts that exist per language only (supertext.com's menu); Swiss German → de. */
+export const baseLanguage = (code) => {
+  const language = siteLanguage(code).lang.split('-')[0];
+  return language === 'gsw' ? 'de' : language;
+};
+/** Open Graph locale (language_TERRITORY): en_US, de_CH, de_DE, gsw_CH, fr_FR … */
+export const ogLocale = (code) => (code === 'en' ? 'en_US' : formatLocale(code).replace('-', '_'));
 /** Site languages with news of their own (the others show these articles). */
 export const NEWS_LOCALES = SITE_LANGUAGES.filter((l) => !l.news).map((l) => l.code);
 /** The site language whose article a news page shows (itself, or de-ch / fr-ch). */

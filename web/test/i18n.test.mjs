@@ -35,3 +35,11 @@ test('site languages: unique codes, existing tables, news from a language with n
   }
   assert.equal('/de/pricing'.match(LOCALE_PREFIX)?.[1], 'de', 'old addresses are recognised too');
 });
+
+test('per-language texts (supertext.com menu, og:locale) find every site language', async () => {
+  const { SITE_LANGUAGES, baseLanguage, ogLocale } = await import('../src/lib/i18n.js');
+  for (const l of SITE_LANGUAGES) {
+    assert.ok(['en', 'de', 'fr', 'it'].includes(baseLanguage(l.code)), `${l.code}: base language`);
+    assert.match(ogLocale(l.code), /^[a-z]{2,3}_[A-Z]{2}$/, `${l.code}: og:locale`);
+  }
+});

@@ -3,6 +3,8 @@
  * a promo card, the main pages in large type and the company pages. Links go to www.supertext.com.
  * Update it here when supertext.com's menu changes.
  */
+import { baseLanguage } from './i18n';
+
 const BASE = 'https://www.supertext.com';
 
 const MENU = {
@@ -35,6 +37,6 @@ const MENU = {
 const link = ([label, path]) => ({ label, url: `${BASE}${path}` });
 
 export function supertextMenu(locale) {
-  const m = MENU[locale] || MENU.en;
+  const m = MENU[baseLanguage(locale)] || MENU.en;
   return { promo: m.promo, promoLink: link(m.promoLink), main: m.main.map(link), side: m.side.map(link) };
 }
