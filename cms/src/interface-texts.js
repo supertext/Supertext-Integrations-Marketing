@@ -11,8 +11,10 @@ const UID = 'api::interface-text.interface-text';
 async function syncInterfaceTexts(strapi, targets) {
   const english = require('./seed/interface-texts.json');
   const entries = Object.entries(english).map(([key, text]) => ({ key, text }));
+  // nosemgrep: node_sha1 -- change detection of our own seed file, not a security hash
   const hash = crypto.createHash('sha1').update(JSON.stringify(entries)).digest('hex');
   const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+  // nosemgrep: node_timing_attack -- compares two hashes of a public seed file, no secret involved
   if ((await store.get({ key: 'interfaceTextsHash' })) === hash) return;
 
   const docs = strapi.documents(UID);

@@ -233,6 +233,7 @@ const dictionary = (locale) => {
 
 const dictionaryHash = (locale) => {
   const dict = dictionary(locale);
+  // nosemgrep: node_sha1 -- change detection of the glossary, not a security hash
   return dict ? crypto.createHash('sha1').update(JSON.stringify(dict)).digest('hex') : null;
 };
 
