@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: the integrations FAQ (`/faq`, linked in the footer): languages and regional variants, glossaries, translation review, your own translators, costs, getting started and demos, for every integration. HubSpot's page loses its four general questions to it; every integration's FAQ ends with a link to it (content updates `2026-11-faq-page`, `2026-11-hubspot-generic-questions`, `2026-11-faq-links`).
+- New: questions about each system on the pages of 24 more live plugins, from their user guides: how translations are saved (drafts, unpublished, or directly) and what happens when the original changes later, plus a few more where they apply (translating many items at once, Strapi's relations) (`2026-11-system-questions`).
 - SEO: `scripts/seo-check.py` checks the live site (sitemap, links, titles, hreflang, canonicals). News titles over 70 characters got a shorter search title (`2026-11-short-news-titles`).
 - News: the Swiss German guides (TYPO3, WordPress, Shopify, Drupal; English, German, French, Italian) and the German articles on TYPO3, Contao, Shopify, WordPress and Joomla link to this site's own language versions as examples: Swiss Standard German, German for Germany, Zurich and Bernese German (`seed/site-examples.js`, content update `2026-11-site-examples`).
 - The footer of German (Germany), German (Austria), Swiss German (Zurich and Bern) and French (France) says the page was translated automatically from English with Supertext.

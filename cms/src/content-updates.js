@@ -5,6 +5,7 @@
 // or remove the result afterwards without it coming back.
 const { sdkAnnouncement, sdkNavLink, SDK_REPO } = require('./seed/announcements');
 const { sdkPage, homeSdkBlock, navSdk, footerSdk } = require('./seed/sdk');
+const { faqPage, faqLinkQuestion, footerFaq } = require('./seed/faq');
 
 const GLOBAL = 'api::global.global';
 const PAGE = 'api::page.page';
@@ -285,22 +286,37 @@ async function addSecurity(strapi, slug) {
   return true;
 }
 
+/**
+ * The generic questions the HubSpot page had until November 2026: they moved to the integrations
+ * FAQ (seed/faq.js) and are taken off the page (2026-11-hubspot-generic-questions).
+ */
+const HUBSPOT_GENERIC = [
+  {
+    question: 'Can translations target a regional variant, such as European Spanish (es-ES) rather than generic or Latin American Spanish?',
+    answer:
+      'For German, French and Italian, regional variants such as Swiss German (de-CH) are supported out of the box. For other languages, our AI translation produces a neutral variety of the language rather than a regional one. For European Spanish, we can train an engine on your content and terminology. Our human translators work with the locale in mind, so their translations follow the local conventions in vocabulary, spelling and style.',
+  },
+  {
+    question: 'Can we import our company glossary and apply it to all HubSpot translations?',
+    answer:
+      'Yes. We add your existing glossary to your Supertext account, and every translation made with your account then uses your terms, including everything you translate in HubSpot. Send it to us as a spreadsheet; we help you set it up and keep it up to date as your terminology grows.',
+  },
+  {
+    question: 'What does a large translation project cost?',
+    answer: 'That depends on the volume and the languages. See our [pricing](https://www.supertext.com/en/subscriptions) or [talk to our sales team](https://www.supertext.com/en/contact).',
+  },
+  {
+    question: 'Can we get a demo or a trial?',
+    answer: 'Absolutely. [Book a demo](https://calendar.app.google/KGTKqfmc7FxoN6Xn7) and we show you the HubSpot integration, Knowledge Base included.',
+  },
+];
+
 const EXTRA_QUESTIONS = {
   hubspot: [
     {
       question: 'Is the HubSpot Knowledge Base integration ready for production?',
       answer:
         "Knowledge Base support uses HubSpot's Knowledge Base API, which HubSpot currently offers as a beta: its documentation says it is still under development and may change. HubSpot's knowledge base itself requires Service Hub Professional or Enterprise. We suggest a pilot with a few dozen articles before translating the full set.",
-    },
-    {
-      question: 'Can translations target a regional variant, such as European Spanish (es-ES) rather than generic or Latin American Spanish?',
-      answer:
-        'For German, French and Italian, regional variants such as Swiss German (de-CH) are supported out of the box. For other languages, our AI translation produces a neutral variety of the language rather than a regional one. For European Spanish, we can train an engine on your content and terminology. Our human translators work with the locale in mind, so their translations follow the local conventions in vocabulary, spelling and style.',
-    },
-    {
-      question: 'Can we import our company glossary and apply it to all HubSpot translations?',
-      answer:
-        'Yes. We add your existing glossary to your Supertext account, and every translation made with your account then uses your terms, including everything you translate in HubSpot. Send it to us as a spreadsheet; we help you set it up and keep it up to date as your terminology grows.',
     },
     {
       question: 'Does the integration keep formatting, screenshots, embedded videos, tables, anchors and links?',
@@ -326,14 +342,6 @@ const EXTRA_QUESTIONS = {
       question: 'Do internal links point to the translated pages and articles?',
       answer:
         "Yes, since version 1.3, as a beta you turn on in the app's settings. Links between website pages, landing pages, blog posts and Knowledge Base articles, and from marketing emails to them, point to the version in the same language, in the text and in HubSpot's link fields such as buttons. You can translate in any order: a link to something that isn't translated yet waits and is updated automatically once it is. A list in the app's settings shows every link and the ones still waiting, and lets you keep a link on the original. New versions also get their web address in their language, for example /es/sobre-nosotros for /about-us. [Read more](/en/news/hubspot-links-follow-the-language).",
-    },
-    {
-      question: 'What does a large translation project cost?',
-      answer: 'That depends on the volume and the languages. See our [pricing](https://www.supertext.com/en/subscriptions) or [talk to our sales team](https://www.supertext.com/en/contact).',
-    },
-    {
-      question: 'Can we get a demo or a trial?',
-      answer: 'Absolutely. [Book a demo](https://calendar.app.google/KGTKqfmc7FxoN6Xn7) and we show you the HubSpot integration, Knowledge Base included.',
     },
   ],  // WPML 1.5 (November 2026): links and localized images.
   'wordpress-wpml': [
@@ -394,7 +402,316 @@ const EXTRA_QUESTIONS = {
         "Yes. Select entries, categories or assets in Craft's index and choose *Translate with Supertext*: they are translated into the sites you pick in the background, skipping sites that already have their own text. Developers can also translate from the command line.",
     },
   ],
+  // System-specific questions (November 2026, from each plugin's user guide): how translations are
+  // saved and what happens when the original changes. Questions for every integration: seed/faq.js.
+  'akeneo-pim': [
+    {
+      question: 'How are translations saved in Akeneo?',
+      answer:
+        "As a normal change of the product or product model: the *History* tab shows it with your name, and completeness and the search index are updated as for any edit. Akeneo has no drafts, so check the translated locales like any other change.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Locales that already have their own text are kept: the dialog shows *Has its own text*, and translating them again changes nothing. To replace them, for example after the English text changed, tick *Overwrite existing translations*; the dialog names the languages it will replace.",
+    },
+  ],
+  apostrophecms: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. Supertext translates in Apostrophe's own *Localize…* step, and the translations are saved as drafts in each locale; nothing is published automatically. Review them in the locale, then publish (or submit, if you are a contributor). A new localization gets a translated URL, made from the translated title.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Localize it again: the draft in that locale is replaced with a new translation of the source. Apostrophe doesn't ask for confirmation, and unpublished changes in the translated draft are lost; the published version stays as it is until you publish again. The URL of an existing localization is kept.",
+    },
+  ],
+  atropim: [
+    {
+      question: 'How are translations saved in AtroPIM?',
+      answer:
+        "Right away, like a change you make yourself: the translation appears in the record's history (*Activities*), and AtroPIM's rules for the fields apply. AtroPIM has no drafts, so read it in each language and change the product's status as you usually do.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Translating again keeps every field that already has text in a language, so your corrections are never lost. To translate a changed text again, empty that field in the target language and click *Translate with Supertext*. If your administrator has set up an action that overwrites existing translations, it replaces all target texts.",
+    },
+    {
+      question: 'Can we translate many products at once?',
+      answer:
+        "Yes. Select the products in the list, open *Actions* and choose *Translate with Supertext*. Each product is translated on its own; large selections run in the background, and AtroPIM notifies you when they are done.",
+    },
+  ],
+  contao: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "New pages are created unpublished in each language's site structure (crossed-out eye), so you can check them before visitors see them. Publish them like any other page. You can translate a single page or, from the website root, a whole website.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Translate it again: languages that already have a translation of the page show *translation exists, will be updated*, and those pages are updated in place. This replaces changes made by hand to the translated texts, so make edits in the source language and translate again, or edit only after the last translation.",
+    },
+  ],
+  directus: [
+    {
+      question: 'Are translations saved right away?',
+      answer:
+        "No. The translations go into the item's form, into its *Translations* field, where you check and edit them. Nothing is changed until you click *Save*; *Cancel* or leaving the page discards them. After saving, the previous version stays in the item's *Revisions*.",
+    },
+    {
+      question: 'What happens when the original item changes later?',
+      answer:
+        "Translate it again. Languages that already have a translation are marked *has text — will be replaced*, and Directus asks before replacing them. Translating again replaces the translated fields of those languages, including changes made by hand, so make edits in the source language, or edit only after the last translation.",
+    },
+  ],
+  'django-cms': [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "With djangocms-versioning, yes: new languages are created as drafts, which you review and publish as usual. The translated version is a normal django CMS page content, with its title, page title, menu title, meta description and URL slug translated, and all plugins of the source.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Languages the page already exists in show *Already translated* and aren't ticked. With *Overwrite existing translations* off, only missing languages are created and your edits are safe; turn it on to translate those languages again (changes made in them are lost). With djangocms-versioning, a published language is only overwritten through a draft.",
+    },
+  ],
+  ghost: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. Add a tag such as `#translate-de-ch` (or `#translate-all`) to a post or page, and a few seconds later the translation shows up as a draft next to the original, with the translated title. Review it and publish as usual. It keeps the original's authors, public tags, feature image, access and featured flag.",
+    },
+    {
+      question: 'What happens when the original post changes later?',
+      answer:
+        "Remove the `#translate-…` tag and add it again. A translation that is still an unchanged draft is updated in place; one that someone edited, or that is published, is left alone so nobody's work is lost. To replace it anyway, add `#retranslate-de-ch` (or `#retranslate-all`): a published translation stays published, so check it right after.",
+    },
+  ],
+  grav: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "New translations are saved unpublished, so visitors don't see them until you have checked them (your administrator can change this). To publish one, open its *Options* tab and set *Published* to yes.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Its translations are shown as *Source changed since* and ticked automatically: click *Translate* to update them. An updated translation keeps its published state and its options. A translation someone edited after Supertext made it (*Edited after translation*) is never replaced without asking.",
+    },
+  ],
+  joomla: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Each translation is a new article in that language, linked to the original as an association. It is unpublished (unless your administrator chose otherwise), keeps the original's category, featured setting, access and options, and gets a URL alias from the translated title.",
+    },
+    {
+      question: 'What happens when the original article changes later?',
+      answer:
+        "Languages that already have a translation are marked *Already translated* and left unticked. Tick one, and Supertext asks whether to *Overwrite existing translations*: with it, the translation is replaced with a fresh translation of the current original, and edits made to it are lost. Its URL alias, category, status and other settings stay as they are.",
+    },
+    {
+      question: 'Can we translate many articles at once?',
+      answer:
+        "Yes. Tick the articles in *Content → Articles*, click *Supertext* in the toolbar and choose the languages: languages that don't have a translation yet are ticked for you.",
+    },
+  ],
+  magento: [
+    {
+      question: 'How are translations saved in Magento?',
+      answer:
+        "Products and categories get the translation as the store view's own values, which show up in that store view right away; the URL key follows the translated name. CMS pages and blocks get a copy for each store view, with the same URL key or identifier and the translated texts. There are no drafts, so check the store view after translating.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Without any option, the module only fills fields that are empty or still show the default value in the store view; fields with their own translation are kept. To replace them, tick *Overwrite existing translations*: the page warns you first, because changes made by hand in those store views are lost. A URL key you set by hand is kept.",
+    },
+  ],
+  magnolia: [
+    {
+      question: 'Are translations published right away?',
+      answer:
+        "No. The translations are written into the page in each language. Open the page in the page editor, pick the language at the bottom left, check and correct the texts, then publish the page as usual. Tick *Also translate all subpages* to include the pages below it.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Without *Overwrite existing translations*, texts that already have a translation are kept, including your corrections; only texts without one (for example a new component) are translated. With it, every text is translated again from the main language and replaces what is there now, including changes made by hand.",
+    },
+  ],
+  mailchimp: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes, one draft campaign per language next to the original, for example *Autumn newsletter · DE*. Each goes to the original's audience, limited to the subscribers with that language. Nothing is sent: check each draft, send a test email, then send or schedule it in Mailchimp.",
+    },
+    {
+      question: 'What happens when the original campaign changes later?',
+      answer:
+        "In the app, languages that have a draft already are kept; tick *Update existing drafts* to replace them with a fresh translation (the page warns you first, because changes made by hand are lost). Moving the campaign into a Supertext folder again also replaces its drafts. A draft that was sent already is never changed: the next translation makes a new draft.",
+    },
+  ],
+  neos: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "The translation lands in your own workspace, like any other change: visitors don't see it until you publish. When you create a page in another language with *Create and copy*, the package translates it, and any missing parent pages, in one go.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "The package translates when a page or element is created in another language; it doesn't change language versions that exist already. To update one, export the page under *Management → Supertext*, have the file translated (for example in Supertext's web app) and import it: the texts are written into the language version in your workspace, for you to review and publish.",
+    },
+  ],
+  'orchard-core': [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. Each language is saved as a draft, and the page shows a link to each translation. Check the texts, change what you like, then click *Publish*. The URL is created from the translated title when you save.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Translate it again. If a language already has a translation, Supertext asks first: translating again replaces the texts of that translation, including corrections made by hand. The URL and language stay, and the result is a new draft, so the published version stays online until you publish it.",
+    },
+  ],
+  'payload-cms': [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "If the collection uses drafts, yes: the translation is saved as a draft, and the published version in that language stays unchanged until you publish it. Without drafts, it is saved immediately. Note that *Publish all locales* releases the drafts of every language at once, including ones nobody has reviewed yet.",
+    },
+    {
+      question: 'What happens when the original document changes later?',
+      answer:
+        "Translate it again: the earlier translation of the translated fields in that language is overwritten, including any changes made there by hand.",
+    },
+  ],
+  pimcore: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. A page is translated into an unpublished copy in the target language's tree, under the parent page's translation, and linked to the original as its translation. A data object gets the translation as a new version (a draft): check each language in the editor, then *Save & publish*.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Languages that already have a translation show *Already translated* and aren't ticked. With *Overwrite existing translations* off, they are skipped and your edits are safe; turn it on to translate them again (changes made in them are lost). The page's key (URL) stays as it is.",
+    },
+  ],
+  prestashop: [
+    {
+      question: 'How are translations saved in PrestaShop?',
+      answer:
+        "Directly into the product, category or CMS page in each language: the translation is live as soon as the item is active in the shop. To check it, open the item and switch the language. The friendly URL follows the translated name while it still is the source language's URL; a friendly URL you set by hand is kept.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Without any option, the module only fills fields that are empty or still identical to the source language. To replace existing translations, tick *Overwrite existing translations*: the page warns you first, because changes made by hand in those languages are lost.",
+    },
+  ],
+  shopify: [
+    {
+      question: 'Where are translations saved?',
+      answer:
+        "In Shopify's own translation store, the same place Shopify's free *Translate & Adapt* app uses, so you can check and correct them there. Customers see a language only once it is published under *Settings → Languages*.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Shopify marks fields whose original changed as outdated, and Supertext always translates those again, so a run without *Overwrite existing translations* brings your translations up to date. Fields with a current translation are kept. With *Overwrite existing translations*, every selected field is translated again, replacing edits made in Translate & Adapt.",
+    },
+  ],
+  silverstripe: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. The translation is a draft in each Fluent locale: page name, navigation label, meta description, URL segment and all content blocks translated. Switch to the locale, review the page and publish it.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Locales the page already exists in show *Already translated* and aren't ticked. With *Overwrite existing translations* off, they are skipped and your edits are safe; turn it on to translate them again (changes made in those locales are lost). The URL segment of an existing locale stays as it is.",
+    },
+  ],
+  strapi: [
+    {
+      question: 'Are translations created as drafts?',
+      answer: 'Yes. Translations are saved as drafts, so nothing goes live unreviewed. Review them in the Content Manager and publish as usual.',
+    },
+    {
+      question: 'What happens when the original entry changes later?',
+      answer:
+        "Translate it again: languages that already have a translation are marked *(exists)*, and the panel warns you that they will be replaced with a new translation of the current source. A replaced translation keeps its URL slug, so existing links keep working; a new one gets a slug built from its translated title.",
+    },
+    {
+      question: 'Are relations to other entries translated too?',
+      answer: 'Relations (links to other entries) are not set on new translations; set them by hand. Existing translations keep theirs.',
+    },
+  ],
+  typo3: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "New translations are hidden, TYPO3's default, so nothing goes live unreviewed. Supertext translates as you localize a page with TYPO3's own *Translate* button; there is no extra step. Check the page and its content elements, then make them visible.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Content that already has a translation in that language is never overwritten, so your edits are safe. New or missing content elements are translated from *Language Comparison*: the target language's *Translate* button opens the same wizard. To translate an element again, delete its translation and translate it again.",
+    },
+  ],
+  umbraco: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. Visitors don't see a translation until you publish it. Umbraco only gives a page a URL in a language when the pages above it are published in that language too, so translate and publish the home page first, then its subpages.",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "The translation is a one-time copy: translate again to update it. A language that already has content is marked *has content*, and Supertext asks first, because its current draft is replaced with a fresh translation of the source. The published version stays online until you publish the new draft.",
+    },
+  ],
+  wagtail: [
+    {
+      question: 'Are translations created as drafts?',
+      answer:
+        "Yes. Wagtail creates a draft of the page in each language, and Supertext translates it inside wagtail-localize's editor. Check the texts, change any with *Edit*, then publish the page in that language (or save a draft).",
+    },
+    {
+      question: 'What happens when the original page changes later?',
+      answer:
+        "Choose *Sync translated pages* in the original's menu, or update the translation. New or changed texts appear untranslated, and *Translate with Supertext* translates only those: texts that already have a translation, including ones you edited, are never overwritten. To translate a text again, clear its translation and click *Translate with Supertext*.",
+    },
+  ],
+  wix: [
+    {
+      question: 'Do translations go live right away?',
+      answer:
+        "That's a setting, *Mark translations as ready to publish*, on by default. When it's off, translations wait in Wix's Translation Manager until you mark them ready to publish.",
+    },
+    {
+      question: 'What happens when the original text changes later?',
+      answer:
+        "Without any option, the app only fills fields that have no translation yet in that language; fields translated already, by you or by the app, are kept. To replace them, tick *Overwrite existing translations*: the page warns you first, because changes made by hand in the Translation Manager are lost.",
+    },
+  ],
 };
+
+/** The integrations that got their system-specific questions in November 2026 (2026-11-system-questions). */
+const SYSTEM_QUESTIONS = [
+  'akeneo-pim', 'apostrophecms', 'atropim', 'contao', 'directus', 'django-cms', 'ghost', 'grav', 'joomla', 'magento', 'magnolia', 'mailchimp',
+  'neos', 'orchard-core', 'payload-cms', 'pimcore', 'prestashop', 'shopify', 'silverstripe', 'strapi', 'typo3', 'umbraco', 'wagtail', 'wix',
+];
 
 /** Questions for an integration's page, built from its own fields. */
 function integrationFaq(item) {
@@ -427,6 +744,7 @@ function integrationFaq(item) {
     ].filter(Boolean).join(' '),
   });
   items.push(...(EXTRA_QUESTIONS[item.slug] || []));
+  items.push(faqLinkQuestion);
   return { __component: 'blocks.faq', title: `Questions about Supertext for ${s}`, items };
 }
 
@@ -1281,8 +1599,11 @@ async function addExtraQuestions(strapi, slug) {
   for (const question of added) {
     const later = extra.slice(extra.indexOf(question) + 1).map((q) => q.question);
     const at = items.findIndex((item) => later.includes(item.question));
-    if (at === -1) items.push(question);
-    else items.splice(at, 0, question);
+    // Otherwise last, but before the link to the integrations FAQ.
+    const link = items.findIndex((item) => item.question === faqLinkQuestion.question);
+    if (at !== -1) items.splice(at, 0, question);
+    else if (link !== -1) items.splice(link, 0, question);
+    else items.push(question);
   }
   faq.items = items;
   const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
@@ -1331,6 +1652,81 @@ async function updateExtraQuestions(strapi, slug, changes) {
   for (const locale of ['de', 'fr', 'it']) state[`${INTEGRATION}:${doc.documentId}:${locale}`] = 'started';
   await store.set({ key: 'autoTranslations', value: state });
   strapi.log.info(`[setup] ${slug}: ${count} questions updated`);
+  return true;
+}
+
+/** An integration's FAQ block (draft, English), its document and blocks; undefined if it has none. */
+async function integrationFaqBlock(strapi, slug) {
+  const zone = strapi.contentType(INTEGRATION).attributes.blocks.components;
+  const populate = { blocks: { on: Object.fromEntries(zone.map((uid) => [uid, { populate: '*' }])) } };
+  const doc = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', status: 'draft', filters: { slug }, populate });
+  if (!doc) return undefined;
+  const blocks = stripIds(mediaToIds(doc.blocks || []));
+  const faq = blocks.find((b) => b.__component === 'blocks.faq' && /^Questions about Supertext for /.test(b.title || ''));
+  return faq ? { doc, blocks, faq } : undefined;
+}
+
+/** Saves an integration's changed blocks; publishes and starts its translations unless an editor has unpublished changes. */
+async function saveIntegrationBlocks(strapi, doc, blocks) {
+  const docs = strapi.documents(INTEGRATION);
+  const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+  const edited = !live || new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000;
+  await docs.update({ documentId: doc.documentId, locale: 'en', data: { blocks } });
+  if (edited) return;
+  await docs.publish({ documentId: doc.documentId, locale: 'en' });
+  const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+  const state = (await store.get({ key: 'autoTranslations' })) || {};
+  for (const locale of ['de', 'fr', 'it']) state[`${INTEGRATION}:${doc.documentId}:${locale}`] = 'started';
+  await store.set({ key: 'autoTranslations', value: state });
+}
+
+/** The integrations FAQ page (seed/faq.js) and its link in the footer's Integrations column, after Pricing. */
+async function addFaqPage(strapi) {
+  if (!(await strapi.documents(PAGE).findFirst({ locale: 'en', filters: { slug: faqPage.slug }, fields: ['id'] }))) {
+    await strapi.documents(PAGE).create({ locale: 'en', data: faqPage, status: 'published' });
+  }
+  for (const locale of ['en', 'de', 'fr', 'it']) {
+    const draft = await strapi.documents(GLOBAL).findFirst({ locale, status: 'draft', populate: { footerColumns: { populate: '*' } } });
+    if (!draft) continue;
+    const footerColumns = stripIds(draft.footerColumns || []);
+    const column = footerColumns.find((c) => (c.links || []).some((l) => /\/pricing$/.test(l.url)));
+    if (!column || column.links.some((l) => l.url === footerFaq.url)) continue;
+    const at = column.links.findIndex((l) => /\/pricing$/.test(l.url)) + 1;
+    column.links.splice(at, 0, { label: footerFaq.label[locale], url: footerFaq.url });
+    const live = await strapi.documents(GLOBAL).findFirst({ locale, status: 'published', fields: ['updatedAt'] });
+    const edited = !live || new Date(draft.updatedAt) - new Date(live.updatedAt) > 1000;
+    await strapi.documents(GLOBAL).update({ documentId: draft.documentId, locale, data: { footerColumns } });
+    if (!edited) await strapi.documents(GLOBAL).publish({ documentId: draft.documentId, locale });
+  }
+  return true;
+}
+
+/** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
+async function removeHubSpotGeneric(strapi) {
+  const found = await integrationFaqBlock(strapi, 'hubspot');
+  if (!found) return true;
+  const { doc, blocks, faq } = found;
+  const before = (faq.items || []).length;
+  // By question: an edited answer moved too (the FAQ page has the current one).
+  faq.items = (faq.items || []).filter((item) => !HUBSPOT_GENERIC.some((q) => q.question === item.question));
+  if (faq.items.length === before) return true;
+  await saveIntegrationBlocks(strapi, doc, blocks);
+  strapi.log.info(`[setup] hubspot: ${before - faq.items.length} generic questions moved to the FAQ page`);
+  return true;
+}
+
+/** Every integration's FAQ ends with the link to the integrations FAQ (once). */
+async function addFaqLinks(strapi) {
+  const items = await strapi.documents(INTEGRATION).findMany({ locale: 'en', status: 'draft', fields: ['slug'], limit: 500 });
+  let changed = 0;
+  for (const { slug } of items) {
+    const found = await integrationFaqBlock(strapi, slug);
+    if (!found || (found.faq.items || []).some((i) => i.question === faqLinkQuestion.question)) continue;
+    found.faq.items = [...(found.faq.items || []), faqLinkQuestion];
+    await saveIntegrationBlocks(strapi, found.doc, found.blocks);
+    changed++;
+  }
+  strapi.log.info(`[setup] FAQ link added to ${changed} integrations`);
   return true;
 }
 
@@ -1940,6 +2336,19 @@ const UPDATES = [
   { id: '2026-11-site-examples', run: addSiteExamples },
   // News titles over 70 characters get a shorter search title.
   { id: '2026-11-short-news-titles', run: shortNewsTitles },
+  // The integrations FAQ (November 2026): questions for every integration on one page (/en/faq,
+  // linked in the footer); each integration's page keeps the questions about its own system.
+  { id: '2026-11-faq-page', run: addFaqPage },
+  { id: '2026-11-hubspot-generic-questions', run: removeHubSpotGeneric },
+  {
+    id: '2026-11-system-questions',
+    run: async (strapi) => {
+      for (const slug of SYSTEM_QUESTIONS) await addExtraQuestions(strapi, slug);
+      return true;
+    },
+  },
+  // After the questions above, so the link stays the last question.
+  { id: '2026-11-faq-links', run: addFaqLinks },
 ];
 
 async function runContentUpdates(strapi) {

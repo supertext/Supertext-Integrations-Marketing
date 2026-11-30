@@ -111,6 +111,10 @@ The page **statistics** (`/statistics`, in the footer next to the roadmap) is bu
 
 *minCount* (default 10) keeps small numbers off the page so no single site can be recognised: a plugin with fewer installations shows *new*, and the adoption section and the support figures appear only from that number up. *showAdoption*, *showPace* and *showDemand* switch the sections. *includeLocal* counts test and development installations (localhost, `.test` and similar) too, shows each plugin's installation count even below *minCount*, and shows a note saying so; it is on for now, while few live sites report. When you switch it off, also change the FAQ answer *Do test and development sites count?* back to *No*.
 
+## FAQ page
+
+The page **faq** (`/faq`, in the footer after *Pricing*) has the questions that apply to every integration: languages and regional variants, glossaries, translation review, your own translators and translation tools, costs, getting started and demos. Each integration's page keeps only the questions about its own system (how translations are saved, what happens when the original changes, and so on) and ends with *Where are the answers about languages, glossaries and costs?*, which links here. A question that applies to every integration goes on this page, not on an integration's page.
+
 ## Comparison page
 
 The page **compare** (`/compare`) compares Supertext with DeepL and Google Translate: what sets Supertext apart, a side-by-side table, questions. It's linked from the footer and from every integration page. The facts are as of October 2026 (sources in the project document *comparison-research*); check them when you change the page, as DeepL and Google change quickly.
