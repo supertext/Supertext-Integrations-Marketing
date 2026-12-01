@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: on screens between 961 and about 1350 pixels the header's menu links ran into the *Integrations* label (in every language, worst in German and French); the label now hides first and below 1200 pixels the links move into the side menu (☰). On phones, integration pages were up to 84 pixels wider than the screen (a long button text and the page's columns); they now fit.
 - New language: Bulgarian `/bg/`, machine-translated from English (news shows the English articles). Dates and numbers follow Bulgarian formats, og:locale is `bg_BG`, Inter now loads its Cyrillic subset, and the language menu lists languages without variants as plain options.
 - New: the integrations FAQ (`/faq`, linked in the footer): languages and regional variants, glossaries, translation review, your own translators, costs, getting started and demos, for every integration. HubSpot's page loses its four general questions to it; every integration's FAQ ends with a link to it (content updates `2026-11-faq-page`, `2026-11-hubspot-generic-questions`, `2026-11-faq-links`).
 - New: questions about each system on the pages of 24 more live plugins, from their user guides: how translations are saved (drafts, unpublished, or directly) and what happens when the original changes later, plus a few more where they apply (translating many items at once, Strapi's relations) (`2026-11-system-questions`).

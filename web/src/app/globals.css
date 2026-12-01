@@ -97,6 +97,7 @@ button { font: inherit; }
 .btn-mint { background: var(--mint); color: #000; border-color: var(--mint); }
 .btn-mint:hover { background: var(--mint-darken); border-color: var(--mint-darken); }
 .btn-text { padding: 8px 12px; color: var(--dark-green); }
+@media (max-width: 560px) { .btn-text { white-space: normal; } }
 .btn-text:hover { background: var(--dark-green-wash); }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: .6; cursor: progress; }
@@ -142,6 +143,12 @@ button { font: inherit; }
 .dropdown a:hover { background: var(--grey); }
 .dropdown span { font-size: 13px; color: var(--grey-two); }
 .header-actions { display: flex; align-items: center; gap: 8px; }
+/* The bar must hold the longest translation of the menu: logo and buttons never shrink, the
+   "Integrations" label goes first, then the menu links move into the side menu (☰). */
+.header .logo, .header-actions { flex-shrink: 0; }
+.nav-link, .header-actions .btn { white-space: nowrap; }
+@media (max-width: 1360px) { .header .logo small { display: none; } .header-inner { gap: 12px; } .nav-link { padding: 8px; } }
+@media (max-width: 1200px) { .header .nav { display: none; } }
 .lang-select {
   appearance: none; border: 1px solid var(--green-grey); background: var(--white); border-radius: 999px;
   padding: 6px 12px; font-size: 13px; color: var(--dark-green); cursor: pointer;
@@ -167,7 +174,7 @@ button { font: inherit; }
 .menu-big-wrap { display: grid; gap: 0; }
 /* This site's own pages: in the bar on wide screens, in the menu on small ones */
 .menu-site { display: none; border-bottom: 1px solid var(--green-grey); margin-bottom: 8px; padding-bottom: 8px; }
-@media (max-width: 960px) { .menu-site { display: grid; } }
+@media (max-width: 1200px) { .menu-site { display: grid; } } /* where .nav is hidden */
 .menu-big a {
   display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; text-decoration: none;
   font-family: var(--font-heading); font-size: clamp(26px, 2.6vw, 36px); line-height: 1.2; color: var(--dark-green);
@@ -331,7 +338,11 @@ button { font: inherit; }
 .facts dl { margin: 0; display: grid; gap: 12px; font-size: 14px; }
 .facts dt { color: var(--grey-two); font-size: 13px; }
 .facts dd { margin: 2px 0 0; }
-@media (max-width: 960px) { .detail { grid-template-columns: 1fr; } .facts { position: static; } }
+/* minmax(0, …): a long word, link or button must not widen the column past the screen. */
+.detail > * { min-width: 0; }
+.detail-section, .facts { grid-template-columns: minmax(0, 1fr); }
+.detail .prose, .facts dd { overflow-wrap: anywhere; }
+@media (max-width: 960px) { .detail { grid-template-columns: minmax(0, 1fr); } .facts { position: static; } }
 @media (max-width: 560px) { .integration-hero { grid-template-columns: 1fr; } }
 
 /* FAQ */
