@@ -3,13 +3,25 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { LOCALE_PREFIX, SITE_LANGUAGES } from '@/lib/i18n';
 
-// Variants of one language (Deutsch (Schweiz), Deutsch (Deutschland) …) under one heading.
-const GROUPS = [
-  { label: 'English', codes: ['en'] },
-  { label: 'Deutsch', codes: SITE_LANGUAGES.filter((l) => /^(de|gsw)/.test(l.code)).map((l) => l.code) },
-  { label: 'Français', codes: SITE_LANGUAGES.filter((l) => l.code.startsWith('fr')).map((l) => l.code) },
-  { label: 'Italiano', codes: SITE_LANGUAGES.filter((l) => l.code.startsWith('it')).map((l) => l.code) },
+// Variants of one language (Deutsch (Schweiz), Deutsch (Deutschland) …) under one heading; a
+// family with a single version (and every language not listed here) is a plain option.
+const FAMILIES = [
+  { label: 'Deutsch', test: /^(de|gsw)(-|$)/ },
+  { label: 'Français', test: /^fr(-|$)/ },
+  { label: 'Italiano', test: /^it(-|$)/ },
+  { label: 'Português', test: /^pt(-|$)/ },
+  { label: 'Srpski', test: /^sr(-|$)/ },
+  { label: '中文', test: /^zh(-|$)/ },
 ];
+const family = (code) => FAMILIES.find((f) => f.test.test(code));
+const GROUPS = [];
+for (const { code } of SITE_LANGUAGES) {
+  const f = family(code);
+  const label = f ? f.label : code;
+  const group = GROUPS.find((g) => g.label === label);
+  if (group) group.codes.push(code);
+  else GROUPS.push({ label, codes: [code] });
+}
 const NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
 
 export default function LanguageSwitcher({ locale, label }) {

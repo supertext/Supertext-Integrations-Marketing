@@ -11,7 +11,7 @@ import { JsonLd, ORG, SITE_URL, metaDescription, robotsFor, translatedBy } from 
 import '../globals.css';
 import { getStrings } from '@/lib/interface-texts';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
 // Stand-in for ABC Ginto Nord (the neo heading font) until its files are added.
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
 

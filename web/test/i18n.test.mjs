@@ -44,6 +44,19 @@ test('per-language texts (supertext.com menu, og:locale) find every site languag
   }
 });
 
+test('languages outside Switzerland: their own formats, og:locale with their country, English base', async () => {
+  const { formatLocale, ogLocale, baseLanguage, newsLocale } = await import('../src/lib/i18n.js');
+  assert.equal(formatLocale('bg'), 'bg');
+  assert.equal(formatLocale('it'), 'it-CH');
+  assert.equal(formatLocale('en'), 'en-CH');
+  assert.equal(ogLocale('bg'), 'bg_BG');
+  assert.equal(ogLocale('de-ch'), 'de_CH');
+  assert.equal(ogLocale('gsw-zh'), 'gsw_CH');
+  assert.equal(ogLocale('it'), 'it_CH');
+  assert.equal(baseLanguage('bg'), 'en');
+  assert.equal(newsLocale('bg'), 'en');
+});
+
 test('hreflang: no Swiss German (Google has no code for it), de and fr catch-alls, x-default', async () => {
   const { LOCALES, NEWS_LOCALES, hreflangs, hreflangTag } = await import('../src/lib/i18n.js');
   const all = hreflangs(LOCALES, (l) => `/${l}`);
@@ -53,8 +66,8 @@ test('hreflang: no Swiss German (Google has no code for it), de and fr catch-all
   assert.equal(all.fr, '/fr-fr');
   assert.equal(all['x-default'], '/en');
   assert.equal(all['de-CH'], '/de-ch');
-  // Only Google's codes: ISO 639-1 language, optional ISO 3166-1 region.
-  for (const tag of Object.keys(all)) assert.match(tag, /^([a-z]{2}(-[A-Z]{2})?|x-default)$/);
+  // Only Google's codes: ISO 639-1 language, optional ISO 15924 script, optional ISO 3166-1 region.
+  for (const tag of Object.keys(all)) assert.match(tag, /^([a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?|x-default)$/);
   // News exists in de-ch and fr-ch only: the catch-alls go there.
   const news = hreflangs(NEWS_LOCALES, (l) => `/${l}`);
   assert.equal(news.de, '/de-ch');

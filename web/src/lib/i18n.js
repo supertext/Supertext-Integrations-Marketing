@@ -6,7 +6,7 @@
 // of Supertext's own list, written in the language itself). `strings` names a reviewed table
 // below; languages without one get their interface texts from the CMS (Supertext translations,
 // lib/interface-texts.js). `news` is the site language whose articles the news pages show: the
-// regional variants have no news of their own. `noindex` keeps a language out of search engines
+// regional variants and the languages added from December 2026 have no news of their own. `noindex` keeps a language out of search engines
 // (the Swiss German dialects, November 2026: machine translations, and Google has no search
 // language for them); its pages stay reachable from the language menu.
 export const SITE_LANGUAGES = [
@@ -19,6 +19,9 @@ export const SITE_LANGUAGES = [
   { code: 'fr-ch', cms: 'fr', lang: 'fr-CH', name: 'Français (Suisse)', strings: 'fr' },
   { code: 'fr-fr', cms: 'fr-FR', lang: 'fr-FR', name: 'Français (France)', news: 'fr-ch' },
   { code: 'it', cms: 'it', lang: 'it', name: 'Italiano', strings: 'it' },
+  // Supertext's other languages, one every two days from December 2026: machine-translated from
+  // English, no news of their own (the news pages show the English articles).
+  { code: 'bg', cms: 'bg', lang: 'bg', name: 'Български', news: 'en' },
 ];
 export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
 export const DEFAULT_LOCALE = 'en';
@@ -63,19 +66,42 @@ export function hreflangs(locales, url) {
   if (locales.includes('en')) out['x-default'] = url('en');
   return out;
 }
-/** Locale for dates and numbers: the language's country (Swiss formats where Switzerland is meant). */
+/** The Swiss site's own languages: a bare tag means the Swiss variant (Swiss date and number formats). */
+const SWISS_BASE = ['en', 'de', 'fr', 'it'];
+/**
+ * Locale for dates and numbers: the language's country (Swiss formats where Switzerland is meant:
+ * bare en, de, fr, it); any other bare language (bg, ja …) uses its own default formats.
+ */
 export const formatLocale = (code) => {
   const { lang } = siteLanguage(code);
   if (lang.startsWith('gsw')) return 'gsw-CH';
-  return lang.includes('-') ? lang : `${lang}-CH`;
+  return lang.includes('-') || !SWISS_BASE.includes(lang) ? lang : `${lang}-CH`;
 };
-/** en, de, fr or it: for texts that exist per language only (supertext.com's menu); Swiss German → de. */
+/**
+ * en, de, fr or it: for texts that exist per language only (supertext.com's menu, Stripe);
+ * Swiss German → de, every other language → en.
+ */
 export const baseLanguage = (code) => {
   const language = siteLanguage(code).lang.split('-')[0];
-  return language === 'gsw' ? 'de' : language;
+  if (language === 'gsw') return 'de';
+  return SWISS_BASE.includes(language) ? language : 'en';
 };
-/** Open Graph locale (language_TERRITORY): en_US, de_CH, de_DE, gsw_CH, fr_FR … */
-export const ogLocale = (code) => (code === 'en' ? 'en_US' : formatLocale(code).replace('-', '_'));
+/**
+ * Open Graph locale (language_TERRITORY): en_US, de_CH, de_DE, gsw_CH, fr_FR, bg_BG … A language
+ * without a region gets its most likely one (Intl.Locale#maximize: bg → BG, ja → JP, zh-Hans → CN).
+ */
+export const ogLocale = (code) => {
+  if (code === 'en') return 'en_US';
+  const locale = formatLocale(code);
+  if (locale.startsWith('gsw')) return 'gsw_CH';
+  try {
+    const { language, region } = new Intl.Locale(locale).maximize();
+    if (region) return `${language}_${region}`;
+  } catch {
+    // fall through
+  }
+  return locale.replace('-', '_');
+};
 /** Whether search engines may index a site language's pages (see `noindex` above). */
 export const indexedLanguage = (code) => !siteLanguage(code).noindex;
 /** Site languages search engines may index: the sitemap lists these only. */

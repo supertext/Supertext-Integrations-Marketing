@@ -91,7 +91,7 @@ No Supertext account yet? Create one at [supertext.com](https://www.supertext.co
 
 With the key set, the CMS translates all content into the site's other languages once, in the background after start-up (takes a few hours for all of them; uses Supertext credit), and publishes the language versions. Published translations made by editors are left alone. Review the results in the admin; later changes are translated with the panel as usual. Set `AUTO_TRANSLATE=false` to skip this.
 
-Translations go out with Supertext's codes: `de` as `de-CH`, `fr` as `fr-CH`, `it` as `it-CH`, and `de-DE`, `de-AT`, `fr-FR`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe` as they are, in formal address (Swiss German has none). The table of site languages is in the developer guide → *Languages*. Supertext rejects plain `de`/`fr`/`it` as a target ("INVALID_LANGUAGE_PAIR"). To change the variety, edit `locales` in `cms/config/plugins.js`.
+Translations go out with Supertext's codes: `de` as `de-CH`, `fr` as `fr-CH`, `it` as `it-CH`, and `de-DE`, `de-AT`, `fr-FR`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `bg` (and the other languages added from December 2026) as they are, in formal address (Swiss German, Romansh, Albanian and Serbian have none). The table of site languages is in the developer guide → *Languages*. Supertext rejects plain `de`/`fr`/`it` as a target ("INVALID_LANGUAGE_PAIR"). To change the variety, edit `locales` in `cms/config/plugins.js`.
 
 The plugin isn't on npm: the Docker build clones [Strapi-Supertext-Translation](https://github.com/Supertext/Strapi-Supertext-Translation), builds it and installs it (`cms/scripts/fetch-plugin.sh`). To pin a version, set the build argument `PLUGIN_REF` to its tag.
 

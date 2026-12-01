@@ -117,8 +117,11 @@ One table in `web/src/lib/i18n.js` (`SITE_LANGUAGES`) describes each site langua
 | `fr-ch` | `fr` | `fr-CH` | code (reviewed) | own |
 | `fr-fr` | `fr-FR` | `fr-FR` | CMS | `fr-ch`'s |
 | `it` | `it` | `it-CH` | code (reviewed) | own |
+| `bg` | `bg` | `bg` | CMS | `en`'s |
 
-**Machine-translation note:** the footer of every language without a reviewed interface table (`strings` in `SITE_LANGUAGES`: de-DE, de-AT, both dialects, fr-FR) shows `machineTranslated` ("translated automatically from English with Supertext", with a link to supertext.com); `Footer.js`.
+From December 2026 one more of Supertext's languages is added every two days, in the order of Supertext's codes (bg, cs, da, el, es, …): `code` is the Supertext code in lower case, `cms` and `lang` the Supertext code, `name` the language's own name, `news: 'en'` (no news of their own: the news pages show the English articles), no `strings`, indexed. Dates and numbers use the language's own formats (`formatLocale('bg')` = `bg`; only bare en, de, fr, it mean Switzerland), og:locale its most likely country (`bg_BG`, from `Intl.Locale#maximize`), supertext.com's menu, Stripe and emails fall back to English (`baseLanguage()`). Fonts: Inter carries the `latin` and `cyrillic` subsets (Archivo and the headline font have no Cyrillic, so Cyrillic headings fall back to Inter); add a subset in `app/[locale]/layout.js` when a language needs one (`latin-ext`, `greek`, `vietnamese`). The language menu groups a family with several versions (Deutsch, Français, Italiano, Português, Srpski, 中文: `FAMILIES` in `LanguageSwitcher.js`); the others are plain options.
+
+**Machine-translation note:** the footer of every language without a reviewed interface table (`strings` in `SITE_LANGUAGES`: de-DE, de-AT, both dialects, fr-FR and the languages added from December 2026) shows `machineTranslated` ("translated automatically from English with Supertext", with a link to supertext.com); `Footer.js`.
 
 **Kept out of search:** a row with `noindex: true` (the Swiss German dialects since 29 November 2026) gets `noindex, follow` on every page (`robotsFor()` in `lib/seo.js`) and is left out of the sitemap (`INDEXED_LOCALES`); the pages stay reachable from the language menu, and robots.txt doesn't block them, so search engines can see the noindex.
 

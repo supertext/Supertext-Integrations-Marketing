@@ -42,7 +42,9 @@ A page's **blocks** field holds the sections from top to bottom. *Add a componen
 
 ## Translating
 
-The site is in English (the source), German (Switzerland), German (Germany), German (Austria), Swiss German (Zurich and Bern), French (Switzerland), French (France) and Italian. In Strapi's language menu: `de` is German (Switzerland), `fr` French (Switzerland); the other variants have their own entries (`de-DE`, `de-AT`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `fr-FR`). On the website they are `/de-ch/`, `/de-de/`, `/de-at/`, `/gsw-zh/`, `/gsw-be/`, `/fr-ch/`, `/fr-fr/` and `/it/`.
+The site is in English (the source), German (Switzerland), German (Germany), German (Austria), Swiss German (Zurich and Bern), French (Switzerland), French (France), Italian and, since December 2026, Bulgarian. In Strapi's language menu: `de` is German (Switzerland), `fr` French (Switzerland); the other variants have their own entries (`de-DE`, `de-AT`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `fr-FR`, `bg`). On the website they are `/de-ch/`, `/de-de/`, `/de-at/`, `/gsw-zh/`, `/gsw-be/`, `/fr-ch/`, `/fr-fr/`, `/it/` and `/bg/`.
+
+**More languages** (from December 2026): every two days one more of Supertext's languages is added (Bulgarian first, then Czech, Danish, Greek, Spanish …). They are machine-translated from English in the background like the regional variants, indexed by search engines, carry the footer note about the automatic translation, and show the English news articles.
 
 1. Open the English entry and choose the target language in the language menu at the top right.
 2. In the **Supertext translation** panel, translate the entry. Check the result and publish it.
