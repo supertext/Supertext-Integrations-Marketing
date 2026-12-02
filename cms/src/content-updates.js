@@ -1957,6 +1957,31 @@ async function shortNewsTitles(strapi) {
   return true;
 }
 
+/**
+ * Example paths in article text (`/about-us` → `/de/ueber-uns`) looked like addresses of this site:
+ * Google picked them out of the page's script data and reported them as 404s. They now carry a
+ * neutral domain (example.com). Every article, every language; versions with unpublished edits
+ * are left alone.
+ */
+async function neutralExamplePaths(strapi) {
+  const docs = strapi.documents('api::article.article');
+  const swap = (text) =>
+    text.replaceAll('`/about-us`', '`example.com/about-us`').replaceAll('`/de/ueber-uns`', '`example.com/de/ueber-uns`');
+  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  for (const locale of locales) {
+    const list = await docs.findMany({ locale, status: 'draft', fields: ['body', 'updatedAt'], limit: 500 });
+    for (const doc of list) {
+      if (!doc.body || swap(doc.body) === doc.body) continue;
+      const live = await docs.findOne({ documentId: doc.documentId, locale, status: 'published', fields: ['updatedAt'] });
+      if (live && new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+      await docs.update({ documentId: doc.documentId, locale, data: { body: swap(doc.body) } });
+      if (live) await docs.publish({ documentId: doc.documentId, locale });
+      strapi.log.info(`[setup] ${doc.documentId} (${locale}): example paths on example.com`);
+    }
+  }
+  return true;
+}
+
 /** One news article from the seed, by slug, unless it exists (so a deleted one stays deleted after its update ran). */
 async function addNewsArticle(strapi, slug) {
   const ARTICLE = 'api::article.article';
@@ -2349,6 +2374,8 @@ const UPDATES = [
   },
   // After the questions above, so the link stays the last question.
   { id: '2026-11-faq-links', run: addFaqLinks },
+  // Example paths in articles that Google mistook for this site's pages (404s in Search Console).
+  { id: '2026-12-neutral-example-paths', run: neutralExamplePaths },
 ];
 
 async function runContentUpdates(strapi) {

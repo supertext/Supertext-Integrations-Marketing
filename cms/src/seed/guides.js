@@ -73,7 +73,7 @@ Save. The default language of the site is the source.
 2. In the language menu at the top right, choose **Schweizer Hochdeutsch** under **Create new translation**.
 3. In the **Localize** wizard, keep all content elements selected, choose **Translate** (connected mode) and click **Localize**.
 
-After a few seconds a green message confirms what Supertext translated, for example *"Supertext translated 30 field(s) in 14 record(s) into Deutsch (Schweiz) (de-CH)."* Page title, SEO texts, headers, rich text, captions, alt texts and tables are translated; the URL is rebuilt from the translated title, for example \`/about-us\` becomes \`/de/ueber-uns\`.
+After a few seconds a green message confirms what Supertext translated, for example *"Supertext translated 30 field(s) in 14 record(s) into Deutsch (Schweiz) (de-CH)."* Page title, SEO texts, headers, rich text, captions, alt texts and tables are translated; the URL is rebuilt from the translated title, for example \`example.com/about-us\` becomes \`example.com/de/ueber-uns\`.
 
 ## 6. Review and publish
 
