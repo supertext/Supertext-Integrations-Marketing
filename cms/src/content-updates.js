@@ -2012,6 +2012,37 @@ async function trimFooterLinks(strapi) {
   return true;
 }
 
+/**
+ * Footer (December 2026), supertext.com's layout: the web app adds supertext.com's own Contact,
+ * Legal and Company columns (web/src/lib/supertextMenu.js), so the CMS keeps only this site's
+ * columns (Integrations, Get started). Then the reviewed wording (supertext.com's terms: FAQ,
+ * Documentation API) goes into the reviewed languages and their variants.
+ */
+async function supertextFooter(strapi) {
+  const GLOBAL = 'api::global.global';
+  const { applyReviewed, dictionary } = require('./translate-site');
+  const company = (url) => /^https:\/\/www\.supertext\.com\/en\/(about-supertext|contact|solutions\/security|imprint|gtc|privacy)$/.test(url || '');
+  const drop = (column) => (column.links || []).length > 0 && column.links.every((l) => company(l.url));
+  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  let documentId;
+  for (const locale of locales) {
+    const draft = await strapi.documents(GLOBAL).findFirst({ locale, status: 'draft', populate: { footerColumns: { populate: '*' } } });
+    if (!draft) continue;
+    documentId = draft.documentId;
+    const columns = stripIds(draft.footerColumns || []);
+    if (!columns.some(drop)) continue;
+    const live = await strapi.documents(GLOBAL).findFirst({ locale, status: 'published', fields: ['updatedAt'] });
+    const edited = live && new Date(draft.updatedAt) - new Date(live.updatedAt) > 1000;
+    await strapi.documents(GLOBAL).update({ documentId: draft.documentId, locale, data: { footerColumns: columns.filter((c) => !drop(c)) } });
+    if (live && !edited) await strapi.documents(GLOBAL).publish({ documentId: draft.documentId, locale });
+  }
+  for (const locale of ['de', 'fr', 'it', 'de-DE', 'de-AT', 'fr-FR']) {
+    const dict = dictionary(locale);
+    if (dict && documentId && locales.includes(locale)) await applyReviewed(strapi, GLOBAL, documentId, locale, dict);
+  }
+  return true;
+}
+
 /** One news article from the seed, by slug, unless it exists (so a deleted one stays deleted after its update ran). */
 async function addNewsArticle(strapi, slug) {
   const ARTICLE = 'api::article.article';
@@ -2408,6 +2439,7 @@ const UPDATES = [
   { id: '2026-12-neutral-example-paths', run: neutralExamplePaths },
   // Footer without the comparison and the Swiss German page; variants' labels re-paired.
   { id: '2026-12-footer-links', run: trimFooterLinks },
+  { id: '2026-12-supertext-footer', run: supertextFooter },
 ];
 
 async function runContentUpdates(strapi) {

@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import Link from 'next/link';
 import { isExternal, localizeHref } from '@/lib/i18n';
+import { localizeSupertextUrl } from '@/lib/supertextMenu';
 
 /** Strapi rich text (Markdown). Raw HTML is not rendered. */
 export default function Markdown({ children, locale, className = 'prose' }) {
@@ -10,7 +11,7 @@ export default function Markdown({ children, locale, className = 'prose' }) {
       <ReactMarkdown
         components={{
           a: ({ href, children: text }) => {
-            const url = localizeHref(href, locale);
+            const url = localizeSupertextUrl(localizeHref(href, locale), locale);
             return isExternal(url) ? (
               <a href={url} target="_blank" rel="noopener">{text}</a>
             ) : (

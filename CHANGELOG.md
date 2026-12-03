@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Header, menu and footer use supertext.com's own wording and addresses in English, German, French and Italian instead of translations: *Pricing/Preise/Tarifs/Prezzi* in the side menu, *Log in*/*Se connecter*, *Modifier la langue*, *FAQ*, *Documentation API*; links to supertext.com go to its page in the reader's language (German for Germany and Austria to `/de-DE/`).
+- Footer in supertext.com's layout: logo, *Integrations* and *Get started*, then supertext.com's *Contact* (phone numbers, email), *Legal* and *Company* columns, and a bottom row with the language menu (globe), the note with a Swiss flag and the YouTube, Meetup and LinkedIn links. The dead *Security* link (a 404 on supertext.com) is gone (`2026-12-supertext-footer`).
 - Side menu like supertext.com's: *Change language* (with the translate icon) shows the language list in place of the links, *Back* returns; *Login* only once (in the bar; in the side menu on phones). *Login* goes to the new login page `login.supertext.com` in the reader's language (en, de-CH, fr, it).
 - Footer: one language menu instead of the dropdown plus a row of language links; the menu is now a list of links search engines can follow. The footer no longer links to the comparison and the Swiss German page (both stay in the menu and on the pages), and the French (France) and other variants' footer labels sit next to the right links again (`2026-12-footer-links`).
 - Translation: reviewed wording pairs list items (links, interface texts) by address or key instead of position, so an item added in between no longer shifts the translated labels.

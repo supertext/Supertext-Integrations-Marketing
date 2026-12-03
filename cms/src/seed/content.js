@@ -195,16 +195,6 @@ const global = {
       { label: 'Create a Supertext account', url: ACCOUNT_URL },
       { label: 'Generate your API key', url: API_KEY_URL },
     ] },
-    { label: 'Company', links: [
-      { label: 'About', url: 'https://www.supertext.com/en/about-supertext' },
-      { label: 'Contact', url: 'https://www.supertext.com/en/contact' },
-      { label: 'Security', url: 'https://www.supertext.com/en/solutions/security' },
-    ] },
-    { label: 'Legal', links: [
-      { label: 'Legal notice', url: 'https://www.supertext.com/en/imprint' },
-      { label: 'T&Cs', url: 'https://www.supertext.com/en/gtc' },
-      { label: 'Privacy policy', url: 'https://www.supertext.com/en/privacy' },
-    ] },
   ],
   footerNote: 'Proudly built and hosted in Switzerland 🇨🇭',
   defaultSeo: { metaTitle: 'Supertext integrations', metaDescription: 'Supertext AI translation for your CMS, PIM, shop and design tools.' },

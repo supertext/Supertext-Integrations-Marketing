@@ -7,7 +7,7 @@ import CmsLink from './CmsLink';
 import { LanguageLinks, useLanguageHref } from './LanguageSwitcher';
 import { Chevron, MenuIcon, TranslateIcon } from './Icons';
 import { localizeHref, loginUrl } from '@/lib/i18n';
-import { supertextMenu } from '@/lib/supertextMenu';
+import { hasSupertextWording, supertextFooter, supertextMenu } from '@/lib/supertextMenu';
 
 export default function Header({ global, locale, t }) {
   const [open, setOpen] = useState(null); // index of the open dropdown
@@ -37,7 +37,10 @@ export default function Header({ global, locale, t }) {
   const nav = global?.navigation || [];
   const menu = supertextMenu(locale);
   // Supertext's login page in the reader's language, whatever address the CMS has.
-  const login = global?.loginLink ? { ...global.loginLink, url: loginUrl(locale) } : null;
+  // Its label is supertext.com's where supertext.com has the reader's language.
+  const login = global?.loginLink
+    ? { ...global.loginLink, url: loginUrl(locale), ...(hasSupertextWording(locale) && { label: supertextFooter(locale).login }) }
+    : null;
   return (
     <header className={`header${scrolled ? ' scrolled' : ''}`} ref={ref}>
       <div className="container header-inner">

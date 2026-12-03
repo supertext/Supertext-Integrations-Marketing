@@ -916,7 +916,7 @@ const STRINGS = {
     notFoundText: 'Cette page n’existe pas, ou pas encore dans cette langue.',
     menu: 'Menu',
     language: 'Langue',
-    changeLanguage: 'Changer de langue',
+    changeLanguage: 'Modifier la langue',
     back: 'Retour',
     previewMode: 'Aperçu : vous voyez des modifications non publiées.',
     exitPreview: 'Quitter l’aperçu',

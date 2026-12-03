@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { isExternal, localizeHref } from '@/lib/i18n';
+import { localizeSupertextUrl } from '@/lib/supertextMenu';
 
 /** A Strapi shared.link component (or any url) as a button or text link. */
 export default function CmsLink({ link, locale, className, children, style }) {
   if (!link?.url) return null;
-  const href = localizeHref(link.url, locale);
+  const href = localizeSupertextUrl(localizeHref(link.url, locale), locale);
   const variant = style || link.style || 'primary';
   const cls = className ?? `btn btn-${variant === 'text' ? 'text' : variant}`;
   const external = isExternal(href);

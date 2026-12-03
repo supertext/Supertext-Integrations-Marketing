@@ -61,7 +61,7 @@ export function useLanguageHref() {
  * engines find every language version of the page in the HTML, and it works without JavaScript.
  * Each link goes to the same page in that language; the list closes on Escape and on a click outside.
  */
-export default function LanguageSwitcher({ locale, label }) {
+export default function LanguageSwitcher({ locale, label, icon }) {
   const ref = useRef(null);
   // No query string: useSearchParams would keep the menu out of the server-rendered HTML.
   const href = useLanguageHref();
@@ -81,6 +81,13 @@ export default function LanguageSwitcher({ locale, label }) {
   return (
     <details className="lang-switch" ref={ref}>
       <summary className="lang-select" aria-label={`${label}: ${NAMES[locale] || locale}`}>
+        {icon && (
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1.2" />
+            <ellipse cx="7" cy="7" rx="2.5" ry="6" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M1 7h12" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        )}
         {NAMES[locale] || locale}
       </summary>
       <nav className="lang-panel" aria-label={label}>
