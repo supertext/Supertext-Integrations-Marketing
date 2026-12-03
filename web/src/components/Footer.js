@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import CmsLink from './CmsLink';
 import LanguageSwitcher from './LanguageSwitcher';
 import { siteLanguage } from '@/lib/i18n';
@@ -20,7 +19,7 @@ export default function Footer({ global, locale, t }) {
           <div className="footer-brand" style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <span className="logo"><img src="/supertext-logo.svg" alt={global?.siteName || 'Supertext'} width={180} height={32} /></span>
-            <Suspense><LanguageSwitcher locale={locale} label={t.language} /></Suspense>
+            <LanguageSwitcher locale={locale} label={t.language} />
           </div>
           {(global?.footerColumns || []).map((col) => (
             <div key={col.id ?? col.label}>

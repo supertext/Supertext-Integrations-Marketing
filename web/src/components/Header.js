@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import CmsLink from './CmsLink';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -114,7 +114,7 @@ export default function Header({ global, locale, t }) {
             {global?.loginLink && <CmsLink link={global.loginLink} locale={locale} className="menu-login" />}
             <label className="menu-lang">
               <span>{t.language}</span>
-              <Suspense><LanguageSwitcher locale={locale} label={t.language} /></Suspense>
+              <LanguageSwitcher locale={locale} label={t.language} />
             </label>
           </div>
         </div>

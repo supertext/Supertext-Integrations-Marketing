@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { LOCALE_PREFIX, SITE_LANGUAGES, langTag } from '@/lib/i18n';
 
 // Variants of one language (Deutsch (Schweiz), Deutsch (Deutschland) …) under one heading; a
@@ -32,11 +32,10 @@ const NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
  */
 export default function LanguageSwitcher({ locale, label }) {
   const pathname = usePathname() || '/';
-  const search = useSearchParams();
   const ref = useRef(null);
   const rest = pathname.replace(LOCALE_PREFIX, '');
-  const query = search?.toString();
-  const href = (code) => `/${code}${rest}${query ? `?${query}` : ''}`;
+  // No query string: useSearchParams would keep the menu out of the server-rendered HTML.
+  const href = (code) => `/${code}${rest}`;
   useEffect(() => {
     const close = (event) => {
       const menu = ref.current;
