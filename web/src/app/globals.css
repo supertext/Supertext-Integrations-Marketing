@@ -437,8 +437,8 @@ button { font: inherit; }
 .footer a { text-decoration: none; color: var(--solid-white); }
 .footer a:hover { color: var(--mint); }
 .footer-bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; font-size: 14px; color: var(--solid-white); }
-.footer-note { display: inline-flex; align-items: center; gap: 6px; }
-.swiss-flag { flex: none; border-radius: 2px; }
+.footer-note { text-align: center; }
+.swiss-flag { display: inline-block; vertical-align: -2px; margin-left: 4px; border-radius: 2px; }
 .footer-social { display: flex !important; justify-content: flex-end; gap: 12px !important; }
 .footer-social a { display: block; width: 28px; height: 28px; color: #ffffffb3; }
 .footer-social a:hover { color: var(--solid-white); }
@@ -452,6 +452,7 @@ button { font: inherit; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer { border-radius: 24px 24px 0 0; }
   .footer-bottom { grid-template-columns: 1fr; justify-items: start; }
+  .footer-note { text-align: left; }
   .footer-social { justify-content: flex-start; }
 }
 
