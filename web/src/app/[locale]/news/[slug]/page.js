@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import IntegrationCard from '@/components/IntegrationCard';
 import Markdown from '@/components/Markdown';
 import NewsCard, { articleSystems, newsDate } from '@/components/NewsCard';
@@ -39,7 +39,12 @@ export default async function ArticlePage({ params }) {
     getIntegrations(locale).catch(() => []),
     translatedLocales('/articles', slug).catch(() => []),
   ]);
-  if (!article) notFound();
+  // An article written in one language only (German-only news): the language menu links every
+  // language to the same address, so the others land on their news list instead of a 404.
+  if (!article) {
+    if (versions.length) redirect(`/${locale}/news`);
+    notFound();
+  }
   const t = await getStrings(locale);
   const all = integrations.map((i) => ({ ...i, logoUrl: mediaUrl(i.logo), screenshot: imageProps(i.screenshot) }));
   const systems = articleSystems(article, all);

@@ -20,6 +20,7 @@ const LOCALES = [
   { code: 'fr-FR', name: 'French (France) (fr-FR)' },
   { code: 'it', name: 'Italian (it)' },
   { code: 'bg', name: 'Bulgarian (bg)' },
+  { code: 'cs', name: 'Czech (cs)' },
 ];
 
 /** Content types the front end reads with its API token (read only). */

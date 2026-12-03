@@ -1939,9 +1939,18 @@ const SHORT_NEWS_TITLES = {
   },
 };
 
-async function shortNewsTitles(strapi) {
-  const docs = strapi.documents('api::article.article');
-  for (const [slug, titles] of Object.entries(SHORT_NEWS_TITLES)) {
+/**
+ * Shorter search titles for pages whose machine translation passes 70 characters (found by
+ * scripts/seo-check.py after a new language), written in that language.
+ */
+const SHORT_PAGE_TITLES = {
+  // bg (December 2026): 73 characters.
+  faq: { bg: 'Въпроси за интеграциите на Supertext: езици, речници, цени' },
+};
+
+async function shortNewsTitles(strapi, uid = 'api::article.article', table = SHORT_NEWS_TITLES) {
+  const docs = strapi.documents(uid);
+  for (const [slug, titles] of Object.entries(table)) {
     for (const [locale, metaTitle] of Object.entries(titles)) {
       const doc = await docs.findFirst({ locale, status: 'draft', filters: { slug }, populate: { seo: { populate: '*' } } });
       if (!doc) continue;
@@ -2440,7 +2449,50 @@ const UPDATES = [
   // Footer without the comparison and the Swiss German page; variants' labels re-paired.
   { id: '2026-12-footer-links', run: trimFooterLinks },
   { id: '2026-12-supertext-footer', run: supertextFooter },
+  // Plan cards lost their plans in every translated language (fixed in translate-site.js).
+  { id: '2026-12-relink-plans', run: relinkPlans },
+  // Search titles of new languages' pages that came out over 70 characters.
+  { id: '2026-12-short-page-titles-bg', run: (strapi) => shortNewsTitles(strapi, PAGE, SHORT_PAGE_TITLES) },
 ];
+
+/**
+ * Plan cards (December 2026): writing a translated page back dropped the relation inside its
+ * plan-cards block, so every language but English showed no plans on /pricing. Links each
+ * language version's plan cards to the English version's plans in that language (the plans that
+ * exist there). Versions with unpublished edits are left alone.
+ */
+async function relinkPlans(strapi) {
+  const { populateAll, linkRelations, toData } = require('./translate-site');
+  const docs = strapi.documents(PAGE);
+  const plans = strapi.documents('api::service-plan.service-plan');
+  const populate = populateAll(strapi, strapi.contentType(PAGE).attributes);
+  const attributes = { blocks: strapi.contentType(PAGE).attributes.blocks };
+  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code).filter((l) => l !== 'en');
+  const pages = await docs.findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
+  for (const { documentId } of pages) {
+    const source = await docs.findOne({ documentId, locale: 'en', status: 'draft', populate });
+    if (!source?.blocks?.some((b) => b.__component === 'blocks.plan-cards' && b.plans?.length)) continue;
+    for (const locale of locales) {
+      const target = await docs.findOne({ documentId, locale, status: 'draft', populate });
+      if (!target?.blocks) continue;
+      const live = await docs.findOne({ documentId, locale, status: 'published', fields: ['updatedAt'] });
+      if (live && new Date(target.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+      const data = linkRelations(strapi, attributes, source, { blocks: toData(target.blocks) }, locale);
+      // Only plans that exist in this language.
+      for (const block of data.blocks) {
+        if (block.__component !== 'blocks.plan-cards' || !Array.isArray(block.plans)) continue;
+        const found = await Promise.all(
+          block.plans.map((p) => plans.findOne({ documentId: p.documentId, locale, status: 'draft', fields: ['id'] }))
+        );
+        block.plans = block.plans.filter((_, i) => found[i]);
+      }
+      await docs.update({ documentId, locale, data });
+      if (live) await docs.publish({ documentId, locale });
+      strapi.log.info(`[setup] ${documentId} (${locale}): plan cards linked to the plans`);
+    }
+  }
+  return true;
+}
 
 async function runContentUpdates(strapi) {
   const store = strapi.store({ type: 'plugin', name: 'site-setup' });

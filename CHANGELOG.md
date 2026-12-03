@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New language: Czech `/cs/`, machine-translated from English (news shows the English articles). Inter and Archivo now load their `latin-ext` subsets for the Czech letters.
+- Fix: the pricing page showed no plans in any language but English. Writing a translated page back dropped the plans linked in its plan cards; they are now kept, service plans are translated before pages, and the existing language versions were linked again (`2026-12-relink-plans`).
+- Fix: news articles that exist in one language only (German-only articles) no longer give a 404 from the language menu: the other languages go to their news list.
+- SEO: shorter Bulgarian search title for the FAQ page (`2026-12-short-page-titles-bg`).
 - Header, menu and footer use supertext.com's own wording and addresses in English, German, French and Italian instead of translations: *Pricing/Preise/Tarifs/Prezzi* in the side menu, *Log in*/*Se connecter*, *Modifier la langue*, *FAQ*, *Documentation API*; links to supertext.com go to its page in the reader's language (German for Germany and Austria to `/de-DE/`).
 - Footer in supertext.com's layout: logo, *Integrations* and *Get started*, then supertext.com's *Contact* (phone numbers, email), *Legal* and *Company* columns, and a bottom row with the language menu (globe), the note with a Swiss flag and the YouTube, Meetup and LinkedIn links. The dead *Security* link (a 404 on supertext.com) is gone (`2026-12-supertext-footer`).
 - Side menu like supertext.com's: *Change language* (with the translate icon) shows the language list in place of the links, *Back* returns; *Login* only once (in the bar; in the side menu on phones). *Login* goes to the new login page `login.supertext.com` in the reader's language (en, de-CH, fr, it).

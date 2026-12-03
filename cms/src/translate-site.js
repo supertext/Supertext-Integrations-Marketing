@@ -11,11 +11,11 @@ const crypto = require('node:crypto');
 // The plugin translates every text field, so afterwards the parts that must stay as they are
 // get the English value back: slugs, link targets, code blocks and inline code.
 
-const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg'];
+const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs'];
 // Regional variants added in November 2026 get everything but the news: the website shows
 // their parent language's article there (de-CH for German and Swiss German, fr-CH for French).
 // The languages added from December 2026 (bg …) get no news either: theirs are the English articles.
-const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg']);
+const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs']);
 // Interface texts: German (Switzerland), French (Switzerland) and Italian have reviewed tables in
 // the website code, so only the other languages need them translated.
 const REVIEWED_INTERFACE = new Set(['de', 'fr', 'it']);
@@ -27,15 +27,21 @@ const SOURCE = { 'gsw-u-sd-chzh': 'de', 'gsw-u-sd-chbe': 'de' };
 // Bump a locale's number to translate its machine translations once more (from SOURCE).
 // 1: Swiss German from German (Switzerland) instead of English (November 2026).
 const RETRANSLATE = { 'gsw-u-sd-chzh': 1, 'gsw-u-sd-chbe': 1 };
-const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::page.page', 'api::integration.integration', 'api::service-plan.service-plan', 'api::roadmap-item.roadmap-item', 'api::article.article'];
+// Service plans before pages: a pricing page's plan cards link to the plans in its own language.
+const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::service-plan.service-plan', 'api::page.page', 'api::integration.integration', 'api::roadmap-item.roadmap-item', 'api::article.article'];
 const KEEP = new Set(['slug', 'url', 'key']);
 const SKIP = new Set(['id', 'documentId', 'locale', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations']);
 
-/** Populate everything: components, dynamic zones and media, nested. */
+/**
+ * Populate everything: components, dynamic zones and media, nested, and the relations inside
+ * components (documentId and locale only: the plans of a plan-cards block), so that writing a
+ * dynamic zone back keeps them. Top-level relations are never written back here.
+ */
 function populateAll(strapi, attributes, depth = 0) {
   const populate = {};
   for (const [name, attribute] of Object.entries(attributes)) {
     if (attribute.type === 'media') populate[name] = true;
+    else if (attribute.type === 'relation' && depth > 0) populate[name] = { fields: ['documentId', 'locale'] };
     else if (attribute.type === 'component' && depth < 5) {
       const nested = populateAll(strapi, strapi.components[attribute.component].attributes, depth + 1);
       populate[name] = Object.keys(nested).length ? { populate: nested } : true;
@@ -128,9 +134,47 @@ function toData(value) {
   if (Array.isArray(value)) return value.map(toData);
   if (value && typeof value === 'object') {
     if (value.mime && value.url) return value.id;
+    // A related document (relation inside a component): the reference only.
+    if (typeof value.documentId === 'string' && !value.__component) {
+      return value.locale ? { documentId: value.documentId, locale: value.locale } : { documentId: value.documentId };
+    }
     return Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'id').map(([k, v]) => [k, toData(v)]));
   }
   return value;
+}
+
+/**
+ * Relations inside components (the plans of a plan-cards block) that `data` lacks get the English
+ * version's, pointing at the same documents in `locale`. Updating a dynamic zone replaces its
+ * components, so a relation left out is lost: until December 2026 every translated pricing page
+ * lost its plans this way. Walks `data` alongside the English `source`, item by item.
+ */
+function linkRelations(strapi, attributes, source, data, locale) {
+  if (!source || !data) return data;
+  for (const [name, attribute] of Object.entries(attributes)) {
+    if (SKIP.has(name)) continue;
+    const src = source[name];
+    if (attribute.type === 'relation') {
+      const current = data[name];
+      if (Array.isArray(src) && src.length && !(Array.isArray(current) && current.length)) {
+        data[name] = src.map((item) => ({ documentId: item.documentId, locale }));
+      } else if (src && !Array.isArray(src) && src.documentId && !current) {
+        data[name] = { documentId: src.documentId, locale };
+      }
+    } else if (attribute.type === 'component' && src && data[name]) {
+      const attrs = strapi.components[attribute.component].attributes;
+      if (attribute.repeatable) {
+        if (Array.isArray(src) && Array.isArray(data[name]) && src.length === data[name].length) {
+          data[name].forEach((item, i) => linkRelations(strapi, attrs, src[i], item, locale));
+        }
+      } else linkRelations(strapi, attrs, src, data[name], locale);
+    } else if (attribute.type === 'dynamiczone' && Array.isArray(src) && Array.isArray(data[name])) {
+      data[name].forEach((item, i) => {
+        if (src[i]?.__component === item?.__component) linkRelations(strapi, strapi.components[item.__component].attributes, src[i], item, locale);
+      });
+    }
+  }
+  return data;
 }
 
 /** The language a version is translated from: SOURCE when that version exists, else English. */
@@ -168,6 +212,7 @@ async function translateEntry(strapi, uid, documentId, locale) {
     const value = attribute.pluginOptions?.i18n?.localized === false ? source[name] : fixed[name];
     if (value !== undefined) data[name] = toData(value);
   }
+  linkRelations(strapi, model.attributes, source, data, locale);
   await documents.update({ documentId, locale, data });
   // Publish the language version when the English one is published.
   const published = await documents.findOne({ documentId, locale: 'en', status: 'published', fields: ['id'] });
@@ -230,7 +275,8 @@ async function applyReviewed(strapi, uid, documentId, locale, dict) {
     documents.findOne({ documentId, locale, status: 'draft', populate }),
   ]);
   if (!source || !target) return false;
-  await documents.update({ documentId, locale, data: reviewedData(strapi, model.attributes, source, target, dict) });
+  const data = linkRelations(strapi, model.attributes, source, reviewedData(strapi, model.attributes, source, target, dict), locale);
+  await documents.update({ documentId, locale, data });
   const published = await documents.findOne({ documentId, locale: 'en', status: 'published', fields: ['id'] });
   if (published) await documents.publish({ documentId, locale });
   return true;
@@ -314,6 +360,7 @@ async function repairRegional(strapi, store) {
             const value = attribute.pluginOptions?.i18n?.localized === false ? source[name] : fixed[name];
             if (value !== undefined) data[name] = toData(value);
           }
+          linkRelations(strapi, model.attributes, source, data, locale);
           await documents.update({ documentId, locale, data });
           if (live) await documents.publish({ documentId, locale });
           repaired++;
@@ -406,4 +453,4 @@ async function translateSite(strapi) {
   await reviewTranslations(strapi, state, save);
 }
 
-module.exports = { INTERFACE_TARGETS, populateAll, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };
+module.exports = { INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };

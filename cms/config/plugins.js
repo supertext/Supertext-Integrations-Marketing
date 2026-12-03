@@ -30,6 +30,7 @@ module.exports = ({ env }) => ({
           'fr-FR': { code: 'fr-FR', politeness: 'more' },
           it: { code: 'it-CH', politeness: 'more' },
           bg: { code: 'bg', politeness: 'more' },
+          cs: { code: 'cs', politeness: 'more' },
         },
       },
     },
