@@ -178,6 +178,12 @@ button { font: inherit; }
 /* In the footer the list opens upwards, over the page, in columns. */
 .footer .lang-panel { top: auto; bottom: calc(100% + 8px); width: min(780px, calc(92vw - 48px)); max-width: none; }
 .footer .lang-panel > ul { columns: 4 170px; }
+/* Phones: in place, under the button (a list above would run under the header). */
+@media (max-width: 700px) {
+  .footer .lang-panel { position: static; width: 100%; margin-top: 8px; box-shadow: none; }
+  .footer .lang-switch { width: 100%; }
+  .footer .lang-panel > ul { columns: 1; }
+}
 .menu-toggle {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -6px;
   border-radius: 50%; border: 0; background: none; cursor: pointer; color: var(--white);
