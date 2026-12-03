@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Side menu like supertext.com's: *Change language* (with the translate icon) shows the language list in place of the links, *Back* returns; *Login* only once (in the bar; in the side menu on phones). *Login* goes to the new login page `login.supertext.com` in the reader's language (en, de-CH, fr, it).
 - Footer: one language menu instead of the dropdown plus a row of language links; the menu is now a list of links search engines can follow. The footer no longer links to the comparison and the Swiss German page (both stay in the menu and on the pages), and the French (France) and other variants' footer labels sit next to the right links again (`2026-12-footer-links`).
 - Translation: reviewed wording pairs list items (links, interface texts) by address or key instead of position, so an item added in between no longer shifts the translated labels.
 - Security: on public support issues, a comment with the answer mark is emailed to the sender only when it comes from the triage bot or the Supertext team; anyone else's comment was emailed from Supertext's address too.

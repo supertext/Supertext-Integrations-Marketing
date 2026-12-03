@@ -359,6 +359,8 @@ const STRINGS = {
     notFoundText: 'This page does not exist, or not in this language yet.',
     menu: 'Menu',
     language: 'Language',
+    changeLanguage: 'Change language',
+    back: 'Back',
     previewMode: 'Preview: you are seeing unpublished changes.',
     exitPreview: 'Exit preview',
     // Footer of the languages translated by the CMS (no reviewed table here): de-DE, de-AT, Swiss German, fr-FR.
@@ -636,6 +638,8 @@ const STRINGS = {
     notFoundText: 'Diese Seite gibt es nicht, oder noch nicht in dieser Sprache.',
     menu: 'Menü',
     language: 'Sprache',
+    changeLanguage: 'Sprache ändern',
+    back: 'Zurück',
     previewMode: 'Vorschau: Sie sehen unveröffentlichte Änderungen.',
     exitPreview: 'Vorschau beenden',
     machineTranslated: 'Diese Seite wurde mit [Supertext](https://www.supertext.com) automatisch aus dem Englischen übersetzt.',
@@ -912,6 +916,8 @@ const STRINGS = {
     notFoundText: 'Cette page n’existe pas, ou pas encore dans cette langue.',
     menu: 'Menu',
     language: 'Langue',
+    changeLanguage: 'Changer de langue',
+    back: 'Retour',
     previewMode: 'Aperçu : vous voyez des modifications non publiées.',
     exitPreview: 'Quitter l’aperçu',
     machineTranslated: 'Cette page a été traduite automatiquement de l’anglais avec [Supertext](https://www.supertext.com).',
@@ -1188,6 +1194,8 @@ const STRINGS = {
     notFoundText: 'Questa pagina non esiste, o non ancora in questa lingua.',
     menu: 'Menu',
     language: 'Lingua',
+    changeLanguage: 'Cambia lingua',
+    back: 'Indietro',
     previewMode: 'Anteprima: sta vedendo modifiche non pubblicate.',
     exitPreview: 'Esci dall’anteprima',
     machineTranslated: 'Questa pagina è stata tradotta automaticamente dall’inglese con [Supertext](https://www.supertext.com).',
@@ -1227,6 +1235,9 @@ const STRINGS = {
   },
 };
 
+/** Supertext's login page in the reader's language (de-CH for every German variant and Swiss German). */
+export const loginUrl = (code) =>
+  `https://login.supertext.com/${{ de: 'de-CH', fr: 'fr', it: 'it' }[baseLanguage(code)] || 'en'}`;
 export const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
 export const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';

@@ -4,19 +4,21 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import CmsLink from './CmsLink';
-import LanguageSwitcher from './LanguageSwitcher';
-import { Chevron, MenuIcon } from './Icons';
-import { localizeHref } from '@/lib/i18n';
+import { LanguageLinks, useLanguageHref } from './LanguageSwitcher';
+import { Chevron, MenuIcon, TranslateIcon } from './Icons';
+import { localizeHref, loginUrl } from '@/lib/i18n';
 import { supertextMenu } from '@/lib/supertextMenu';
 
 export default function Header({ global, locale, t }) {
   const [open, setOpen] = useState(null); // index of the open dropdown
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [languages, setLanguages] = useState(false); // the side menu shows the language list
+  const languageHref = useLanguageHref();
   const ref = useRef(null);
   const pathname = usePathname();
 
-  useEffect(() => { setOpen(null); setMobile(false); }, [pathname]);
+  useEffect(() => { setOpen(null); setMobile(false); setLanguages(false); }, [pathname]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     const onClick = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(null); };
@@ -34,6 +36,8 @@ export default function Header({ global, locale, t }) {
 
   const nav = global?.navigation || [];
   const menu = supertextMenu(locale);
+  // Supertext's login page in the reader's language, whatever address the CMS has.
+  const login = global?.loginLink ? { ...global.loginLink, url: loginUrl(locale) } : null;
   return (
     <header className={`header${scrolled ? ' scrolled' : ''}`} ref={ref}>
       <div className="container header-inner">
@@ -76,7 +80,7 @@ export default function Header({ global, locale, t }) {
 
         <div className="header-actions">
           {global?.headerCta && <span className="hide-mobile"><CmsLink link={global.headerCta} locale={locale} /></span>}
-          {global?.loginLink && <span className="hide-mobile"><CmsLink link={global.loginLink} locale={locale} style="text" /></span>}
+          {login && <span className="hide-mobile"><CmsLink link={login} locale={locale} style="text" /></span>}
           <button type="button" className="menu-toggle" aria-label={t.menu} aria-expanded={mobile} aria-controls="site-menu" onClick={() => setMobile(!mobile)}>
             <MenuIcon open={mobile} />
           </button>
@@ -84,7 +88,7 @@ export default function Header({ global, locale, t }) {
       </div>
 
       {/* The menu behind the hamburger: the same as supertext.com's (lib/supertextMenu.js), plus this site's own pages on
-          small screens, where they aren't in the bar, then the login and the language. */}
+          small screens, where they aren't in the bar, then the login (phones only: the bar has it otherwise) and the language. */}
       <div id="site-menu" className={`site-menu${mobile ? ' open' : ''}`} hidden={!mobile}>
         <div className="site-menu-main">
           <div className="menu-promo">
@@ -107,15 +111,20 @@ export default function Header({ global, locale, t }) {
           </div>
         </div>
         <div className="site-menu-side">
-          <nav className="menu-small" aria-label="Supertext">
+          {/* Like supertext.com: "Change language" swaps these links for the language list. The list is
+              always in the HTML (hidden until then), so crawlers find every language. */}
+          <nav className="menu-small" aria-label="Supertext" hidden={languages}>
             {menu.side.map((item) => <a key={item.url} href={item.url}>{item.label}</a>)}
           </nav>
+          <nav className="menu-languages" aria-label={t.language} hidden={!languages}>
+            <LanguageLinks locale={locale} href={languageHref} />
+          </nav>
           <div className="menu-extra">
-            {global?.loginLink && <CmsLink link={global.loginLink} locale={locale} className="menu-login" />}
-            <label className="menu-lang">
-              <span>{t.language}</span>
-              <LanguageSwitcher locale={locale} label={t.language} />
-            </label>
+            {login && <CmsLink link={login} locale={locale} className="menu-login show-mobile" />}
+            <button type="button" className="menu-lang-button" aria-expanded={languages} onClick={() => setLanguages(!languages)}>
+              {languages ? <span aria-hidden="true">←</span> : <TranslateIcon />}
+              {languages ? t.back : t.changeLanguage}
+            </button>
           </div>
         </div>
       </div>

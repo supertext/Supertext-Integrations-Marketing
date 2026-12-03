@@ -25,17 +25,46 @@ for (const { code } of SITE_LANGUAGES) {
 }
 const NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
 
+/** Every site language as a link (families grouped), the current one marked with aria-current. */
+export function LanguageLinks({ locale, href }) {
+  const item = (code) => (
+    <li key={code}>
+      <a href={href(code)} lang={langTag(code)} hrefLang={langTag(code)} aria-current={code === locale ? 'true' : undefined}>
+        {NAMES[code]}
+      </a>
+    </li>
+  );
+  return (
+    <ul>
+      {GROUPS.map((group) =>
+        group.codes.length === 1 ? (
+          item(group.codes[0])
+        ) : (
+          <li key={group.label} className="lang-group">
+            <span>{group.label}</span>
+            <ul>{group.codes.map(item)}</ul>
+          </li>
+        )
+      )}
+    </ul>
+  );
+}
+
+/** `/<code>/…`: the current page in another language (no query string, see LanguageSwitcher). */
+export function useLanguageHref() {
+  const rest = (usePathname() || '/').replace(LOCALE_PREFIX, '');
+  return (code) => `/${code}${rest}`;
+}
+
 /**
  * The language menu: a button that opens a list of real links (<details> with <a href>), so search
  * engines find every language version of the page in the HTML, and it works without JavaScript.
  * Each link goes to the same page in that language; the list closes on Escape and on a click outside.
  */
 export default function LanguageSwitcher({ locale, label }) {
-  const pathname = usePathname() || '/';
   const ref = useRef(null);
-  const rest = pathname.replace(LOCALE_PREFIX, '');
   // No query string: useSearchParams would keep the menu out of the server-rendered HTML.
-  const href = (code) => `/${code}${rest}`;
+  const href = useLanguageHref();
   useEffect(() => {
     const close = (event) => {
       const menu = ref.current;
@@ -49,31 +78,13 @@ export default function LanguageSwitcher({ locale, label }) {
       document.removeEventListener('keydown', close);
     };
   }, []);
-  const item = (code) => (
-    <li key={code}>
-      <a href={href(code)} lang={langTag(code)} hrefLang={langTag(code)} aria-current={code === locale ? 'true' : undefined}>
-        {NAMES[code]}
-      </a>
-    </li>
-  );
   return (
     <details className="lang-switch" ref={ref}>
       <summary className="lang-select" aria-label={`${label}: ${NAMES[locale] || locale}`}>
         {NAMES[locale] || locale}
       </summary>
       <nav className="lang-panel" aria-label={label}>
-        <ul>
-          {GROUPS.map((group) =>
-            group.codes.length === 1 ? (
-              item(group.codes[0])
-            ) : (
-              <li key={group.label} className="lang-group">
-                <span>{group.label}</span>
-                <ul>{group.codes.map(item)}</ul>
-              </li>
-            )
-          )}
-        </ul>
+        <LanguageLinks locale={locale} href={href} />
       </nav>
     </details>
   );

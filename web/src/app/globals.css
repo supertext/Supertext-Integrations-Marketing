@@ -172,9 +172,6 @@ button { font: inherit; }
 .lang-panel a[aria-current] { font-weight: 600; background: var(--grey); }
 .lang-group > span { display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--grey-two); }
 .lang-group { margin-bottom: 4px; }
-/* In the side menu the list opens in place (the menu panel would cut off a floating list). */
-.site-menu .lang-panel { position: static; margin-top: 8px; box-shadow: none; max-width: 100%; }
-.site-menu .lang-panel > ul { columns: 1; }
 /* In the footer the list opens upwards, over the page, in columns. */
 .footer .lang-panel { top: auto; bottom: calc(100% + 8px); width: min(780px, calc(92vw - 48px)); max-width: none; }
 .footer .lang-panel > ul { columns: 4 170px; }
@@ -222,8 +219,24 @@ button { font: inherit; }
 .menu-extra { display: grid; gap: 16px; border-top: 1px solid var(--green-grey); padding-top: 24px; }
 .menu-login { text-decoration: none; font-size: 15px; color: var(--dark-green); }
 .menu-login:hover { text-decoration: underline; text-underline-offset: 3px; }
-.menu-lang { display: flex; align-items: baseline; gap: 12px; font-size: 14px; color: var(--grey-three); }
-.menu-lang .lang-select { background: var(--white); border-color: var(--green-grey); color: var(--dark-green); padding: 8px 14px; }
+.menu-lang-button {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--white); color: var(--dark-green); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+}
+.menu-lang-button:hover { background: var(--grey); }
+.menu-login.show-mobile { display: none; }
+@media (max-width: 960px) { .menu-login.show-mobile { display: block; } }
+/* The side menu's language list (supertext.com style): the current language with a check mark. */
+.menu-languages ul { list-style: none; margin: 0; padding: 0; }
+.menu-languages > ul { columns: 2 180px; column-gap: 16px; }
+.menu-languages li { break-inside: avoid; }
+.menu-languages a { display: block; padding: 3px 0 3px 26px; font-size: 18px; color: var(--dark-green); text-decoration: none; position: relative; }
+.menu-languages a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.menu-languages a[aria-current]::before {
+  content: ''; position: absolute; left: 4px; top: 50%; width: 12px; height: 6px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(-45deg);
+}
+.menu-languages .lang-group > span { display: block; padding: 10px 0 2px 26px; font-size: 13px; color: var(--grey-two); }
+.menu-languages .lang-group:first-child > span { padding-top: 0; }
 @media (max-width: 1100px) {
   .site-menu { grid-template-columns: 1fr; }
   .site-menu-main { grid-template-columns: 1fr; gap: 24px; padding: 28px 24px; }
