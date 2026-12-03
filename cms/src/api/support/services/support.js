@@ -90,6 +90,19 @@ function toHtml(text) {
 }
 
 /**
+ * Whether a comment on a support issue is an answer for the sender (stored and emailed from
+ * Supertext's address): the triage workflow's answers (a GitHub App, marked with REPLY_MARK) and
+ * the team's own comments, unless marked internal. The issues are public, so the mark alone
+ * counts only from a bot or the team: anyone else could otherwise have their text emailed.
+ */
+function forSender(comment) {
+  const body = comment.body || '';
+  const team = TEAM.has(comment.author_association);
+  const bot = comment.user?.type === 'Bot';
+  return (body.includes(REPLY_MARK) && (bot || team)) || (team && !bot && !body.includes(INTERNAL_MARK));
+}
+
+/**
  * The sender's name for the greeting: it comes from the form, and the email goes out from
  * Supertext's address, so no links (Markdown or bare addresses) or brackets that toHtml() would
  * turn into markup.
@@ -305,12 +318,7 @@ module.exports = ({ strapi }) => {
     if (event === 'issue_comment' && payload.action === 'created') {
       const comment = payload.comment || {};
       const body = comment.body || '';
-      // Answers meant for the sender: the triage workflow marks them; the team's own
-      // comments count too, unless marked internal.
-      const forSender =
-        body.includes(REPLY_MARK) ||
-        (TEAM.has(comment.author_association) && comment.user?.type !== 'Bot' && !body.includes(INTERNAL_MARK));
-      if (!forSender) return 'not for the sender';
+      if (!forSender(comment)) return 'not for the sender';
       const answer = body.replace(/<!--[\s\S]*?-->/g, '').trim();
       if (!answer) return 'empty';
       const replies = [...(request.replies || []), { at: comment.created_at, author: comment.user?.login, url: comment.html_url, body: answer }];
@@ -500,3 +508,4 @@ module.exports = ({ strapi }) => {
 
 module.exports.toHtml = toHtml;
 module.exports.plainName = plainName;
+module.exports.forSender = forSender;

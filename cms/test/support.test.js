@@ -43,6 +43,18 @@ test('the sender name in support emails carries no links or markup', () => {
   assert.ok(toHtml('See [docs](https://x.example/a"b)').includes('&quot;'));
 });
 
+test('only the triage bot and the team can send answers to the sender', () => {
+  const { forSender } = require('../src/api/support/services/support');
+  const mark = '<!-- supertext:reply -->\nAnswer';
+  assert.ok(forSender({ body: mark, user: { type: 'Bot' }, author_association: 'NONE' }));
+  assert.ok(forSender({ body: mark, user: { type: 'User' }, author_association: 'MEMBER' }));
+  assert.ok(forSender({ body: 'Answer', user: { type: 'User' }, author_association: 'MEMBER' }));
+  assert.ok(!forSender({ body: mark, user: { type: 'User' }, author_association: 'NONE' }));
+  assert.ok(!forSender({ body: mark, user: { type: 'User' }, author_association: 'CONTRIBUTOR' }));
+  assert.ok(!forSender({ body: '<!-- internal -->\nNote', user: { type: 'User' }, author_association: 'MEMBER' }));
+  assert.ok(!forSender({ body: 'Note', user: { type: 'Bot' }, author_association: 'NONE' }));
+});
+
 test('the CMS address is kept out of search, except the uploads', async () => {
   const noindex = require('../src/middlewares/noindex')();
   const run = async (path) => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Security: on public support issues, a comment with the answer mark is emailed to the sender only when it comes from the triage bot or the Supertext team; anyone else's comment was emailed from Supertext's address too.
 - SEO: the TYPO3 Swiss German guide's example paths (`/about-us` → `/de/ueber-uns`) now read `example.com/about-us` → `example.com/de/ueber-uns`; Google had taken them for pages of this site and reported them as 404s (content update `2026-12-neutral-example-paths`).
 - Fixed: on screens between 961 and about 1350 pixels the header's menu links ran into the *Integrations* label (in every language, worst in German and French); the label now hides first and below 1200 pixels the links move into the side menu (☰). On phones, integration pages were up to 84 pixels wider than the screen (a long button text and the page's columns); they now fit.
 - New language: Bulgarian `/bg/`, machine-translated from English (news shows the English articles). Dates and numbers follow Bulgarian formats, og:locale is `bg_BG`, Inter now loads its Cyrillic subset, and the language menu lists languages without variants as plain options.
