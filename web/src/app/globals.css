@@ -208,7 +208,7 @@ button { font: inherit; }
 .menu-extra { display: grid; gap: 16px; border-top: 1px solid var(--green-grey); padding-top: 24px; }
 .menu-login { text-decoration: none; font-size: 15px; color: var(--dark-green); }
 .menu-login:hover { text-decoration: underline; text-underline-offset: 3px; }
-.menu-lang { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--grey-three); }
+.menu-lang { display: flex; align-items: baseline; gap: 12px; font-size: 14px; color: var(--grey-three); }
 .menu-lang .lang-select { background: var(--white); border-color: var(--green-grey); color: var(--dark-green); padding: 8px 14px; }
 @media (max-width: 1100px) {
   .site-menu { grid-template-columns: 1fr; }
