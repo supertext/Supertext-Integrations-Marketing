@@ -226,6 +226,8 @@ button { font: inherit; }
 .menu-lang-button:hover { background: var(--grey); }
 .menu-login.show-mobile { display: none; }
 @media (max-width: 960px) { .menu-login.show-mobile { display: block; } }
+/* hidden must win over the menus' display rules */
+.site-menu-side [hidden] { display: none !important; }
 /* The side menu's language list (supertext.com style): the current language with a check mark. */
 .menu-languages ul { list-style: none; margin: 0; padding: 0; }
 .menu-languages > ul { columns: 2 180px; column-gap: 16px; }
