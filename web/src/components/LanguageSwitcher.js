@@ -1,7 +1,8 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { LOCALE_PREFIX, SITE_LANGUAGES } from '@/lib/i18n';
+import { useEffect, useRef } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { LOCALE_PREFIX, SITE_LANGUAGES, langTag } from '@/lib/i18n';
 
 // Variants of one language (Deutsch (Schweiz), Deutsch (Deutschland) …) under one heading; a
 // family with a single version (and every language not listed here) is a plain option.
@@ -24,29 +25,57 @@ for (const { code } of SITE_LANGUAGES) {
 }
 const NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
 
+/**
+ * The language menu: a button that opens a list of real links (<details> with <a href>), so search
+ * engines find every language version of the page in the HTML, and it works without JavaScript.
+ * Each link goes to the same page in that language; the list closes on Escape and on a click outside.
+ */
 export default function LanguageSwitcher({ locale, label }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() || '/';
   const search = useSearchParams();
-  const change = (event) => {
-    const next = event.target.value;
-    const rest = pathname.replace(LOCALE_PREFIX, '');
-    const query = search.toString();
-    router.push(`/${next}${rest}${query ? `?${query}` : ''}`);
-  };
+  const ref = useRef(null);
+  const rest = pathname.replace(LOCALE_PREFIX, '');
+  const query = search?.toString();
+  const href = (code) => `/${code}${rest}${query ? `?${query}` : ''}`;
+  useEffect(() => {
+    const close = (event) => {
+      const menu = ref.current;
+      if (!menu?.open) return;
+      if (event.type === 'keydown' ? event.key === 'Escape' : !menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('click', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, []);
+  const item = (code) => (
+    <li key={code}>
+      <a href={href(code)} lang={langTag(code)} hrefLang={langTag(code)} aria-current={code === locale ? 'true' : undefined}>
+        {NAMES[code]}
+      </a>
+    </li>
+  );
   return (
-    <select className="lang-select" value={locale} onChange={change} aria-label={label}>
-      {GROUPS.map((group) =>
-        group.codes.length === 1 ? (
-          <option key={group.codes[0]} value={group.codes[0]}>{NAMES[group.codes[0]]}</option>
-        ) : (
-          <optgroup key={group.label} label={group.label}>
-            {group.codes.map((code) => (
-              <option key={code} value={code}>{NAMES[code]}</option>
-            ))}
-          </optgroup>
-        )
-      )}
-    </select>
+    <details className="lang-switch" ref={ref}>
+      <summary className="lang-select" aria-label={`${label}: ${NAMES[locale] || locale}`}>
+        {NAMES[locale] || locale}
+      </summary>
+      <nav className="lang-panel" aria-label={label}>
+        <ul>
+          {GROUPS.map((group) =>
+            group.codes.length === 1 ? (
+              item(group.codes[0])
+            ) : (
+              <li key={group.label} className="lang-group">
+                <span>{group.label}</span>
+                <ul>{group.codes.map(item)}</ul>
+              </li>
+            )
+          )}
+        </ul>
+      </nav>
+    </details>
   );
 }

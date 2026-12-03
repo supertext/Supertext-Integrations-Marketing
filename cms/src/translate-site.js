@@ -179,6 +179,20 @@ async function translateEntry(strapi, uid, documentId, locale) {
  * translators) replaces the machine translation text by text, matched by the English original.
  * Texts without a reviewed version keep the machine translation. Returns the localized data.
  */
+/**
+ * The translated item that belongs to an English item of a repeatable component: the one with the
+ * same key or address (url, key, slug), else the one at the same position when both lists are
+ * equally long. When the English list gained or lost items since the translation (a footer link
+ * added in between), position would pair an item with its neighbour's translation.
+ */
+function matchingItem(item, index, source, target) {
+  if (!Array.isArray(target)) return null;
+  for (const field of ['key', 'url', 'slug']) {
+    if (item?.[field] !== undefined && item[field] !== null) return target.find((t) => t?.[field] === item[field]) || null;
+  }
+  return source.length === target.length ? target[index] : null;
+}
+
 function reviewedData(strapi, attributes, source, target, dict, top = true) {
   const data = {};
   for (const [name, attribute] of Object.entries(attributes)) {
@@ -195,7 +209,7 @@ function reviewedData(strapi, attributes, source, target, dict, top = true) {
     } else if (attribute.type === 'component') {
       const attrs = strapi.components[attribute.component].attributes;
       data[name] = attribute.repeatable
-        ? src.map((item, i) => reviewedData(strapi, attrs, item, tgt?.[i], dict, false))
+        ? src.map((item, i) => reviewedData(strapi, attrs, item, matchingItem(item, i, src, tgt), dict, false))
         : reviewedData(strapi, attrs, src, tgt, dict, false);
     } else if (attribute.type === 'dynamiczone') {
       data[name] = src.map((item, i) => ({

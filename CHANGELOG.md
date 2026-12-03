@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Footer: one language menu instead of the dropdown plus a row of language links; the menu is now a list of links search engines can follow. The footer no longer links to the comparison and the Swiss German page (both stay in the menu and on the pages), and the French (France) and other variants' footer labels sit next to the right links again (`2026-12-footer-links`).
+- Translation: reviewed wording pairs list items (links, interface texts) by address or key instead of position, so an item added in between no longer shifts the translated labels.
 - Security: on public support issues, a comment with the answer mark is emailed to the sender only when it comes from the triage bot or the Supertext team; anyone else's comment was emailed from Supertext's address too.
 - SEO: the TYPO3 Swiss German guide's example paths (`/about-us` → `/de/ueber-uns`) now read `example.com/about-us` → `example.com/de/ueber-uns`; Google had taken them for pages of this site and reported them as 404s (content update `2026-12-neutral-example-paths`).
 - Fixed: on screens between 961 and about 1350 pixels the header's menu links ran into the *Integrations* label (in every language, worst in German and French); the label now hides first and below 1200 pixels the links move into the side menu (☰). On phones, integration pages were up to 84 pixels wider than the screen (a long button text and the page's columns); they now fit.

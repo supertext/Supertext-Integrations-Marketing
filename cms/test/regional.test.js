@@ -47,3 +47,14 @@ test('restore puts back link targets the translation changed, and heading levels
     'Lueg [SDK](/en/sdk), [MCP](/en/integrations/claude-chatgpt-and-copilot) und [SDK](/en/sdk).\n\n## Titu'
   );
 });
+
+test('reviewed wording pairs list items by address, not by position', () => {
+  const { reviewedData } = require('../src/translate-site');
+  const link = { label: { type: 'string' }, url: { type: 'string' } };
+  const strapi = { components: { 'shared.link': { attributes: link } } };
+  const attributes = { links: { type: 'component', repeatable: true, component: 'shared.link' } };
+  const source = { links: [{ label: 'Pricing', url: '/en/pricing' }, { label: 'FAQ', url: '/en/faq' }, { label: 'SDK', url: '/en/sdk' }] };
+  const target = { links: [{ label: 'Tarifs', url: '/en/pricing' }, { label: 'SDK et guide', url: '/en/sdk' }] };
+  const data = reviewedData(strapi, attributes, source, target, {}, true);
+  assert.deepStrictEqual(data.links.map((l) => l.label), ['Tarifs', 'FAQ', 'SDK et guide']);
+});

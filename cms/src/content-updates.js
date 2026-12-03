@@ -1982,6 +1982,36 @@ async function neutralExamplePaths(strapi) {
   return true;
 }
 
+/**
+ * Footer (December 2026): without the comparison and the Swiss German page (still linked from the
+ * menu and the pages), in every language. The variants' footer labels are then put back from the
+ * reviewed wording, paired by address (they had slid one place where links were added in between).
+ */
+async function trimFooterLinks(strapi) {
+  const GLOBAL = 'api::global.global';
+  const { applyReviewed, dictionary } = require('./translate-site');
+  const drop = (url) => /\/(compare|swiss-german)$/.test(url || '');
+  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  let documentId;
+  for (const locale of locales) {
+    const draft = await strapi.documents(GLOBAL).findFirst({ locale, status: 'draft', populate: { footerColumns: { populate: '*' } } });
+    if (!draft) continue;
+    documentId = draft.documentId;
+    const footerColumns = stripIds(draft.footerColumns || []);
+    if (!footerColumns.some((c) => (c.links || []).some((l) => drop(l.url)))) continue;
+    for (const column of footerColumns) column.links = (column.links || []).filter((l) => !drop(l.url));
+    const live = await strapi.documents(GLOBAL).findFirst({ locale, status: 'published', fields: ['updatedAt'] });
+    const edited = live && new Date(draft.updatedAt) - new Date(live.updatedAt) > 1000;
+    await strapi.documents(GLOBAL).update({ documentId: draft.documentId, locale, data: { footerColumns } });
+    if (live && !edited) await strapi.documents(GLOBAL).publish({ documentId: draft.documentId, locale });
+  }
+  for (const locale of ['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR']) {
+    const dict = dictionary(locale);
+    if (dict && documentId && locales.includes(locale)) await applyReviewed(strapi, GLOBAL, documentId, locale, dict);
+  }
+  return true;
+}
+
 /** One news article from the seed, by slug, unless it exists (so a deleted one stays deleted after its update ran). */
 async function addNewsArticle(strapi, slug) {
   const ARTICLE = 'api::article.article';
@@ -2376,6 +2406,8 @@ const UPDATES = [
   { id: '2026-11-faq-links', run: addFaqLinks },
   // Example paths in articles that Google mistook for this site's pages (404s in Search Console).
   { id: '2026-12-neutral-example-paths', run: neutralExamplePaths },
+  // Footer without the comparison and the Swiss German page; variants' labels re-paired.
+  { id: '2026-12-footer-links', run: trimFooterLinks },
 ];
 
 async function runContentUpdates(strapi) {
