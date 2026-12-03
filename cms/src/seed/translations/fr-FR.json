@@ -1142,6 +1142,7 @@
   "Craft CMS has no built-in machine translation: you retype content per site or add a plugin with DeepL, Google or OpenAI. Supertext translates entries, categories, global sets and assets into your other sites from their edit page, Matrix, CKEditor and SEOmatic included, with Swiss variants and hosting in Switzerland.": "Craft CMS n’intègre pas de traduction automatique : vous ressaisissez le contenu pour chaque site ou ajoutez un plugin avec DeepL, Google ou OpenAI. Supertext traduit les entrées, catégories, ensembles globaux et ressources vers vos autres sites depuis leur page d’édition, Matrix, CKEditor et SEOmatic compris, avec variantes suisses et hébergement en Suisse.",
   "News": "Actualités",
   "Statistics": "Statistiques",
+  "FAQ": "FAQ",
   "{n} from automated checks (broken links in the docs)": "dont {n} issues de contrôles automatiques (liens morts dans la doc)",
   "For now, the installation figures include test and development sites.": "Pour l’instant, les installations de test et de développement sont comptées aussi.",
   "Adoption": "Adoption",
