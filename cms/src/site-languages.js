@@ -1,7 +1,7 @@
 'use strict';
 // The website's language codes (path segments, web/src/lib/i18n.js → SITE_LANGUAGES) as far as the
 // CMS needs them: links back to the site, and the base language for emails and Stripe.
-const SITE_CODES = ['en', 'de-ch', 'de-de', 'de-at', 'gsw-zh', 'gsw-be', 'fr-ch', 'fr-fr', 'it', 'bg', 'cs'];
+const SITE_CODES = ['en', 'de-ch', 'de-de', 'de-at', 'gsw-zh', 'gsw-be', 'fr-ch', 'fr-fr', 'it', 'bg', 'cs', 'da'];
 
 /** A site code from a request, else English. Old codes (de, fr) map to the Swiss versions. */
 function siteCode(code) {

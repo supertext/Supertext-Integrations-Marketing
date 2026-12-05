@@ -23,6 +23,7 @@ export const SITE_LANGUAGES = [
   // English, no news of their own (the news pages show the English articles).
   { code: 'bg', cms: 'bg', lang: 'bg', name: 'Български', news: 'en' },
   { code: 'cs', cms: 'cs', lang: 'cs', name: 'Čeština', news: 'en' },
+  { code: 'da', cms: 'da', lang: 'da', name: 'Dansk', news: 'en' },
 ];
 export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
 export const DEFAULT_LOCALE = 'en';

@@ -59,6 +59,10 @@ test('languages outside Switzerland: their own formats, og:locale with their cou
   assert.equal(ogLocale('cs'), 'cs_CZ');
   assert.equal(baseLanguage('cs'), 'en');
   assert.equal(newsLocale('cs'), 'en');
+  assert.equal(formatLocale('da'), 'da');
+  assert.equal(ogLocale('da'), 'da_DK');
+  assert.equal(baseLanguage('da'), 'en');
+  assert.equal(newsLocale('da'), 'en');
 });
 
 test('hreflang: no Swiss German (Google has no code for it), de and fr catch-alls, x-default', async () => {

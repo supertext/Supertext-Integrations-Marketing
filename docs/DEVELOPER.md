@@ -119,6 +119,7 @@ One table in `web/src/lib/i18n.js` (`SITE_LANGUAGES`) describes each site langua
 | `it` | `it` | `it-CH` | code (reviewed) | own |
 | `bg` | `bg` | `bg` | CMS | `en`'s |
 | `cs` | `cs` | `cs` | CMS | `en`'s |
+| `da` | `da` | `da` | CMS | `en`'s |
 
 From December 2026 one more of Supertext's languages is added every two days, in the order of Supertext's codes (bg, cs, da, el, es, …): `code` is the Supertext code in lower case, `cms` and `lang` the Supertext code, `name` the language's own name, `news: 'en'` (no news of their own: the news pages show the English articles), no `strings`, indexed. Dates and numbers use the language's own formats (`formatLocale('bg')` = `bg`; only bare en, de, fr, it mean Switzerland), og:locale its most likely country (`bg_BG`, from `Intl.Locale#maximize`), supertext.com's menu, Stripe and emails fall back to English (`baseLanguage()`). Fonts: Inter carries the `latin`, `latin-ext` and `cyrillic` subsets, Archivo `latin` and `latin-ext` (Archivo and the headline font have no Cyrillic, so Cyrillic headings fall back to Inter; ABC Ginto Nord has the Czech letters); add a subset in `app/[locale]/layout.js` when a language needs one (`greek`, `vietnamese`). The language menu groups a family with several versions (Deutsch, Français, Italiano, Português, Srpski, 中文: `FAMILIES` in `LanguageSwitcher.js`); the others are single entries.
 
