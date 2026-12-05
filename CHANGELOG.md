@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New integration: **Drupal (API v2)**, Supertext's own TMGMT provider with AI translation, Verification and Optimisation (in development), next to the drupal.org module by MD Systems. The two Drupal pages point to each other, the new one gets the Drupal logo, a screenshot from its guide and its own social card (`2026-12-drupal-v2`).
 - New language: Czech `/cs/`, machine-translated from English (news shows the English articles). Inter and Archivo now load their `latin-ext` subsets for the Czech letters.
 - Fix: the pricing page showed no plans in any language but English. Writing a translated page back dropped the plans linked in its plan cards; they are now kept, service plans are translated before pages, and the existing language versions were linked again (`2026-12-relink-plans`).
 - Fix: news articles that exist in one language only (German-only articles) no longer give a 404 from the language menu: the other languages go to their news list.

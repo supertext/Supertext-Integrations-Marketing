@@ -28,6 +28,7 @@ module.exports = {
   contao: 'docs/images/05-site-structure-translated.png',
   directus: 'docs/images/09-supertext-module.png',
   'django-cms': 'docs/images/03-translated.png',
+  'drupal-v2': 'docs/images/10-review.png',
   hubspot: 'docs/images/translate-page.png',
   'akeneo-pim': 'docs/images/04-german-product.png',
   atropim: 'docs/images/product-translated.png',

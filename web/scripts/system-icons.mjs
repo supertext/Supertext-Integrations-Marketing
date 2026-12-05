@@ -8,7 +8,7 @@ import fs from 'node:fs';
 
 /** Integration slug → Simple Icons slug. Only the system's own logo (django CMS isn't Django's). */
 const SYSTEMS = {
-  apostrophecms: 'apostrophe', contao: 'contao', 'craft-cms': 'craftcms', directus: 'directus', drupal: 'drupal',
+  apostrophecms: 'apostrophe', contao: 'contao', 'craft-cms': 'craftcms', directus: 'directus', drupal: 'drupal', 'drupal-v2': 'drupal',
   ghost: 'ghost', grav: 'grav', hubspot: 'hubspot', joomla: 'joomla', 'orchard-core': 'orchardcore',
   'payload-cms': 'payloadcms', strapi: 'strapi', typo3: 'typo3', umbraco: 'umbraco', wagtail: 'wagtail',
   'wordpress-polylang': 'wordpress', 'wordpress-wpml': 'wordpress', pimcore: 'pimcore', prestashop: 'prestashop',

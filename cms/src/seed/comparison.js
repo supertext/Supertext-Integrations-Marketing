@@ -121,6 +121,8 @@ const builtIn = {
     'django CMS has no machine translation built in; a newer package adds DeepL. Supertext translates pages and their plugins from the toolbar, into Swiss variants with formal address, hosted in Switzerland.',
   drupal:
     'Drupal core provides the translation structure but no machine translation. The Translation Management Tool adds providers such as DeepL and Google, and the AI module translates with a language model of your choice, without a review step. The Supertext provider brings Supertext into the Translation Management Tool’s jobs and review.',
+  'drupal-v2':
+    'Drupal core provides the translation structure but no machine translation. The Translation Management Tool adds providers such as DeepL and Google, and the AI module translates with a language model of your choice, without a review step. The Supertext provider brings Supertext AI and, where it matters, a Supertext linguist into the Translation Management Tool’s jobs and review.',
   ghost:
     'Ghost translates only its own interface. For content, it suggests one Ghost per language or a browser-side service that never stores translations in Ghost. The Supertext connector creates real translated drafts in Ghost, ready to review and publish.',
   grav:

@@ -34,6 +34,8 @@ function linkLabel(url, t) {
 const SIBLINGS = {
   'wordpress-polylang': { slug: 'wordpress-wpml', key: 'siblingWpml' },
   'wordpress-wpml': { slug: 'wordpress-polylang', key: 'siblingPolylang' },
+  drupal: { slug: 'drupal-v2', key: 'siblingDrupalV2' },
+  'drupal-v2': { slug: 'drupal', key: 'siblingDrupalAi' },
 };
 
 export async function generateMetadata({ params }) {

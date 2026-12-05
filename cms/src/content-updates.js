@@ -2453,6 +2453,8 @@ const UPDATES = [
   { id: '2026-12-relink-plans', run: relinkPlans },
   // Search titles of new languages' pages that came out over 70 characters.
   { id: '2026-12-short-page-titles-bg', run: (strapi) => shortNewsTitles(strapi, PAGE, SHORT_PAGE_TITLES) },
+  // Supertext's own Drupal module (API v2): a page next to the drupal.org module, translated by translate-site.js.
+  { id: '2026-12-drupal-v2', run: addDrupalV2 },
 ];
 
 /**
@@ -2491,6 +2493,18 @@ async function relinkPlans(strapi) {
       strapi.log.info(`[setup] ${documentId} (${locale}): plan cards linked to the plans`);
     }
   }
+  return true;
+}
+
+/** Supertext's own Drupal module on the API v2 (December 2026, in development): its own integration right after Drupal. */
+async function addDrupalV2(strapi) {
+  const seed = require('./seed/integrations').find((i) => i.slug === 'drupal-v2');
+  const existing = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', status: 'draft', filters: { slug: 'drupal-v2' }, fields: ['id'] });
+  if (existing || !seed) return true;
+  const drupal = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', filters: { slug: 'drupal' }, fields: ['order'] });
+  const order = drupal?.order ? drupal.order + 5 : seed.order;
+  await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
+  strapi.log.info('[setup] Created the Drupal (API v2) integration');
   return true;
 }
 

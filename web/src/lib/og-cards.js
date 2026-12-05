@@ -15,6 +15,7 @@ const CARDS = new Set([
   'craftcms-supertext-translation',
   'directus-supertext-translation',
   'djangocms-supertext-translation',
+  'drupal-supertext-translation-v2',
   'ghost-supertext-translation',
   'grav-supertext-translation',
   'hubspot-supertext-translation',

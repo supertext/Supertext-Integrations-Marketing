@@ -167,6 +167,22 @@
     ],
     "description": "The module adds Supertext AI as a translator in Drupal's Translation Management Tool (TMGMT). Editors and site managers select content in TMGMT, create a translation job and choose Supertext AI as the translator to send it for machine translation.\n\nThe translations come back into TMGMT's usual workflow, where they can be reviewed and accepted like any other TMGMT job."
   },
+  "drupal-v2": {
+    "technology": "PHP · Drupal module (Composer), a TMGMT translator provider on the Supertext API v2",
+    "supportedVersions": "Drupal 10.3 and 11, TMGMT 1.20+, PHP 8.2+",
+    "license": "GPL-2.0-or-later",
+    "aboutSystem": "Drupal is an open source content management system written in PHP, used by governments, universities, media and large organisations for complex, multilingual websites. It has a large module ecosystem and strong built-in content translation. The Translation Management Tool (TMGMT) module adds translation jobs and provider workflows on top.",
+    "features": [
+      "Supertext as a translation provider in TMGMT, on the Supertext API v2",
+      "Three services: AI translation, Verification and Optimisation by a Supertext linguist",
+      "Price and delivery date at checkout before you order Verification or Optimisation",
+      "Optimisation follows your briefing: tone, audience, terms to use or avoid",
+      "Supertext calls your site back when a translation is ready; Fetch translation for sites it can't reach",
+      "Whole rich-text fields sent in one piece, bold words and links kept in context",
+      "Translations land in TMGMT's review, or are accepted at once if you choose"
+    ],
+    "description": "The module adds Supertext as a provider to Drupal's Translation Management Tool (TMGMT), built on Supertext's API v2. Editors pick content on TMGMT's sources page, in the cart or from a page's Translate tab and choose one of three services at checkout: AI translation, ready in minutes; Verification, where a Supertext linguist checks the AI translation and corrects errors; or Optimisation, where a linguist improves it following your briefing. For Verification and Optimisation the checkout shows the price, the word count and the expected delivery before you order.\n\nWhen the translation is finished, Supertext calls your site back and the translation appears in the TMGMT job, ready for TMGMT's usual review, or is accepted at once if you turned that on. Sites that Supertext can't reach use *Fetch translation* on the job. Whole rich-text fields go to Supertext in one piece, so sentences keep their bold words and links, and Supertext only returns the markup of the source. The module can be installed next to the drupal.org module by MD Systems."
+  },
   "ghost": {
     "technology": "TypeScript · Node.js connector service (Docker image available)",
     "supportedVersions": "Ghost 6 · Node.js 20.9+ for the connector",
