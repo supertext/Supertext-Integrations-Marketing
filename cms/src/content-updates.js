@@ -1945,7 +1945,8 @@ const SHORT_NEWS_TITLES = {
  */
 const SHORT_PAGE_TITLES = {
   // bg (December 2026): 73 characters.
-  faq: { bg: 'Въпроси за интеграциите на Supertext: езици, речници, цени' },
+  // cs (December 2026): 77 characters.
+  faq: { bg: 'Въпроси за интеграциите на Supertext: езици, речници, цени', cs: 'Otázky k integracím Supertextu: jazyky, slovníky, ceny' },
 };
 
 async function shortNewsTitles(strapi, uid = 'api::article.article', table = SHORT_NEWS_TITLES) {
@@ -2453,6 +2454,7 @@ const UPDATES = [
   { id: '2026-12-relink-plans', run: relinkPlans },
   // Search titles of new languages' pages that came out over 70 characters.
   { id: '2026-12-short-page-titles-bg', run: (strapi) => shortNewsTitles(strapi, PAGE, SHORT_PAGE_TITLES) },
+  { id: '2026-12-short-page-titles-cs', run: (strapi) => shortNewsTitles(strapi, PAGE, { faq: { cs: SHORT_PAGE_TITLES.faq.cs } }) },
   // Supertext's own Drupal module (API v2): a page next to the drupal.org module, translated by translate-site.js.
   { id: '2026-12-drupal-v2', run: addDrupalV2 },
 ];
