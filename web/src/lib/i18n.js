@@ -24,6 +24,7 @@ export const SITE_LANGUAGES = [
   { code: 'bg', cms: 'bg', lang: 'bg', name: 'Български', news: 'en' },
   { code: 'cs', cms: 'cs', lang: 'cs', name: 'Čeština', news: 'en' },
   { code: 'da', cms: 'da', lang: 'da', name: 'Dansk', news: 'en' },
+  { code: 'el', cms: 'el', lang: 'el', name: 'Ελληνικά', news: 'en' },
 ];
 export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
 export const DEFAULT_LOCALE = 'en';
