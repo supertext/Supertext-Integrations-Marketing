@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New integration: **Xperience by Kentico** (NuGet package 1.0.0), with details, comparison, search words and FAQ, right after WordPress (WPML); translated into the other languages in the background (`2026-12-kentico`). It shows the monogram tile until it has a logo and a screenshot.
+- New integration: **Xperience by Kentico** (NuGet package 1.0.0), with details, comparison, search words and FAQ, right after WordPress (WPML); translated into the other languages in the background (`2026-12-kentico`); its description links the package on NuGet (`2026-12-kentico-nuget`). It shows the monogram tile until it has a logo and a screenshot.
 - SDK page: the PHP, Python and .NET cards link to their packages on Packagist, PyPI and NuGet, and the *Getting started* notice no longer says the packages aren't on the registries (`2026-12-sdk-package-links`; the machine-translated language versions are translated again).
 - New language: Greek `/el/`, machine-translated from English (news shows the English articles). Inter now loads its `greek` subset; Greek headings use Inter, as the heading fonts have no Greek letters.
 - New language: Danish `/da/`, machine-translated from English (news shows the English articles).

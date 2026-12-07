@@ -2461,6 +2461,7 @@ const UPDATES = [
   { id: '2026-12-sdk-package-links', run: sdkPackageLinks },
   // Xperience by Kentico: a new integration, translated by translate-site.js.
   { id: '2026-12-kentico', run: addKentico },
+  { id: '2026-12-kentico-nuget', run: kenticoNuget },
 ];
 
 /**
@@ -2568,6 +2569,31 @@ async function addKentico(strapi) {
   const order = wpml?.order ? wpml.order + 5 : seed.order;
   await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
   strapi.log.info('[setup] Created the Xperience by Kentico integration');
+  return true;
+}
+
+/** Xperience by Kentico: the description links the package on NuGet (live sites created it without the link). */
+async function kenticoNuget(strapi) {
+  const seed = require('./seed/integrations').find((i) => i.slug === 'xperience-by-kentico');
+  const docs = strapi.documents(INTEGRATION);
+  const doc = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: 'xperience-by-kentico' }, fields: ['description', 'updatedAt'] });
+  if (!doc || !seed || (doc.description || '').includes('nuget.org')) return true;
+  const description = (doc.description || '').replace('installed from NuGet into', 'installed from [NuGet](https://www.nuget.org/packages/Supertext.Kentico.Xperience.Translation) into');
+  if (description === doc.description) return true;
+  const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+  const edited = !live || new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000;
+  await docs.update({ documentId: doc.documentId, locale: 'en', data: { description } });
+  if (edited) return true;
+  await docs.publish({ documentId: doc.documentId, locale: 'en' });
+  const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+  const state = (await store.get({ key: 'autoTranslations' })) || {};
+  const { TARGETS } = require('./translate-site');
+  for (const locale of TARGETS) {
+    const key = `${INTEGRATION}:${doc.documentId}:${locale}`;
+    if (['done', 'reviewed'].includes(state[key])) state[key] = 'started';
+  }
+  await store.set({ key: 'autoTranslations', value: state });
+  strapi.log.info('[setup] Xperience by Kentico: NuGet link');
   return true;
 }
 
