@@ -94,7 +94,9 @@ export const hasSupertextWording = (locale) => siteLanguage(locale).lang.split('
 
 const texts = (locale) => TEXTS[baseLanguage(locale)] || TEXTS.en;
 
-const href = (path, locale) => (/^(https?:|tel:|mailto:)/.test(path) ? path : `${BASE}/${supertextLocale(locale)}${path}`);
+/** Full addresses and tel:/mailto: links stay as they are; paths go to supertext.com in the reader's language. */
+const ABSOLUTE = ['http:', 'https:', 'tel:', 'mailto:'];
+const href = (path, locale) => (ABSOLUTE.some((prefix) => path.startsWith(prefix)) ? path : `${BASE}/${supertextLocale(locale)}${path}`);
 const link = ([label, path], locale) => ({ label, url: href(path, locale) });
 
 /**

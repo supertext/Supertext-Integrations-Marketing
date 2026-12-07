@@ -24,6 +24,7 @@ export const SITE_LANGUAGES = [
   { code: 'bg', cms: 'bg', lang: 'bg', name: 'Български', news: 'en' },
   { code: 'cs', cms: 'cs', lang: 'cs', name: 'Čeština', news: 'en' },
   { code: 'da', cms: 'da', lang: 'da', name: 'Dansk', news: 'en' },
+  { code: 'el', cms: 'el', lang: 'el', name: 'Ελληνικά', news: 'en' },
 ];
 export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
 export const DEFAULT_LOCALE = 'en';
@@ -1258,7 +1259,7 @@ export const loginUrl = (code) =>
   `https://login.supertext.com/${{ de: 'de-CH', fr: 'fr', it: 'it' }[baseLanguage(code)] || 'en'}`;
 export const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-export const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+export const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 
 /**
  * The reviewed string table of a language (plain object, so it can be passed to client

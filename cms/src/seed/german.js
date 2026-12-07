@@ -12,7 +12,7 @@ const { deBox } = require('./site-examples');
 // Swiss spelling throughout: "ss" instead of "ß", «Guillemets».
 
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 const link = (label, url, style = 'primary', newTab = false) => ({ label, url, style, newTab });
 
@@ -35,7 +35,7 @@ const swissGermanEn = {
       subtitle:
         'Swiss Standard German, Swiss French and Swiss Italian, even Swiss German dialect (Zurich and Bernese German): Supertext AI writes the way Switzerland reads, right inside your CMS, shop or PIM.',
       primaryCta: link('Browse integrations', '/en/integrations'),
-      secondaryCta: link('Get your API key', API_KEY_URL, 'secondary', true),
+      secondaryCta: link('Get your API key', KEY_PAGE_URL, 'secondary', true),
     },
     {
       __component: 'blocks.rich-text',
@@ -138,7 +138,7 @@ const swissGermanDe = {
       subtitle:
         'Schweizer Hochdeutsch, Westschweizer Französisch und Schweizer Italienisch, sogar Schweizerdeutsch (Züri- und Bärndütsch): Supertext AI schreibt, wie die Schweiz liest, direkt in Ihrem CMS, Shop oder PIM.',
       primaryCta: link('Integrationen ansehen', '/de/integrations'),
-      secondaryCta: link('API-Key holen', API_KEY_URL, 'secondary', true),
+      secondaryCta: link('API-Key holen', KEY_PAGE_URL, 'secondary', true),
     },
     {
       __component: 'blocks.rich-text',
@@ -243,7 +243,7 @@ const article = (slug, date, systems, title, excerpt, body, seo) => ({
 });
 
 // nosemgrep: node_api_key -- seed text with the account and key page links, not a key
-const apiKey = `[Melden Sie sich bei Supertext an oder erstellen Sie ein Konto](${ACCOUNT_URL}) und erzeugen Sie unter [Integrations → API](${API_KEY_URL}) einen API-Key. Dafür brauchen Sie die Admin-Rolle in Ihrem Supertext-Konto; sonst fragen Sie die Person, die Ihr Konto verwaltet.`;
+const apiKey = `[Melden Sie sich bei Supertext an oder erstellen Sie ein Konto](${ACCOUNT_URL}) und erzeugen Sie unter [Integrations → API](${KEY_PAGE_URL}) einen API-Key. Dafür brauchen Sie die Admin-Rolle in Ihrem Supertext-Konto; sonst fragen Sie die Person, die Ihr Konto verwaltet.`;
 
 const swissNote = `> **Schweizer Hochdeutsch:** Wählen Sie als Zielsprache **de-CH**, dann schreibt Supertext «Strasse» statt «Straße», «Velo» statt «Fahrrad» und Preise als «CHF 1’250.50». Mehr dazu: [Schweizer Hochdeutsch und Schweizerdeutsch übersetzen](/de/swiss-german).${deBox}`;
 

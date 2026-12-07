@@ -11,11 +11,11 @@ const crypto = require('node:crypto');
 // The plugin translates every text field, so afterwards the parts that must stay as they are
 // get the English value back: slugs, link targets, code blocks and inline code.
 
-const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da'];
+const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da', 'el'];
 // Regional variants added in November 2026 get everything but the news: the website shows
 // their parent language's article there (de-CH for German and Swiss German, fr-CH for French).
 // The languages added from December 2026 (bg …) get no news either: theirs are the English articles.
-const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da']);
+const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da', 'el']);
 // Interface texts: German (Switzerland), French (Switzerland) and Italian have reviewed tables in
 // the website code, so only the other languages need them translated.
 const REVIEWED_INTERFACE = new Set(['de', 'fr', 'it']);

@@ -5,7 +5,7 @@
 
 const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 
 const plans = [
   {
@@ -79,7 +79,7 @@ const home = {
       __component: 'blocks.feature-cards', title: 'How it works', columns: 'three',
       cards: [
         { title: 'Install the plugin', text: 'Each plugin installs the way your system expects: Composer, npm, NuGet, a package or an app.' },
-        { title: 'Add your API key', text: `No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${API_KEY_URL}) (requires the Admin role).` },
+        { title: 'Add your API key', text: `No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${KEY_PAGE_URL}) (requires the Admin role).` },
         { title: 'Translate and review', text: 'Translate pages, products or campaigns in the system’s own interface, then review before you publish.' },
       ],
     },
@@ -102,7 +102,7 @@ const integrationsPage = {
     { __component: 'blocks.integration-grid', category: 'all', showFilters: true },
     {
       __component: 'blocks.notice', tone: 'info',
-      text: `**Getting started:** [create a Supertext account](${ACCOUNT_URL}), generate an API key under [Integrations → API](${API_KEY_URL}) and follow the plugin’s installation guide.`,
+      text: `**Getting started:** [create a Supertext account](${ACCOUNT_URL}), generate an API key under [Integrations → API](${KEY_PAGE_URL}) and follow the plugin’s installation guide.`,
     },
   ],
 };
@@ -160,7 +160,7 @@ const global = {
   siteName: 'Supertext',
   announcement: sdkAnnouncement,
   loginLink: link('Login', ACCOUNT_URL, 'text', true),
-  headerCta: link('Get your API key', API_KEY_URL, 'primary', true),
+  headerCta: link('Get your API key', KEY_PAGE_URL, 'primary', true),
   navigation: [
     {
       label: 'Integrations', url: '/en/integrations',
@@ -193,7 +193,7 @@ const global = {
     ] },
     { label: 'Get started', links: [
       { label: 'Create a Supertext account', url: ACCOUNT_URL },
-      { label: 'Generate your API key', url: API_KEY_URL },
+      { label: 'Generate your API key', url: KEY_PAGE_URL },
     ] },
   ],
   footerNote: 'Proudly built and hosted in Switzerland 🇨🇭',

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New language: Greek `/el/`, machine-translated from English (news shows the English articles). Inter now loads its `greek` subset; Greek headings use Inter, as the heading fonts have no Greek letters.
 - New language: Danish `/da/`, machine-translated from English (news shows the English articles).
 - New integration: **Drupal (API v2)**, Supertext's own TMGMT provider with AI translation, Verification and Optimisation (in development), next to the drupal.org module by MD Systems. The two Drupal pages point to each other, the new one gets the Drupal logo, a screenshot from its guide and its own social card (`2026-12-drupal-v2`).
 - New language: Czech `/cs/`, machine-translated from English (news shows the English articles). Inter and Archivo now load their `latin-ext` subsets for the Czech letters.

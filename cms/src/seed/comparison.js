@@ -5,7 +5,7 @@
 // in the project (vendor docs as of October 2026). No prices.
 
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 
 const STUDY = 'https://aclanthology.org/2025.mtsummit-2.6/';
 
@@ -28,7 +28,7 @@ const comparePage = {
       subtitle:
         'All three translate your content in seconds. The differences show when you write for Switzerland, care where your texts go, or need a translator to check the result.',
       primaryCta: link('Browse integrations', '/en/integrations'),
-      secondaryCta: link('Get your API key', API_KEY_URL, 'secondary', true),
+      secondaryCta: link('Get your API key', KEY_PAGE_URL, 'secondary', true),
     },
     {
       __component: 'blocks.feature-cards',
@@ -100,7 +100,7 @@ const comparePage = {
       title: 'Try Supertext where your content lives',
       text: 'Free plugins for 30+ systems. Translate a page, compare the result, decide.',
       primaryCta: link('Browse integrations', '/en/integrations', 'primary'),
-      secondaryCta: link('Get your API key', API_KEY_URL, 'secondary', true),
+      secondaryCta: link('Get your API key', KEY_PAGE_URL, 'secondary', true),
     },
   ],
 };
