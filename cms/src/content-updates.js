@@ -4,7 +4,7 @@
 // Each update runs once; the CMS remembers it in its store, so editors can change
 // or remove the result afterwards without it coming back.
 const { sdkAnnouncement, sdkNavLink, SDK_REPO } = require('./seed/announcements');
-const { sdkPage, homeSdkBlock, navSdk, footerSdk } = require('./seed/sdk');
+const { sdkPage, homeSdkBlock, navSdk, footerSdk, PACKAGES, NOTICE_OLD_PACKAGES, packagesNotice } = require('./seed/sdk');
 const { faqPage, faqLinkQuestion, footerFaq } = require('./seed/faq');
 
 const GLOBAL = 'api::global.global';
@@ -2457,6 +2457,8 @@ const UPDATES = [
   { id: '2026-12-short-page-titles-cs', run: (strapi) => shortNewsTitles(strapi, PAGE, { faq: { cs: SHORT_PAGE_TITLES.faq.cs } }) },
   // Supertext's own Drupal module (API v2): a page next to the drupal.org module, translated by translate-site.js.
   { id: '2026-12-drupal-v2', run: addDrupalV2 },
+  // SDK page: links to the packages on Packagist, PyPI and NuGet.
+  { id: '2026-12-sdk-package-links', run: sdkPackageLinks },
 ];
 
 /**
@@ -2507,6 +2509,51 @@ async function addDrupalV2(strapi) {
   const order = drupal?.order ? drupal.order + 5 : seed.order;
   await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
   strapi.log.info('[setup] Created the Drupal (API v2) integration');
+  return true;
+}
+
+/**
+ * SDK page (December 2026): the PHP, Python and .NET SDKs are on Packagist, PyPI and NuGet. Their cards link to
+ * the package pages and the notice no longer says the packages aren't on the registries. English is changed;
+ * the machine-translated language versions are queued for the background translation.
+ */
+async function sdkPackageLinks(strapi) {
+  const docs = strapi.documents(PAGE);
+  const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: 'sdk' }, populate: { blocks: blocksPopulate(strapi) } });
+  if (!draft) return true;
+  const blocks = stripIds(mediaToIds(draft.blocks || []));
+  let changed = false;
+  for (const block of blocks) {
+    if (block.__component === 'blocks.feature-cards') {
+      for (const card of block.cards || []) {
+        const dir = (card.link?.url || '').match(/\/sdk\/(\w+)$/)?.[1];
+        const pkg = dir && PACKAGES[dir];
+        if (!pkg || (card.text || '').includes(pkg[1])) continue;
+        card.text = (card.text || '').replace(/^(`[^`]+`)/, `$1 ([${pkg[0]}](${pkg[1]}))`);
+        changed = true;
+      }
+    }
+    if (block.__component === 'blocks.notice' && (block.text || '').includes(NOTICE_OLD_PACKAGES)) {
+      block.text = packagesNotice;
+      changed = true;
+    }
+  }
+  if (!changed) return true;
+  const live = await docs.findOne({ documentId: draft.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+  const edited = !live || new Date(draft.updatedAt) - new Date(live.updatedAt) > 1000;
+  await docs.update({ documentId: draft.documentId, locale: 'en', data: { blocks } });
+  if (edited) return true;
+  await docs.publish({ documentId: draft.documentId, locale: 'en' });
+  const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+  const state = (await store.get({ key: 'autoTranslations' })) || {};
+  // Every machine-translated language version again (an editor's own translation stays as it is).
+  const { TARGETS } = require('./translate-site');
+  for (const locale of TARGETS) {
+    const key = `${PAGE}:${draft.documentId}:${locale}`;
+    if (['done', 'reviewed'].includes(state[key]) || locale === 'de' || locale === 'fr' || locale === 'it') state[key] = 'started';
+  }
+  await store.set({ key: 'autoTranslations', value: state });
+  strapi.log.info('[setup] SDK page: links to Packagist, PyPI and NuGet');
   return true;
 }
 
