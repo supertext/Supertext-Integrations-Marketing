@@ -21,5 +21,6 @@ used, as the projects do for their favicons.
 | `claude-chatgpt-and-copilot.png` | Our own icon (a chat bubble with a connector), drawn by `cms/scripts/assistant-logo.mjs`: the integration covers three brands, so it uses none of their logos |
 | `pimcore.png` | Pimcore's symbol, supplied by Remy (558×530, extended with its purple to a square); replaces Simple Icons' wordmark, which is unreadable at small size |
 | `neos.png` | `Neos.Neos/Resources/Public/Images/Login/Logo.svg` in [neos/neos-development-collection](https://github.com/neos/neos-development-collection) |
+| `xperience-by-kentico.png` | Kentico's symbol, supplied by Remy (447 px, trimmed to its circle with a transparent background) |
 
 The logos are trademarks of their owners and are used only to name the system the plugin works with.
