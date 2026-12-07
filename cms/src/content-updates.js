@@ -2459,6 +2459,8 @@ const UPDATES = [
   { id: '2026-12-drupal-v2', run: addDrupalV2 },
   // SDK page: links to the packages on Packagist, PyPI and NuGet.
   { id: '2026-12-sdk-package-links', run: sdkPackageLinks },
+  // Xperience by Kentico: a new integration, translated by translate-site.js.
+  { id: '2026-12-kentico', run: addKentico },
 ];
 
 /**
@@ -2554,6 +2556,18 @@ async function sdkPackageLinks(strapi) {
   }
   await store.set({ key: 'autoTranslations', value: state });
   strapi.log.info('[setup] SDK page: links to Packagist, PyPI and NuGet');
+  return true;
+}
+
+/** Xperience by Kentico (December 2026, 1.0.0 on NuGet): its own integration right after WordPress (WPML). */
+async function addKentico(strapi) {
+  const seed = require('./seed/integrations').find((i) => i.slug === 'xperience-by-kentico');
+  const existing = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', status: 'draft', filters: { slug: 'xperience-by-kentico' }, fields: ['id'] });
+  if (existing || !seed) return true;
+  const wpml = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', filters: { slug: 'wordpress-wpml' }, fields: ['order'] });
+  const order = wpml?.order ? wpml.order + 5 : seed.order;
+  await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
+  strapi.log.info('[setup] Created the Xperience by Kentico integration');
   return true;
 }
 
