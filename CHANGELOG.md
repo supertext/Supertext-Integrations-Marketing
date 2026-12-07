@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Security: Strapi 5.65.0 (from 5.63.0), Stripe 23.2.0, styled-components 6.7.0, and overrides for `tar` 8, `ws`, `dompurify` and `minimatch` 11 (Dependabot alerts). React Router 6, zod 3, glob 13 and minimatch 10 stay: their fixes are majors Strapi doesn't support yet.
 - New language: Greek `/el/`, machine-translated from English (news shows the English articles). Inter now loads its `greek` subset; Greek headings use Inter, as the heading fonts have no Greek letters.
 - New language: Danish `/da/`, machine-translated from English (news shows the English articles).
 - New integration: **Drupal (API v2)**, Supertext's own TMGMT provider with AI translation, Verification and Optimisation (in development), next to the drupal.org module by MD Systems. The two Drupal pages point to each other, the new one gets the Drupal logo, a screenshot from its guide and its own social card (`2026-12-drupal-v2`).
