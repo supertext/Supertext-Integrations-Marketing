@@ -7,7 +7,7 @@
 const link = (label, url, style = 'primary', newTab = false) => ({ label, url, style, newTab });
 
 const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
-const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 const DEMO_URL = 'https://calendar.app.google/KGTKqfmc7FxoN6Xn7';
 
 const faqPage = {
@@ -76,7 +76,7 @@ const faqPage = {
         },
         {
           question: 'What do we need to get started?',
-          answer: `A Supertext account and an API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${API_KEY_URL}) (requires the Admin role). Then install the plugin for your system: its page has the steps.`,
+          answer: `A Supertext account and an API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${KEY_PAGE_URL}) (requires the Admin role). Then install the plugin for your system: its page has the steps.`,
         },
         {
           question: 'Can we get a demo or a trial?',

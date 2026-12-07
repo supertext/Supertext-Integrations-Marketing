@@ -6,7 +6,7 @@ const SDK_REPO = 'https://github.com/Supertext/Supertext-API-SDK-Guide';
 const GUIDE = `${SDK_REPO}/blob/main/docs/integration-guide.md`;
 const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
 // nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-const API_KEY_URL = 'https://www.supertext.com/en/integrations/api';
+const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 
 const link = (label, url, style = 'primary', newTab = false) => ({ label, url, style, newTab });
 
@@ -76,7 +76,7 @@ const sdkPage = {
     {
       __component: 'blocks.notice',
       tone: 'highlight',
-      text: `**Getting started:** you need a Supertext API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${API_KEY_URL}) (requires the Admin role). The packages aren't on the public registries yet: install them from the [repository or a release](${SDK_REPO}/releases).`,
+      text: `**Getting started:** you need a Supertext API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${KEY_PAGE_URL}) (requires the Admin role). The packages aren't on the public registries yet: install them from the [repository or a release](${SDK_REPO}/releases).`,
     },
     {
       __component: 'blocks.cta-band',

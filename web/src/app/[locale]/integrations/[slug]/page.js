@@ -18,7 +18,7 @@ import { JsonLd, ORG, SITE_URL, alternates, brandTitle, metaDescription, social,
 import { plainText } from '@/lib/page';
 import { faqJsonLd } from '@/lib/page';
 import { localizeVersions } from '@/lib/versions';
-import { ACCOUNT_URL, API_KEY_URL, format, isLocale, formatLocale, langTag } from '@/lib/i18n';
+import { ACCOUNT_URL, KEY_PAGE_URL, format, isLocale, formatLocale, langTag } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
 
 /** The main button's label, by where it leads. */
@@ -241,7 +241,7 @@ export default async function IntegrationPage({ params }) {
             )}
             <div className="notice highlight" style={{ margin: 0, maxWidth: 'none' }}>
               <h2 style={{ fontSize: 20, marginBottom: 8 }}>{t.gettingStarted}</h2>
-              <Markdown locale={locale}>{format(t, IN_SUBSCRIPTION.has(item.slug) ? 'gettingStartedSignIn' : 'gettingStartedText', { account: ACCOUNT_URL, apiKey: API_KEY_URL })}</Markdown>
+              <Markdown locale={locale}>{format(t, IN_SUBSCRIPTION.has(item.slug) ? 'gettingStartedSignIn' : 'gettingStartedText', { account: ACCOUNT_URL, apiKey: KEY_PAGE_URL })}</Markdown>
             </div>
           </div>
           <aside className="facts">
