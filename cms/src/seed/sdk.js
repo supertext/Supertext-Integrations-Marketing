@@ -10,6 +10,13 @@ const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
 
 const link = (label, url, style = 'primary', newTab = false) => ({ label, url, style, newTab });
 
+// Package pages on the public registries (npm and Maven Central once the SDKs are published there).
+const PACKAGES = {
+  php: ['Packagist', 'https://packagist.org/packages/supertext/supertext-sdk'],
+  python: ['PyPI', 'https://pypi.org/project/supertext-sdk/'],
+  dotnet: ['NuGet', 'https://www.nuget.org/packages/Supertext.Sdk'],
+};
+
 const LANGUAGES = [
   ['TypeScript / JavaScript', 'npm install supertext-sdk', 'Node 18+, Deno, Bun; no dependencies.', 'typescript'],
   ['PHP', 'composer require supertext/supertext-sdk', 'PHP 8.1+; no dependencies (ext-curl only for the built-in HTTP transport).', 'php'],
@@ -18,6 +25,13 @@ const LANGUAGES = [
   ['Java', 'com.supertext:supertext-sdk (Maven)', 'Java 11+; no dependencies.', 'java'],
   ['Kotlin', 'com.supertext:supertext-sdk-kotlin (Maven)', 'Kotlin/JVM on Java 11+; Kotlin standard library only.', 'kotlin'],
 ];
+
+/** A card's text: the install command, a link to the package's registry page where there is one, the requirements. */
+const cardText = (install, requirements, dir) =>
+  `\`${install}\`${PACKAGES[dir] ? ` ([${PACKAGES[dir][0]}](${PACKAGES[dir][1]}))` : ''}\n\n${requirements}`;
+
+const NOTICE_OLD_PACKAGES = "The packages aren't on the public registries yet: install them from the";
+const packagesNotice = `**Getting started:** you need a Supertext API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${KEY_PAGE_URL}) (requires the Admin role). The PHP, Python and .NET SDKs are on [Packagist](${PACKAGES.php[1]}), [PyPI](${PACKAGES.python[1]}) and [NuGet](${PACKAGES.dotnet[1]}). Until the TypeScript, Java and Kotlin SDKs are on npm and Maven Central, install them from a [release](${SDK_REPO}/releases) or the repository.`;
 
 const sdkPage = {
   title: 'Supertext SDKs',
@@ -43,7 +57,7 @@ const sdkPage = {
       columns: 'three',
       cards: LANGUAGES.map(([title, install, requirements, dir]) => ({
         title,
-        text: `\`${install}\`\n\n${requirements}`,
+        text: cardText(install, requirements, dir),
         link: link('Documentation', `${SDK_REPO}/tree/main/sdk/${dir}`, 'text', true),
       })),
     },
@@ -76,7 +90,7 @@ const sdkPage = {
     {
       __component: 'blocks.notice',
       tone: 'highlight',
-      text: `**Getting started:** you need a Supertext API key. No Supertext account yet? [Create one at supertext.com](${ACCOUNT_URL}). Generate your API key at [supertext.com → Integrations → API](${KEY_PAGE_URL}) (requires the Admin role). The packages aren't on the public registries yet: install them from the [repository or a release](${SDK_REPO}/releases).`,
+      text: packagesNotice,
     },
     {
       __component: 'blocks.cta-band',
@@ -102,4 +116,4 @@ const homeSdkBlock = {
 const navSdk = { label: 'SDK', url: '/en/sdk' };
 const footerSdk = { label: 'SDKs and integration guide', url: '/en/sdk' };
 
-module.exports = { SDK_REPO, sdkPage, homeSdkBlock, navSdk, footerSdk };
+module.exports = { SDK_REPO, PACKAGES, NOTICE_OLD_PACKAGES, packagesNotice, cardText, sdkPage, homeSdkBlock, navSdk, footerSdk };
