@@ -453,4 +453,4 @@ async function translateSite(strapi) {
   await reviewTranslations(strapi, state, save);
 }
 
-module.exports = { INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };
+module.exports = { TARGETS, INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };
