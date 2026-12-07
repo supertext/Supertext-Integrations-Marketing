@@ -493,6 +493,22 @@
     ],
     "description": "For AI translation, editors open a post or page and click *Translate* next to a language in the Supertext box. Supertext translates the title, the content block by block (ACF blocks included), the excerpt, the custom fields WPML translates and untranslated categories and tags, and creates the translation as a draft linked to the original in WPML. *Translate again* replaces an existing translation after a warning. In the Posts or Pages list, the *Supertext AI Translation* bulk action translates many posts at once and never overwrites existing translations.\n\nFor professional translation, editors choose *Supertext Human Translation* in the bulk actions, pick a language and translation type, and select a delivery option with its quoted price. When Supertext delivers, the translation is written into WPML automatically and tracked on the Orders page.\n\nWPML has no interface for third-party machine translation services, so Supertext brings its own box and bulk actions instead of appearing inside WPML's translation editor. The plugin is independent of the Polylang one."
   },
+  "xperience-by-kentico": {
+    "technology": "C# · .NET 10 · NuGet package (Supertext.Kentico.Xperience.Translation) for the Xperience administration",
+    "supportedVersions": "Xperience by Kentico 31 (every 31.x refresh) · .NET 10",
+    "license": "MIT",
+    "aboutSystem": "Xperience by Kentico is a digital experience platform built on ASP.NET Core and written in C#. It combines content management, a central Content hub for reusable content, email marketing and digital commerce, and is used by mid-sized and large organisations, often through Kentico partner agencies. Its built-in AI assistant AIRA can translate content; multilingual sites manage content languages per channel.",
+    "features": [
+      "A Supertext tab on every content item in Content hub and every page in a website channel",
+      "Translates the display name and every text, long text and rich text field with Include in translation on",
+      "Rich text keeps its formatting and links",
+      "Each language gets a draft language version to review and publish; nothing is published automatically",
+      "Overwrite existing language versions when you want: the translated texts go into a new draft",
+      "Language mapping per content language, German (Switzerland) and Swiss German included",
+      "Interface in English, German, French and Italian"
+    ],
+    "description": "Editors open a content item in Content hub or a page in a website channel, switch to the Supertext tab, choose the languages and click *Translate with Supertext*. Each language gets a draft language version with the translated display name and texts; other fields and assets are copied from the source. Fields follow Xperience's own *Include in translation* switch, the same one AIRA uses.\n\nNothing is published automatically: editors review each draft and publish it as usual. Languages that already have a version are only changed with *Overwrite existing language versions*, and then the translated texts go into a new draft while all other fields stay as they are. Administrators add the API key and map each content language to its Supertext language under *Configuration → Supertext Translation*. The package is installed from NuGet into the Xperience project."
+  },
   "microsoft-365": {
     "technology": "Microsoft Office add-ins · Microsoft Marketplace",
     "supportedVersions": "Word, Outlook and PowerPoint (Microsoft 365) · Supertext Advanced or Enterprise",
