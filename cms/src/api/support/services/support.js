@@ -5,6 +5,7 @@ const { baseLanguage, siteCode } = require('../../../site-languages');
 const crypto = require('crypto');
 const { redact } = require('./redact');
 const { message } = require('./messages');
+const { sendgridMailer } = require('./mail');
 
 // Support requests: the website's form → a Support request in the CMS → a GitHub issue in the
 // plugin's repo (public, without contact details). The issue gets the label "support", which
@@ -117,22 +118,10 @@ function plainName(name) {
 }
 
 module.exports = ({ strapi }) => {
-  let transport;
-  const mailer = () => {
-    if (transport !== undefined) return transport;
-    const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-    if (!SMTP_HOST) return (transport = null);
-    const nodemailer = require('nodemailer');
-    transport = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT || 587),
-      secure: Number(SMTP_PORT) === 465,
-      auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
-    });
-    return transport;
-  };
+  let mailerCache;
+  const mailer = () => (mailerCache !== undefined ? mailerCache : (mailerCache = sendgridMailer()));
 
-  /** Sends an email to the request's sender; logs instead when no SMTP server is configured. */
+  /** Sends an email to the request's sender; logs instead when SendGrid isn't set up. */
   async function notify(request, subjectKey, paragraphs) {
     const code = siteCode(request.locale); // the site's language (de-ch), for the link back
     const locale = baseLanguage(code); // the email's language (de, fr, it, en)
@@ -150,19 +139,12 @@ module.exports = ({ strapi }) => {
     ].filter(Boolean);
     const text = parts.join('\n\n');
     const subject = message(locale, subjectKey, values);
-    const transporter = mailer();
-    if (!transporter) {
-      strapi.log.info(`[support] No SMTP_HOST: would email ${request.reference} "${subject}"`);
+    const sender = mailer();
+    if (!sender) {
+      strapi.log.info(`[support] No MAIL_SENDGRID_API_KEY: would email ${request.reference} "${subject}"`);
       return false;
     }
-    await transporter.sendMail({
-      from: process.env.SUPPORT_FROM_EMAIL || 'Supertext <support@supertext.com>',
-      replyTo: process.env.SUPPORT_REPLY_TO || undefined,
-      to: request.email,
-      subject,
-      text,
-      html: toHtml(text),
-    });
+    await sender.send({ to: request.email, subject, text, html: toHtml(text) });
     return true;
   }
 

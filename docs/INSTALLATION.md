@@ -50,7 +50,8 @@ Generate each secret with `openssl rand -base64 32`. Never commit values; they l
 | `PLUGIN_REF` | Optional build argument: branch or tag of the Supertext Strapi plugin (default `main`) |
 | `GITHUB_ISSUES_TOKEN` | Support: fine-grained token that opens the GitHub issues (see *Support requests*) |
 | `GITHUB_WEBHOOK_SECRET` | Support: secret of the organisation webhook that sends labels, answers and closing back |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Support: SMTP server for the emails to senders (port 465 uses TLS, others STARTTLS). Without `SMTP_HOST` emails are only logged. |
+| `MAIL_SENDGRID_API_KEY` | Support: SendGrid API key (only the *Mail Send* permission) for the emails to senders, sent through SendGrid's Mail Send API like the Web Stack Atlas. Without it emails are only logged. |
+| `MAIL_SENDGRID_API_BASE` | Optional: `https://api.eu.sendgrid.com` for an EU-pinned SendGrid account (default `https://api.sendgrid.com`). |
 | `SUPPORT_FROM_EMAIL` | Sender of support emails, e.g. `Supertext <support@supertext.com>` |
 | `SUPPORT_REPLY_TO` | Optional: where replies to support emails go (a mailbox your team reads) |
 | `SUPPORT_FALLBACK_REPO` | Optional: repo for requests without a platform or without a GitHub repo (default `Supertext/Supertext-Integrations-Marketing`) |
@@ -115,7 +116,7 @@ The support page (`/support`) sends requests to the CMS (type *Support request*)
 2. **Token:** as that account, create a fine-grained personal access token: resource owner *Supertext*, *All repositories*, permission *Issues: Read and write* (*Metadata: Read* is added), expiry one year. Set it as `GITHUB_ISSUES_TOKEN` on `cms`.
 3. **Webhook:** Supertext organisation → *Settings → Webhooks → Add webhook*: payload URL `https://<cms>/api/support/github`, content type `application/json`, a generated secret (also set as `GITHUB_WEBHOOK_SECRET` on `cms`), events *Issues* and *Issue comments*.
 4. **Claude:** the Claude GitHub app on the organisation and the organisation secret `ANTHROPIC_API_KEY`, available to **all** repositories (the fallback repo `Supertext-Integrations-Marketing` is private, and general questions, Drupal and plugin requests are triaged there).
-5. **Email:** `SMTP_*`, `SUPPORT_FROM_EMAIL` and optionally `SUPPORT_REPLY_TO` on `cms` (for example SendGrid: `SMTP_HOST=smtp.sendgrid.net`, `SMTP_PORT=465`, `SMTP_USER=apikey`, `SMTP_PASS` = a SendGrid API key with only *Mail Send*; the from address must be on a domain authenticated in SendGrid).
+5. **Email:** `MAIL_SENDGRID_API_KEY` (a SendGrid API key with only *Mail Send*), `SUPPORT_FROM_EMAIL` and optionally `SUPPORT_REPLY_TO` on `cms`; the from address must be on a domain authenticated in SendGrid (or a verified sender).
 6. Optional: Cloudflare Turnstile (`TURNSTILE_SITE_KEY` on `web`, `TURNSTILE_SECRET_KEY` on `cms`). Without it the form is protected by a hidden field, a minimum filling time and a limit of five requests per hour and address.
 7. Recommended: in the ruleset "Protect main", require a pull request for changes to `main`, with organisation admins as bypass actors. Claude's workflow only works on branches and opens pull requests, but the rule makes sure nothing reaches `main` without review.
 
@@ -143,6 +144,6 @@ Pushes to `main` redeploy both services on Railway. If a push doesn't deploy, ch
 | Statistics page without the adoption section | `PLUGIN_HEALTH_STATS_TOKEN` is missing or differs from Plugin Health's `COMMANDO_STATS_TOKEN` (the `web` log says `[stats] Plugin Health answered 401`), or there are fewer installations than the block's *minCount*. |
 | No version numbers on the integration pages | The sync couldn't reach GitHub (rate limit). Set `GITHUB_TOKEN`. See the log (`[github]`). |
 | Support requests stay at *failed* | `GITHUB_ISSUES_TOKEN` is missing, expired or lacks *Issues: write*; see *notes* on the request and the log (`[support]`). *Resource not accessible by personal access token*: the token doesn't cover that repository (choose *All repositories*, including the private Supertext-Integrations-Marketing), or the organisation hasn't approved it yet (Supertext organisation → *Settings → Personal access tokens → Pending requests*). Failed requests are retried every hour. |
-| Answers aren't emailed | Webhook not set up or `GITHUB_WEBHOOK_SECRET` differs (GitHub → webhook → *Recent deliveries* shows 401), or `SMTP_HOST` is missing (the log says "No SMTP_HOST"). |
+| Answers aren't emailed | Webhook not set up or `GITHUB_WEBHOOK_SECRET` differs (GitHub → webhook → *Recent deliveries* shows 401), or `MAIL_SENDGRID_API_KEY` is missing (the log says "No MAIL_SENDGRID_API_KEY"). A refused email logs SendGrid's reason ("SendGrid refused: HTTP 403 …": usually the from address isn't a verified sender). |
 | Claude doesn't react to a support issue | The `support` label was added by an account without write access, or `ANTHROPIC_API_KEY` is missing; see the repo's *Actions → Support triage*. |
 | "Error loading the plugin supertext" | The plugin isn't in `package.json`: run `npm run plugin` in `cms/`. |
