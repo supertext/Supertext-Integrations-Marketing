@@ -1,5 +1,7 @@
 # Supertext integrations site
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17926/badge)](https://www.bestpractices.dev/projects/17926)
+
 The website that presents all Supertext integrations (CMS, PIM, e-commerce, email marketing and design files) and sells support and localization subscriptions for them.
 
 - **`cms/`**: Strapi 5. Editors build pages from reusable blocks, see a live preview next to the editor and translate content into German (Switzerland, Germany, Austria), Swiss German (Zurich, Bern), French (Switzerland, France) and Italian with the Supertext plugin. The CMS also creates Stripe Checkout sessions and records subscriptions.
@@ -16,6 +18,10 @@ Both run on Railway. Each integration's latest version comes from GitHub every h
 - [Developer guide](docs/DEVELOPER.md): architecture, content model, local setup, shop flow, CI
 
 No Supertext account yet? [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the Admin role).
+
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
