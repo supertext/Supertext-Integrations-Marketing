@@ -2462,6 +2462,8 @@ const UPDATES = [
   // Xperience by Kentico: a new integration, translated by translate-site.js.
   { id: '2026-12-kentico', run: addKentico },
   { id: '2026-12-kentico-nuget', run: kenticoNuget },
+  // Umbraco and Orchard Core: on NuGet since 1.2.0 (December 2026).
+  { id: '2026-12-dotnet-nuget', run: dotnetNuget },
 ];
 
 /**
@@ -2594,6 +2596,35 @@ async function kenticoNuget(strapi) {
   }
   await store.set({ key: 'autoTranslations', value: state });
   strapi.log.info('[setup] Xperience by Kentico: NuGet link');
+  return true;
+}
+
+/**
+ * Umbraco and Orchard Core (December 2026, both on NuGet since 1.2.0): the description ends with the
+ * seed's sentence linking the package on NuGet. Only English is changed; the other languages are
+ * translated again by translate-site.js. Left alone when an editor has unpublished changes.
+ */
+async function dotnetNuget(strapi) {
+  const details = require('./seed/integration-details.json');
+  const docs = strapi.documents(INTEGRATION);
+  const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+  const { TARGETS } = require('./translate-site');
+  for (const slug of ['umbraco', 'orchard-core']) {
+    const sentence = (details[slug]?.description || '').split('\n').pop().match(/ The (?:package|module) is installed from \[NuGet\][^]*$/)?.[0];
+    const doc = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug }, fields: ['description', 'updatedAt'] });
+    if (!doc || !sentence || (doc.description || '').includes(sentence.trim())) continue;
+    const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+    if (!live || new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+    await docs.update({ documentId: doc.documentId, locale: 'en', data: { description: `${(doc.description || '').trimEnd()}${sentence}` } });
+    await docs.publish({ documentId: doc.documentId, locale: 'en' });
+    const state = (await store.get({ key: 'autoTranslations' })) || {};
+    for (const locale of TARGETS) {
+      const key = `${INTEGRATION}:${doc.documentId}:${locale}`;
+      if (['done', 'reviewed'].includes(state[key])) state[key] = 'started';
+    }
+    await store.set({ key: 'autoTranslations', value: state });
+    strapi.log.info(`[setup] ${slug}: NuGet link`);
+  }
   return true;
 }
 

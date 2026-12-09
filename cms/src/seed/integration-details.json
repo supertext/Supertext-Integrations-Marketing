@@ -293,7 +293,7 @@
       "Covers titles, HTML and Markdown bodies, text and link fields, media alt texts",
       "Translates widgets in Flow, Bag and Widgets List parts, keeping Liquid intact"
     ],
-    "description": "In Content Items, translatable pages show a Supertext button next to Localizations, and the editor offers Translate with Supertext at the bottom. Editors tick the target languages and click Translate; Supertext translates them one after the other and links to each result.\n\nEvery translation is saved as a draft, so the published version stays online until an editor reviews and publishes it. Translating again asks before overwriting an existing language version. Creating a culture version through Orchard Core's own Localizations menu also translates the copy automatically."
+    "description": "In Content Items, translatable pages show a Supertext button next to Localizations, and the editor offers Translate with Supertext at the bottom. Editors tick the target languages and click Translate; Supertext translates them one after the other and links to each result.\n\nEvery translation is saved as a draft, so the published version stays online until an editor reviews and publishes it. Translating again asks before overwriting an existing language version. Creating a culture version through Orchard Core's own Localizations menu also translates the copy automatically. The module is installed from [NuGet](https://www.nuget.org/packages/Supertext.OrchardCore.Translation) into the Orchard Core web project."
   },
   "payload-cms": {
     "technology": "TypeScript · npm package (Payload plugin)",
@@ -405,7 +405,7 @@
       "Saves each language version as a draft for review",
       "Asks for confirmation before replacing languages that already have content"
     ],
-    "description": "Editors open a page in the Content section, save it and click Translate with Supertext next to Save and publish. In the dialog they choose the source language and the target languages, with missing languages preselected, and click Translate. Each language takes a few seconds and a message confirms which ones were saved.\n\nThe translations are saved as drafts, so visitors see nothing until an editor reviews them and uses Save and publish for that language. Umbraco derives the language URL from the translated page name, and the published version stays online until a new draft is published."
+    "description": "Editors open a page in the Content section, save it and click Translate with Supertext next to Save and publish. In the dialog they choose the source language and the target languages, with missing languages preselected, and click Translate. Each language takes a few seconds and a message confirms which ones were saved.\n\nThe translations are saved as drafts, so visitors see nothing until an editor reviews them and uses Save and publish for that language. Umbraco derives the language URL from the translated page name, and the published version stays online until a new draft is published. The package is installed from [NuGet](https://www.nuget.org/packages/Supertext.Umbraco.Translation) into the Umbraco project."
   },
   "wagtail": {
     "technology": "Python 3.10+ · pip package (wagtail-localize machine translator)",
