@@ -2612,7 +2612,7 @@ async function dotnetNuget(strapi) {
   for (const slug of ['umbraco', 'orchard-core']) {
     const sentence = (details[slug]?.description || '').split('\n').pop().match(/ The (?:package|module) is installed from \[NuGet\][^]*$/)?.[0];
     const doc = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug }, fields: ['description', 'updatedAt'] });
-    if (!doc || !sentence || (doc.description || '').includes('nuget.org')) continue;
+    if (!doc || !sentence || (doc.description || '').includes(sentence.trim())) continue;
     const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
     if (!live || new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) continue;
     await docs.update({ documentId: doc.documentId, locale: 'en', data: { description: `${(doc.description || '').trimEnd()}${sentence}` } });
