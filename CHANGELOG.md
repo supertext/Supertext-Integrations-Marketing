@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Faster first load: one font file is preloaded instead of six (about 340 KB less before the first text appears); the heading font is fetched with the page. Other scripts (Cyrillic, Greek, extended Latin) still load when a page uses them.
+- News: *New integrations: Webflow, Xperience by Kentico and Drupal on API v2*, with a logo cover (`2026-12-webflow-kentico-drupal-news`; German, French and Italian by the background translation).
 - New integration: **Webflow** (hosted app, in development), with details, comparison, translation-file page, search words and FAQ, right after Wagtail; translated into the other languages in the background (`2026-12-webflow`). Webflow's logo comes from Simple Icons, the screenshot and social card from the app's guides.
 - No more made-up 404s in Google Search Console: the security nonce is hex instead of base64 (no "/" Google takes for a link), and the "/month" on plan cards ("/måned" in Danish) no longer appears in the page data as a path.
 - Drupal (API v2): the page uses the module's new wording, *Expert review* (a Supertext expert checks and corrects your translation) with *Optimise your review*, instead of Verification and Optimisation, in the summary, features, description, comparison text, search words and the pointer from the drupal.org module's page; the other languages are translated again (`2026-12-drupal-v2-expert-review`).

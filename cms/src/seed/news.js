@@ -17,6 +17,53 @@ const article = (slug, date, category, systems, title, excerpt, body, seo) => ({
 
 module.exports = [
   article(
+    'webflow-kentico-drupal',
+    '2026-12-11T22:00:00.000Z',
+    'plugins',
+    ['webflow', 'xperience-by-kentico', 'drupal-v2'],
+    'New integrations: Webflow, Xperience by Kentico and Drupal on API v2',
+    'Three more systems translate with Supertext: Webflow sites through Webflow Localize, Xperience by Kentico from a Supertext tab, and Drupal with AI translation and expert review in TMGMT.',
+    `
+Three new integrations join the list this month. One is a website builder that marketing teams love, one is a .NET platform for large sites, and one brings Supertext's newest API to Drupal.
+
+## Webflow: pages, components and CMS items in every locale
+
+[Supertext for Webflow](/en/integrations/webflow) is a hosted app that you connect to your sites in Webflow, like any Webflow app. It works through **Webflow Localize**: your site's secondary locales are the languages it translates into.
+
+- **What it translates:** static pages (texts, form fields, SEO and Open Graph texts), components and CMS items, one at a time or up to 50 in one go.
+- **Your primary locale never changes.** Translations go into the secondary locales; CMS items stay drafts until you publish them, unless you choose to publish them right away. The app never publishes your whole site.
+- **Structure stays intact:** formatting, links and embeds are kept, and the first translation of an item also translates its address (\`/de-ch/about-us\` → \`/de-ch/ueber-uns\`).
+- **Translation files:** export pages, components and CMS items as [XLIFF or HTML](/en/integrations/webflow/files) for your agency or CAT tool, and import the translations.
+
+The Webflow app is **in development**: we are testing it on real Webflow sites now. Until it is listed in the Webflow App Marketplace, we invite you to try it. Write to us through the [support page](/en/support?platform=webflow).
+
+## Xperience by Kentico: a Supertext tab next to AIRA
+
+[Supertext for Xperience by Kentico](/en/integrations/xperience-by-kentico) is a NuGet package for the Xperience administration. Every content item in Content hub and every page in a website channel gets a **Supertext tab**: choose the languages and click *Translate with Supertext*.
+
+- Each language gets a **draft language version** with the translated display name and texts, ready to review and publish.
+- Fields follow Xperience's own *Include in translation* switch, the same one its AI assistant AIRA uses.
+- Each content language is mapped to its Supertext language, German (Switzerland) and Swiss German included.
+
+It supports Xperience by Kentico 31 on .NET 10 and is available as [Supertext.Kentico.Xperience.Translation](https://www.nuget.org/packages/Supertext.Kentico.Xperience.Translation) on NuGet.
+
+## Drupal: AI translation and expert review in TMGMT
+
+Drupal already had Supertext through the drupal.org module by MD Systems. The new [Supertext module on API v2](/en/integrations/drupal-v2) adds what Supertext's newest API offers, right in Drupal's Translation Management Tool (TMGMT):
+
+- **AI translation**, ready in minutes, or an **expert review**: a Supertext expert checks and corrects the AI translation. *Optimise your review* adds stylistic fixes that follow your briefing on tone, audience or brand voice.
+- The checkout shows the **price and delivery date** before you order a review.
+- When the translation is ready, **Supertext calls your site back** and it appears in the TMGMT job, ready for TMGMT's usual review.
+
+It supports Drupal 10.3 and 11 and is in development; it can be installed next to the drupal.org module.
+
+## Getting started
+
+No Supertext account yet? [Create one at supertext.com](https://www.supertext.com/person/en/account/signin). Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the Admin role). Missing your system? The [roadmap](/en/roadmap) shows what comes next, and you can request the plugin you need.
+`,
+    { title: 'New: Webflow, Xperience by Kentico and Drupal API v2 | Supertext', description: 'Supertext now translates Webflow sites through Webflow Localize, Xperience by Kentico content from a Supertext tab, and Drupal TMGMT jobs with AI and expert review.' }
+  ),
+  article(
     'hubspot-links-follow-the-language',
     '2026-11-27T15:00:00.000Z',
     'plugins',

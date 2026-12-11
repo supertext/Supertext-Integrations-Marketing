@@ -2474,6 +2474,7 @@ const UPDATES = [
   { id: '2026-12-drupal-v2-expert-review', run: drupalV2ExpertReview },
   // Webflow (December 2026, in development): its own integration right after Wagtail.
   { id: '2026-12-webflow', run: addWebflow },
+  { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
 ];
 
 /**

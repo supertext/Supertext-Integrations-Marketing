@@ -22,6 +22,7 @@ const ROUNDUPS = {
   'magento-prestashop-shopify': [['magento', 'Magento'], ['prestashop', 'PrestaShop'], ['shopify', 'Shopify'], ['wix', 'Wix']],
   'strapi-payload-directus-ghost-apostrophe': [['strapi', 'Strapi'], ['payload-cms', 'Payload'], ['directus', 'Directus'], ['ghost', 'Ghost'], ['apostrophecms', 'ApostropheCMS']],
   'hubspot-mailchimp': [['hubspot', 'HubSpot'], ['mailchimp', 'Mailchimp']],
+  'webflow-kentico-drupal': [['webflow', 'Webflow'], ['xperience-by-kentico', 'Xperience by Kentico'], ['drupal-v2', 'Drupal']],
 };
 
 // Official logos for systems without an icon (cms/src/seed/logos/<slug>.png), as on the site.
