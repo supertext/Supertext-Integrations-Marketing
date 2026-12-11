@@ -36,6 +36,7 @@ const CARDS = new Set([
   'supertext-agent-toolbox',
   'supertext-api-sdk-guide',
   'supertext-integrations-marketing',
+  'supertext-webflow-translation',
   'typo3-supertext-translation',
   'umbraco-supertext-translation',
   'wagtail-supertext-translation',

@@ -88,5 +88,6 @@
   "cohere-command": "Cohere, Command, AI, LLM",
   "cohere-aya": "Cohere, Aya, AI, LLM, multilingual",
   "xai-grok": "Grok, xAI, AI, LLM",
-  "snowflake-cowork": "Snowflake, Cortex, AI"
+  "snowflake-cowork": "Snowflake, Cortex, AI",
+  "webflow": "website builder, Designer, Webflow Localize, Localization, locales, CMS collections, no-code"
 }

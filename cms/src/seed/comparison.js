@@ -149,6 +149,8 @@ const builtIn = {
     'Umbraco has language variants but no machine translation; packages add DeepL or AI connectors. Supertext adds *Translate with Supertext* to the backoffice, for pages, block lists and grids.',
   wagtail:
     'wagtail-localize has machine translators built in: DeepL, Google Cloud and LibreTranslate. Supertext plugs in as one more, adding Swiss variants, formal address, hosting in Switzerland and a professional translator when it matters.',
+  webflow:
+    'Webflow Localize has machine and agentic translation built in; translated words count against the plan’s word limits, pooled across your locales. Supertext translates pages, components and CMS items into your locales in Swiss variants with formal address, hosted in Switzerland, with CMS items as drafts to review.',
   'wordpress-polylang':
     'Polylang Pro has DeepL built in, one post at a time, as a draft. Supertext sits right next to DeepL in the same menu, so you can compare both on your own content, and adds professional translation orders when a text has to be perfect.',
   'wordpress-wpml':

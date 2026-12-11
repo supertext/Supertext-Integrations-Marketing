@@ -523,5 +523,21 @@
       "Processed on Swiss servers"
     ],
     "description": "Install the Supertext add-ins for Word, Outlook and PowerPoint from Microsoft Marketplace (search for *Supertext*), or ask your Microsoft 365 administrator to deploy them for your organisation. Sign in once with your Supertext account. Then select a text or open a document, choose the target language and translate: Supertext uses your team's glossary and style guide, so the terminology, formality and tone match your other translations.\n\nIn **Word**, translate a passage or the whole document; the formatting and layout stay as they are. In **Outlook**, draft an email in your language and translate it before sending. In **PowerPoint**, translate the whole presentation or selected slides, including the speaker notes, and keep the design – also for multilingual decks.\n\nThe add-ins are included from the Supertext Advanced plan. Excel isn't supported yet; for Excel files, upload them to Supertext as a document."
+  },
+  "webflow": {
+    "technology": "TypeScript · Node.js app hosted by Supertext, connected with OAuth (Webflow Data Client app, Data API v2)",
+    "supportedVersions": "Webflow sites with the Localize add-on (Localization) and at least one secondary locale; a CMS site plan for CMS items",
+    "license": "MIT",
+    "aboutSystem": "Webflow is a visual website builder and hosting platform: designers build responsive sites in the Designer without writing code, and editors manage pages and CMS collections such as blog posts. Webflow Localize (formerly Localization) adds secondary locales to a site, each with its own texts, CMS item versions, SEO fields and, on higher plans, translated URLs.",
+    "features": [
+      "Translates static pages (texts, form fields, SEO and Open Graph texts), component definitions and CMS items (plain and rich text fields)",
+      "Writes into your site's secondary locales; the primary locale never changes",
+      "Keeps the page structure, links, formatting and embeds; template tokens are protected",
+      "CMS item translations stay drafts unless you choose to publish them right away; the app never publishes the whole site",
+      "Batches of up to 50 items, search and filters, translated addresses the first time",
+      "Language mapping per locale, German (Switzerland) and Swiss German included",
+      "App pages in English, German, French and Italian"
+    ],
+    "description": "In the Supertext app, editors go to **Translate**, choose pages, components or CMS items, pick one item or up to 50, tick the target locales and click *Translate with Supertext*. The result lists each locale with a link into the Webflow Designer.\n\nEditors review the translations in Webflow's secondary locales and publish the site as usual; CMS items stay drafts unless *Publish CMS item translations right away* is on. Items translated before are only changed with *Update existing translations*. Until the app is listed in the Webflow App Marketplace, Supertext invites you to test it."
   }
 }

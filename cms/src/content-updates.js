@@ -2472,6 +2472,8 @@ const UPDATES = [
   { id: '2026-12-dotnet-nuget', run: dotnetNuget },
   // Drupal (API v2): Verification and Optimisation are now "expert review" and "Optimise your review", as on supertext.com.
   { id: '2026-12-drupal-v2-expert-review', run: drupalV2ExpertReview },
+  // Webflow (December 2026, in development): its own integration right after Wagtail.
+  { id: '2026-12-webflow', run: addWebflow },
 ];
 
 /**
@@ -2579,6 +2581,18 @@ async function addKentico(strapi) {
   const order = wpml?.order ? wpml.order + 5 : seed.order;
   await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
   strapi.log.info('[setup] Created the Xperience by Kentico integration');
+  return true;
+}
+
+/** Webflow (December 2026, in development): its own integration right after Wagtail. */
+async function addWebflow(strapi) {
+  const seed = require('./seed/integrations').find((i) => i.slug === 'webflow');
+  const existing = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', status: 'draft', filters: { slug: 'webflow' }, fields: ['id'] });
+  if (existing || !seed) return true;
+  const wagtail = await strapi.documents(INTEGRATION).findFirst({ locale: 'en', filters: { slug: 'wagtail' }, fields: ['order'] });
+  const order = wagtail?.order ? wagtail.order + 5 : seed.order;
+  await strapi.documents(INTEGRATION).create({ locale: 'en', data: { ...seed, order, blocks: [integrationFaq(seed)] }, status: 'published' });
+  strapi.log.info('[setup] Created the Webflow integration');
   return true;
 }
 

@@ -12,7 +12,7 @@ const SYSTEMS = {
   ghost: 'ghost', grav: 'grav', hubspot: 'hubspot', joomla: 'joomla', 'orchard-core': 'orchardcore',
   'payload-cms': 'payloadcms', strapi: 'strapi', typo3: 'typo3', umbraco: 'umbraco', wagtail: 'wagtail',
   'wordpress-polylang': 'wordpress', 'wordpress-wpml': 'wordpress', pimcore: 'pimcore', prestashop: 'prestashop',
-  shopify: 'shopify', wix: 'wix', mailchimp: 'mailchimp', coreldraw: 'coreldraw', contentful: 'contentful',
+  shopify: 'shopify', webflow: 'webflow', wix: 'wix', mailchimp: 'mailchimp', coreldraw: 'coreldraw', contentful: 'contentful',
   sanity: 'sanity', sitecore: 'sitecore', opentext: 'opentext', figma: 'figma', 'atlassian-confluence': 'confluence',
   'google-docs': 'googledocs', zendesk: 'zendesk', intercom: 'intercom', 'atlassian-jira': 'jira',
   'atlassian-trello': 'trello', notion: 'notion', github: 'github', gitlab: 'gitlab', 'atlassian-bitbucket': 'bitbucket',

@@ -37,4 +37,5 @@ module.exports = {
   prestashop: 'docs/images/translated-product.png',
   wix: 'docs/images/translate-page.png',
   mailchimp: 'docs/images/translate-page.png',
+  webflow: 'docs/images/translate-page.png',
 };

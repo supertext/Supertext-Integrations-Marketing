@@ -308,5 +308,15 @@
   "fileImport": "On *Supertext → Translation files → Import translation*, upload the translated file (up to 10 MB). The translation is created or updated as a draft, and the result lists what was imported and what was skipped: texts changed in WordPress since the export (unless *Also import texts whose source changed* is ticked), texts without a translation and translations whose formatting doesn't match the source.",
   "fileKeeps": "In XLIFF, formatting travels as protected tags that translators can move but not break. In HTML files, leave the header (*supertext:* lines) and the `data-st-id` attributes unchanged.",
   "fileLimits": "- Requires WPML Multilingual CMS.\n- Files from other systems, files over 10 MB and translations that add markup the source doesn't have are refused.\n- Uploaded files aren't stored.\n- This is separate from WPML's own XLIFF export in Translation Management."
+ },
+ "webflow": {
+  "fileFormats": "XLIFF 1.2 and HTML",
+  "fileReleased": false,
+  "fileDocs": "docs/USER_GUIDE.md#export-for-translation-and-import-a-translated-file",
+  "fileIntro": "Export Webflow pages, components and CMS items as XLIFF or HTML, translate them with your agency or CAT tool, and import the translations into your site's locales.",
+  "fileExport": "On the app's *Translate* page, choose the item and tick the locales. Under *Export for translation*, choose the *File format* and click *Download file*. XLIFF can hold several languages in one file (webflow-<item ID>.xlf); HTML holds exactly one.",
+  "fileImport": "Open the *Import translation* page in the top bar and upload the file (up to 10 MB). The texts are written into the locales like a Supertext translation (CMS items as drafts unless publishing is on); an item translated before is only changed if you tick *Update existing translations*. Translations with changed formatting or a lost template token aren't imported.",
+  "fileKeeps": "Template tokens and formatting travel as protected tags in XLIFF; in HTML, tokens are empty `<span data-hs=\"…\">` placeholders that must stay. In HTML files, leave the header (*supertext:* lines) and the `data-st-id` attributes unchanged.",
+  "fileLimits": "- Files can only be imported into the Webflow site they came from, and only for the locales chosen under Settings.\n- Only the texts the file brings are written; the others keep what the locale has.\n- HTML files can't mark a text as untranslated: if you import a text unchanged, the source text is written into the target locale."
  }
 }
