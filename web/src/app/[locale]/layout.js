@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { draftMode } from 'next/headers';
 import { Archivo, Inter } from 'next/font/google';
+import { preload } from 'react-dom';
 import Announcement from '@/components/Announcement';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -11,9 +12,12 @@ import { JsonLd, ORG, SITE_URL, metaDescription, robotsFor, translatedBy } from 
 import '../globals.css';
 import { getStrings } from '@/lib/interface-texts';
 
-const inter = Inter({ subsets: ['latin', 'latin-ext', 'cyrillic', 'greek'], variable: '--font-inter', display: 'swap' });
+// Only the Latin files are preloaded: latin-ext, Cyrillic and Greek still load through their
+// unicode-range when a page uses them, instead of ~200 KB of fonts on every first visit.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 // Stand-in for ABC Ginto Nord (the neo heading font) until its files are added.
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+// Only a fallback for characters Ginto Nord lacks, so never preloaded.
+const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap', preload: false });
 
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 
@@ -44,6 +48,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function LocaleLayout({ children, params }) {
+  // The heading font (CSS @font-face): fetched with the page, not only once the CSS has loaded.
+  preload('/fonts/ABCGintoNord-Regular.woff2', { as: 'font', type: 'font/woff2', crossOrigin: '' });
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [{ isEnabled: preview }, global] = await Promise.all([draftMode(), getGlobal(locale).catch(() => null)]);
