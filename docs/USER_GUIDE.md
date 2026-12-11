@@ -42,7 +42,7 @@ A page's **blocks** field holds the sections from top to bottom. *Add a componen
 
 ## Translating
 
-The site is in English (the source), German (Switzerland), German (Germany), German (Austria), Swiss German (Zurich and Bern), French (Switzerland), French (France), Italian and, since December 2026, Bulgarian, Czech, Danish and Greek. In Strapi's language menu: `de` is German (Switzerland), `fr` French (Switzerland); the other variants have their own entries (`de-DE`, `de-AT`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `fr-FR`, `bg`, `cs`, `da`, `el`). On the website they are `/de-ch/`, `/de-de/`, `/de-at/`, `/gsw-zh/`, `/gsw-be/`, `/fr-ch/`, `/fr-fr/`, `/it/`, `/bg/`, `/cs/`, `/da/` and `/el/`.
+The site is in English (the source), German (Switzerland), German (Germany), German (Austria), Swiss German (Zurich and Bern), French (Switzerland), French (France), Italian and, since December 2026, Bulgarian, Czech, Danish, Greek and Spanish. In Strapi's language menu: `de` is German (Switzerland), `fr` French (Switzerland); the other variants have their own entries (`de-DE`, `de-AT`, `gsw-u-sd-chzh`, `gsw-u-sd-chbe`, `fr-FR`, `bg`, `cs`, `da`, `el`, `es`). On the website they are `/de-ch/`, `/de-de/`, `/de-at/`, `/gsw-zh/`, `/gsw-be/`, `/fr-ch/`, `/fr-fr/`, `/it/`, `/bg/`, `/cs/`, `/da/`, `/el/` and `/es/`.
 
 **More languages** (from December 2026): every four days one more of Supertext's languages is added (every two days until 7 December) (Bulgarian first, then Czech, Danish, Greek, Spanish …). They are machine-translated from English in the background like the regional variants, indexed by search engines, carry the footer note about the automatic translation, and show the English news articles.
 

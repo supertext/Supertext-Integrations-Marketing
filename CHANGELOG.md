@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New language: Spanish `/es/`, machine-translated from English (news shows the English articles). Dates and numbers in Spanish formats, og:locale `es_ES`.
 - Umbraco and Orchard Core: their descriptions link the packages on NuGet ([Supertext.Umbraco.Translation](https://www.nuget.org/packages/Supertext.Umbraco.Translation), [Supertext.OrchardCore.Translation](https://www.nuget.org/packages/Supertext.OrchardCore.Translation), both on NuGet since 1.2.0); the other languages are translated again (`2026-12-dotnet-nuget`).
 - Support emails go through SendGrid's Mail Send API (`MAIL_SENDGRID_API_KEY`, like the Web Stack Atlas) instead of SMTP; the `SMTP_*` variables and nodemailer are gone. A refused email logs SendGrid's reason without addresses.
 - Security: Strapi 5.65.0 (from 5.63.0), Stripe 23.2.0, styled-components 6.7.0, and overrides for `tar` 8, `glob` 14, `ws`, `dompurify` and `minimatch` 11 (Dependabot alerts). React Router 6 and zod 3 stay: their fixes are majors Strapi doesn't support yet.
