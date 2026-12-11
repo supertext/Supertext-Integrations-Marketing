@@ -6,7 +6,7 @@
   "directus": "headless, Node.js, npm, Vue, flows, Translations field",
   "django-cms": "Django, Python, pip, toolbar, plugins",
   "drupal": "TMGMT, Translation Management Tool, MD Systems, PHP, tmgmt_supertext_ai",
-  "drupal-v2": "TMGMT, Translation Management Tool, PHP, tmgmt_supertext_v2, API v2, Verification, Optimisation, linguist, review, Paragraphs, webhook, callback",
+  "drupal-v2": "TMGMT, Translation Management Tool, PHP, tmgmt_supertext_v2, API v2, expert review, optimise, Verification, Optimisation, linguist, review, Paragraphs, webhook, callback",
   "ghost": "blog, newsletter, Node.js, tags, webhooks, Admin API",
   "grav": "flat-file, Markdown, PHP, Admin2",
   "hubspot": "marketing, landing pages, blog, marketing emails, knowledge base, CRM, HubL",

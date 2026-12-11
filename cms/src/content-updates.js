@@ -2470,6 +2470,8 @@ const UPDATES = [
   { id: '2026-12-kentico-nuget', run: kenticoNuget },
   // Umbraco and Orchard Core: on NuGet since 1.2.0 (December 2026).
   { id: '2026-12-dotnet-nuget', run: dotnetNuget },
+  // Drupal (API v2): Verification and Optimisation are now "expert review" and "Optimise your review", as on supertext.com.
+  { id: '2026-12-drupal-v2-expert-review', run: drupalV2ExpertReview },
 ];
 
 /**
@@ -2630,6 +2632,57 @@ async function dotnetNuget(strapi) {
     }
     await store.set({ key: 'autoTranslations', value: state });
     strapi.log.info(`[setup] ${slug}: NuGet link`);
+  }
+  return true;
+}
+
+/**
+ * Drupal (API v2), December 2026: the module calls its services AI translation and *Expert review*
+ * (with *Optimise your review*), as Supertext's own platform does, instead of Verification and
+ * Optimisation. Replaces the summary, the three service features, the description and the comparison
+ * text when they are still the old seed's; the other languages are translated again. Left alone when
+ * an editor has unpublished changes. searchTerms isn't localized: every language row gets the seed's.
+ */
+async function drupalV2ExpertReview(strapi) {
+  const seed = require('./seed/integrations').find((i) => i.slug === 'drupal-v2');
+  const details = require('./seed/integration-details.json')['drupal-v2'];
+  const builtIn = require('./seed/comparison').builtIn['drupal-v2'];
+  const docs = strapi.documents(INTEGRATION);
+  const doc = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: 'drupal-v2' }, populate: ['features'] });
+  if (!doc || !seed || !details) return true;
+  const data = {};
+  if (doc.summary === 'AI translation, Verification and Optimisation of TMGMT jobs') data.summary = seed.summary;
+  if (/Verification, where a Supertext linguist checks/.test(doc.description || '')) data.description = details.description;
+  if (builtIn && /a Supertext linguist into/.test(doc.builtInTranslation || '')) data.builtInTranslation = builtIn;
+  const FEATURES = {
+    'Three services: AI translation, Verification and Optimisation by a Supertext linguist': details.features[1],
+    'Price and delivery date at checkout before you order Verification or Optimisation': details.features[2],
+    'Optimisation follows your briefing: tone, audience, terms to use or avoid': details.features[3],
+  };
+  const features = stripIds(doc.features || []);
+  let changed = false;
+  for (const f of features) if (FEATURES[f.text]) { f.text = FEATURES[f.text]; changed = true; }
+  if (changed) data.features = features;
+  if (Object.keys(data).length) {
+    const live = await docs.findOne({ documentId: doc.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+    if (live && new Date(doc.updatedAt) - new Date(live.updatedAt) <= 1000) {
+      await docs.update({ documentId: doc.documentId, locale: 'en', data });
+      await docs.publish({ documentId: doc.documentId, locale: 'en' });
+      const store = strapi.store({ type: 'plugin', name: 'site-setup' });
+      const state = (await store.get({ key: 'autoTranslations' })) || {};
+      const { TARGETS } = require('./translate-site');
+      for (const locale of TARGETS) {
+        const key = `${INTEGRATION}:${doc.documentId}:${locale}`;
+        if (['done', 'reviewed'].includes(state[key])) state[key] = 'started';
+      }
+      await store.set({ key: 'autoTranslations', value: state });
+      strapi.log.info('[setup] Drupal (API v2): expert review');
+    }
+  }
+  const terms = require('./seed/search-terms.json')['drupal-v2'];
+  if (terms) {
+    const rows = await strapi.db.query(INTEGRATION).findMany({ where: { slug: 'drupal-v2' }, select: ['id'], limit: 100 });
+    for (const row of rows) await strapi.db.query(INTEGRATION).update({ where: { id: row.id }, data: { searchTerms: terms } });
   }
   return true;
 }
