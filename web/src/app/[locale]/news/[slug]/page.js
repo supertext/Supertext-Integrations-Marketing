@@ -99,7 +99,7 @@ export default async function ArticlePage({ params }) {
           </div>
         </header>
         <div className="container article-container">
-          {cover && <Image className="article-cover" src={cover.src} alt={cover.alt || ''} width={cover.width} height={cover.height} sizes="(max-width: 820px) 100vw, 760px" priority />}
+          {cover && <Image className="article-cover" src={cover.src} alt={cover.alt || ''} width={cover.width} height={cover.height} sizes="(max-width: 820px) 100vw, 760px" preload fetchPriority="high" />}
           <Markdown locale={locale} className="prose article-body">{article.body}</Markdown>
         </div>
       </article>

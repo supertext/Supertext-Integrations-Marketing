@@ -180,7 +180,7 @@ export default async function IntegrationPage({ params }) {
           <div style={{ display: 'grid', gap: 24 }}>
             {screenshot && (
               <figure className="screenshot">
-                <Image src={screenshot.src} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} sizes="(max-width: 960px) 100vw, 860px" priority />
+                <Image src={screenshot.src} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} sizes="(max-width: 960px) 100vw, 860px" preload fetchPriority="high" />
               </figure>
             )}
             {item.description && (

@@ -21,7 +21,7 @@ export default function Hero({ block, locale }) {
         </div>
         {image && (
           <div className="hero-image" style={split ? undefined : { marginTop: 48 }}>
-            <Image src={image} alt={block.image.alternativeText || ''} width={block.image.width || 1280} height={block.image.height || 720} priority />
+            <Image src={image} alt={block.image.alternativeText || ''} width={block.image.width || 1280} height={block.image.height || 720} preload fetchPriority="high" />
           </div>
         )}
       </div>

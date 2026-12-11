@@ -30,7 +30,7 @@ export default function Mark({ name, logo, slug, large }) {
   return (
     <span className={`mark${large ? ' large' : ''}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {logo ? <img src={logo} alt="" /> : initials}
+      {logo ? <img src={logo} alt="" loading="lazy" decoding="async" /> : initials}
     </span>
   );
 }
