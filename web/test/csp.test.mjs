@@ -16,4 +16,6 @@ test('pages run scripts only with the nonce, frame only YouTube and Turnstile', 
 
 test('a new nonce every time', () => {
   assert.notEqual(newNonce(), newNonce());
+  // Hex: no "/" that Google would take for a link.
+  assert.match(newNonce(), /^[0-9a-f]{32}$/);
 });

@@ -29,9 +29,12 @@ export function contentSecurityPolicy(nonce, { strapiUrl, dev = false }) {
   ].join('; ');
 }
 
-/** A fresh nonce for one request: 128 random bits, base64. */
+/**
+ * A fresh nonce for one request: 128 random bits, hex. Not base64: its "/" made Google read the
+ * nonce in the page's data as a link and report it as a 404 in Search Console.
+ */
 export function newNonce() {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
-  return btoa(String.fromCharCode(...bytes));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }

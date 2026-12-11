@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- No more made-up 404s in Google Search Console: the security nonce is hex instead of base64 (no "/" Google takes for a link), and the "/month" on plan cards ("/måned" in Danish) no longer appears in the page data as a path.
 - Drupal (API v2): the page uses the module's new wording, *Expert review* (a Supertext expert checks and corrects your translation) with *Optimise your review*, instead of Verification and Optimisation, in the summary, features, description, comparison text, search words and the pointer from the drupal.org module's page; the other languages are translated again (`2026-12-drupal-v2-expert-review`).
 - SEO: shorter Greek search title for the FAQ page; the machine translation had 75 characters (`2026-12-short-page-titles-el`).
 - New language: Spanish `/es/`, machine-translated from English (news shows the English articles). Dates and numbers in Spanish formats, og:locale `es_ES`.

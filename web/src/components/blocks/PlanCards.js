@@ -59,7 +59,7 @@ function PlanCard({ plan, interval, platforms, locale, t, preselect }) {
         ) : (
           <>
             <strong>{money(price, plan.currency)}</strong>
-            <span>{interval === 'year' ? t.billedAnnually : t.perMonth}</span>
+            <span>{interval === 'year' ? t.billedAnnually : `/${t.perMonth}`}</span>
           </>
         )}
       </div>

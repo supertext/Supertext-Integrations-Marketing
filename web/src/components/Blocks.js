@@ -16,6 +16,9 @@ import Statistics from './blocks/Statistics';
 // Client components get only the strings they use: everything passed to them is sent to the browser.
 const PLAN_STRINGS = ['annual', 'billedAnnually', 'checkoutFailed', 'choosePlatform', 'free', 'learnMore', 'monthly', 'notBuyable', 'perMonth', 'platform', 'redirecting', 'subscribe'];
 const pick = (t, keys) => Object.fromEntries(keys.map((k) => [k, t[k]]));
+// "/month" without its slash: the client component adds it. A string starting with "/" in the
+// page's data looks like a link to Google ("/måned" showed up as a 404 in Search Console).
+const planStrings = (t) => ({ ...pick(t, PLAN_STRINGS), perMonth: String(t.perMonth || '').replace(/^\s*\/\s*/, '') });
 import { getIntegrations, imageProps, mediaUrl } from '@/lib/strapi';
 
 const STATIC = {
@@ -56,7 +59,7 @@ export default async function Blocks({ blocks, locale, t, searchParams = {} }) {
     if (block.__component === 'blocks.plan-cards') {
       return (
         <Suspense key={key}>
-          <PlanCards block={block} integrations={integrations.map(({ slug, system, stage }) => ({ slug, system, stage }))} locale={locale} t={pick(t, PLAN_STRINGS)} />
+          <PlanCards block={block} integrations={integrations.map(({ slug, system, stage }) => ({ slug, system, stage }))} locale={locale} t={planStrings(t)} />
         </Suspense>
       );
     }
