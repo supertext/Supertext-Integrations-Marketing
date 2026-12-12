@@ -72,7 +72,7 @@ export default async function NewsPage({ params, searchParams }) {
           {shown.length ? (
             <div className="news-grid">
               {shown.map((a, i) => (
-                <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={systems} featured={i === 0 && !chosen} />
+                <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={systems} featured={i === 0 && !chosen} position={i} />
               ))}
             </div>
           ) : (

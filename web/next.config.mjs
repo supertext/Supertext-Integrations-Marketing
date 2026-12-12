@@ -12,6 +12,13 @@ const nextConfig = {
     unoptimized: /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(strapiUrl),
     // Strapi gives every upload a new file name (hash), so a resized image can be cached for 30 days.
     minimumCacheTTL: 2592000,
+    // AVIF for browsers that take it (about 30% smaller than WebP for screenshots), WebP for the rest.
+    formats: ['image/avif', 'image/webp'],
+  },
+  experimental: {
+    // The stylesheet goes into the page's <head> instead of a separate request: the first paint no
+    // longer waits for it (about 10 KB, 2.5 KB with Brotli; style-src allows inline styles).
+    inlineCss: true,
   },
   // Google Search Console's HTML-file check (GOOGLE_SITE_VERIFICATION_FILE, e.g. google1a2b3c.html).
   async rewrites() {

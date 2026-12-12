@@ -16,8 +16,12 @@ export const articleSystems = (article, systems) =>
     .map((slug) => systems.find((i) => i.slug === slug))
     .filter(Boolean);
 
-/** One article in the news list: cover image (else a screenshot of its first system, else the logos), date, title, excerpt. */
-export default function NewsCard({ article, locale, t, systems = [], featured = false }) {
+/**
+ * One article in the news list: cover image (else a screenshot of its first system, else the logos), date, title, excerpt.
+ * `position` (0, 1, …) in a list at the top of the page: the first cover is the page's main image (loaded first,
+ * high priority), the next two load right away instead of lazily.
+ */
+export default function NewsCard({ article, locale, t, systems = [], featured = false, position }) {
   const marks = articleSystems(article, systems);
   const own = imageProps(article.cover);
   const cover = own || marks.find((m) => m.screenshot)?.screenshot || null;
@@ -26,7 +30,14 @@ export default function NewsCard({ article, locale, t, systems = [], featured = 
       <div className={`news-visual cat-${article.category}`} aria-hidden="true">
         {cover ? (
           <>
-            <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 720px) 100vw, 600px" />
+            <Image
+              src={cover.src}
+              alt=""
+              width={cover.width}
+              height={cover.height}
+              sizes="(max-width: 720px) 100vw, 600px"
+              {...(position === 0 ? { preload: true, fetchPriority: 'high' } : position < 3 ? { loading: 'eager' } : {})}
+            />
             {/* Logos over a borrowed screenshot; an article's own cover shows what it needs. */}
             {!own && marks.length > 1 && (
               <span className="news-marks overlay">
