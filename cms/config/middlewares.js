@@ -25,7 +25,6 @@ module.exports = ({ env }) => {
     { name: 'strapi::body', config: { includeUnparsed: true } },
     'strapi::session',
     'strapi::favicon',
-    // Uploads get a new file name (hash) when they change, so browsers may keep them for 30 days.
-    { name: 'strapi::public', config: { maxAge: 30 * 24 * 60 * 60 * 1000 } },
+    'strapi::public',
   ];
 };

@@ -12,6 +12,11 @@ module.exports = ({ env }) => ({
   'users-permissions': {
     config: { jwtSecret: env('JWT_SECRET') },
   },
+  // /uploads is served by the upload plugin (koa-static), not strapi::public. Uploads get a new file
+  // name (hash) when they change, so browsers may keep them for 30 days.
+  upload: {
+    config: { providerOptions: { localServer: { maxage: 30 * 24 * 60 * 60 * 1000 } } },
+  },
   ...(hasSupertext && {
     supertext: {
       enabled: true,
