@@ -6,7 +6,7 @@
 const { sdkAnnouncement, sdkNavLink, SDK_REPO } = require('./seed/announcements');
 const { sdkPage, homeSdkBlock, navSdk, footerSdk, PACKAGES, NOTICE_OLD_PACKAGES, packagesNotice } = require('./seed/sdk');
 const { faqPage, faqLinkQuestion, footerFaq } = require('./seed/faq');
-const { goLiveCheckPage } = require('./seed/go-live-check');
+const { goLiveCheckPage, TECHNICAL_V1 } = require('./seed/go-live-check');
 
 const GLOBAL = 'api::global.global';
 const PAGE = 'api::page.page';
@@ -1794,6 +1794,22 @@ async function addGoLiveCheck(strapi) {
   return true;
 }
 
+/** Go-Live Check: the Technical card also lists image sizes and compression (only if the card is unchanged). */
+async function goLiveCheckSpeed(strapi) {
+  const docs = strapi.documents(PAGE);
+  const page = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: blocksPopulate(strapi) });
+  if (!page) return true;
+  const blocks = stripIds(mediaToIds(page.blocks || []));
+  const card = blocks.flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : [])).find((c) => c.title === 'Technical');
+  if (!card || card.text !== TECHNICAL_V1) return true;
+  card.text = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards.find((c) => c.title === 'Technical').text;
+  const live = await docs.findOne({ documentId: page.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
+  const edited = !live || new Date(page.updatedAt) - new Date(live.updatedAt) > 1000;
+  await docs.update({ documentId: page.documentId, locale: 'en', data: { blocks } });
+  if (!edited) await docs.publish({ documentId: page.documentId, locale: 'en' });
+  return true;
+}
+
 /** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
 async function removeHubSpotGeneric(strapi) {
   const found = await integrationFaqBlock(strapi, 'hubspot');
@@ -2572,6 +2588,7 @@ const UPDATES = [
   { id: '2026-12-webflow-faq-images', run: (strapi) => webflowFaqAnswer(strapi, 'Are images and alt texts translated?', 'Partly.') },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
   { id: '2026-12-go-live-check', run: addGoLiveCheck },
+  { id: '2026-12-go-live-check-speed', run: goLiveCheckSpeed },
 ];
 
 /**

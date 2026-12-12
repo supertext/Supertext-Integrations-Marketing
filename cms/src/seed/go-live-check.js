@@ -9,6 +9,10 @@ const link = (label, url, style = 'primary', newTab = false) => ({ label, url, s
 
 const BOOK_URL = 'https://calendar.app.google/KGTKqfmc7FxoN6Xn7';
 
+// The Technical card before images and compression were added (2026-12-go-live-check-speed).
+const TECHNICAL_V1 =
+  '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Mixed content and certificate problems';
+
 const goLiveCheckPage = {
   title: 'Go-Live Check',
   slug: 'go-live-check',
@@ -37,7 +41,7 @@ const goLiveCheckPage = {
         {
           title: 'Technical',
           text:
-            '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Mixed content and certificate problems',
+            '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Images too large for where they are shown, or not in a modern format (WebP, AVIF)\n- Text files sent without compression (gzip, Brotli)\n- Mixed content and certificate problems',
         },
         {
           title: 'SEO',
@@ -163,4 +167,4 @@ const goLiveCheckPage = {
   ],
 };
 
-module.exports = { goLiveCheckPage };
+module.exports = { goLiveCheckPage, TECHNICAL_V1 };

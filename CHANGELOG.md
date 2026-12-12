@@ -3,6 +3,7 @@
 ## Unreleased
 
 - News *New integrations: Webflow, Xperience by Kentico and Drupal on API v2*: new cover (Remy's image: the three logos with de-CH, fr-CH and it-CH in front of the Alps); the logo-cover script no longer generates it.
+- Go-Live Check page: the technical checks also cover images that are too large or not in a modern format, and text files sent without compression (`2026-12-go-live-check-speed`).
 - Webflow FAQ: images and alt texts answered precisely (page images can't be localized through Webflow's API; Alt Text component properties and images in CMS rich text are translated), `2026-12-webflow-faq-images`.
 - Webflow FAQ: *Do I need Webflow Localize?* links to https://webflow.com/feature/localize (`2026-12-webflow-faq-localize-link`).
 - Webflow page: eight questions of its own in the FAQ (Webflow Localize needed, images and alt texts, what isn't translated, publishing, translated slugs, hand-made translations, rate limits, Marketplace and EU hosting), added to the live page by `2026-12-webflow-faq`.
