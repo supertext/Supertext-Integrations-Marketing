@@ -31,6 +31,9 @@
   --radius-panel: 15px;
   --radius-tile: 10px;
   --shadow-menu: 0 24px 48px -20px #00323038, 0 2px 10px #0032300f;
+  /* Motion (see "Motion" at the end): strong curves, the built-in ones are too weak. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --container: 1280px;
   --gutter: 32px;
   --section: clamp(72px, 9vw, 128px);
@@ -773,4 +776,67 @@ a.announcement-inner:hover .announcement-cta { text-decoration: underline; text-
   .stats-table td { display: flex; justify-content: space-between; gap: 16px; }
   .stats-table td::before { content: attr(data-label); color: var(--text-muted, #4a5b5a); font-size: 13px; }
   .stats-table td.num { text-align: right; }
+}
+
+/* Motion. Short, purposeful, transform and opacity only (Emil Kowalski's rules, see docs/DEVELOPER.md → Motion).
+   Menus grow from their button; nothing animates that people use many times a minute (search, filters). */
+
+/* Header dropdowns: from their button (rendered on open, so @starting-style plays on each open). */
+.dropdown { transform-origin: top center; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+@starting-style { .dropdown { opacity: 0; transform: translateX(-50%) translateY(-4px) scale(0.97); } }
+
+/* Language menu (<details>): a short entrance each time it opens; the footer's opens upwards. */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@keyframes menu-in-up { from { opacity: 0; transform: translateY(4px) scale(0.97); } }
+.lang-switch[open] .lang-panel { transform-origin: top left; animation: menu-in 150ms var(--ease-out); }
+.footer .lang-switch[open] .lang-panel { transform-origin: bottom left; animation-name: menu-in-up; }
+
+/* The ☰ menu: slides down a little on open, back up on close (the exit needs display to transition). */
+.site-menu {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), display 200ms allow-discrete;
+}
+.site-menu[hidden] { opacity: 0; transform: translateY(-8px); transition-duration: 150ms; }
+@starting-style { .site-menu { opacity: 0; transform: translateY(-8px); } }
+
+/* FAQ answers open and close (browsers with interpolate-size; the others open instantly as before). */
+@supports (interpolate-size: allow-keywords) {
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content {
+    block-size: 0; opacity: 0; overflow: clip;
+    transition: block-size 200ms var(--ease-out), opacity 200ms var(--ease-out), content-visibility 200ms allow-discrete;
+  }
+  .faq details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* Support form: the confirmation settles in once. */
+@keyframes settle-in { from { opacity: 0; transform: scale(0.97); } }
+.support-done { animation: settle-in 300ms var(--ease-out); }
+
+/* Statistics: bars grow once when they scroll into view (Reveal.js), a few milliseconds apart. */
+.stats-bar .bar { transform-origin: bottom; transition: transform 600ms var(--ease-out) calc(min(var(--i, 0), 18) * 25ms); }
+.stats-hbars .fill { transform-origin: left; transition: transform 600ms var(--ease-out) calc(min(var(--i, 0), 12) * 40ms); }
+@media (scripting: enabled) {
+  [data-reveal='pending'] .stats-bar .bar { transform: scaleY(0); }
+  [data-reveal='pending'] .stats-hbars .fill { transform: scaleX(0); }
+}
+
+/* Touch screens: no lift or zoom (a tap fires a false hover). */
+@media not ((hover: hover) and (pointer: fine)) {
+  .integration:hover, .news-card:hover, .integration:hover .shot img, .video-poster:hover img { transform: none; }
+}
+
+/* Reduced motion: no movement, only short fades. */
+@media (prefers-reduced-motion: reduce) {
+  .integration, .news-card, .shot img, .video-poster img, .video-play, .btn, .menu-arrow { transition-property: background-color, border-color, color, box-shadow, opacity; }
+  .integration:hover, .news-card:hover, .integration:hover .shot img, .video-poster:hover img,
+  .video-poster:hover .video-play, .btn:active { transform: none; }
+  .menu-arrow, .menu-big a:hover .menu-arrow { transform: none; }
+  @starting-style { .dropdown { transform: translateX(-50%); } .site-menu { transform: none; } }
+  .site-menu, .site-menu[hidden] { transform: none; }
+  .lang-switch[open] .lang-panel, .footer .lang-switch[open] .lang-panel, .support-done { animation-name: fade-in; }
+  .stats-bar .bar, .stats-hbars .fill { transition: opacity 200ms var(--ease-out); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) and (scripting: enabled) {
+  [data-reveal='pending'] .stats-bar .bar, [data-reveal='pending'] .stats-hbars .fill { transform: none; opacity: 0; }
 }

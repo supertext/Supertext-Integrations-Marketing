@@ -179,6 +179,21 @@ Systems without a Simple Icons icon get their official logo from `cms/src/seed/l
 - `node supertext-integrations-marketing/cms/scripts/logo-covers.mjs supertext-integrations-marketing/cms/src/seed/covers` draws the covers of the round-up articles (the systems' logos, else the site's monogram tile, with de-CH, fr-CH, it-CH), the Translation MCP (an assistant's chat with Supertext as its tool) and the design-files article (InDesign, Illustrator, CorelDRAW → XLIFF);
 - `node supertext-integrations-marketing/cms/scripts/swiss-guide-covers.mjs supertext-integrations-marketing/cms/src/seed/covers` draws the Swiss German guides' covers (the system's Simple Icons logo, Swiss flag, Alps, de-CH; no words, since one cover serves every language).
 
+## Motion
+
+Subtle CSS motion only, following Emil Kowalski's animation rules (the `find-animation-opportunities` and `animate` skills of [emilkowalski/skills](https://skills.sh/emilkowalski/skills/animate)): animate only `transform` and `opacity`, with a named purpose, short durations and the strong curves `--ease-out` / `--ease-in-out` in `:root`. Everything is in the *Motion* section at the end of `web/src/app/globals.css`; no animation library (the strict CSP and Lighthouse stay as they are).
+
+| What | How |
+| --- | --- |
+| Header dropdowns | `@starting-style`: fade and scale from 0.97 out of their button, 150 ms |
+| Language menu (header, footer) | keyframes on `[open]`, 150 ms; the footer's grows upwards |
+| ☰ menu | fades and slides 8 px down, 200 ms; closes in 150 ms (`display` with `allow-discrete`) |
+| FAQ answers | height and opacity, 200 ms, where `interpolate-size` exists (Chrome, Edge); elsewhere they open instantly |
+| Support form confirmation | settles in from 0.97, 300 ms |
+| Statistics bars | grow once when a third of the chart is in view (`web/src/components/Reveal.js` sets `data-reveal="shown"`), 600 ms, 25–40 ms apart; without JavaScript (`scripting: none`) they are simply there |
+
+Not animated on purpose: search and filter results (they change with every keystroke), scroll reveals of content on the home page (would delay the first paint), decorative mouse effects. Touch screens get no hover lift or zoom (`hover: hover` and `pointer: fine`); with *reduce motion* in the system settings, movement is replaced by short fades. New motion follows the same rules and gets a reduced-motion variant in the same commit.
+
 ## Deployment
 
 Railway builds `cms/Dockerfile` and `web/Dockerfile` with the repo root as context (see [INSTALLATION.md](INSTALLATION.md)). Both start their server directly, not through `npm`, so the SIGTERM Railway sends to the old container on a redeploy ends it with exit code 0 (through `npm` it ended with an error, and Railway sent a *Deploy Crashed* email for every deploy). There are no releases or version tags: `main` is what runs. Both services deploy every push to `main` of `supertext/Supertext-Integrations-Marketing`; Railway's GitHub app needs access to that organisation (if a push doesn't start a build, check its access under the organisation's *Installed GitHub Apps*).

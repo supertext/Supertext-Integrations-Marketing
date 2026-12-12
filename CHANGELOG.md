@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Subtle motion: header dropdowns and the language menu grow from their button, the ☰ menu slides in and out, FAQ answers open smoothly (Chrome, Edge), the support form's confirmation settles in and the statistics bars grow once when they come into view. Plain CSS, transform and opacity only, 150–300 ms (bars 600 ms). With *reduce motion* switched on, only short fades remain, and touch screens no longer get the hover lift and zoom.
 - The main image of a page (integration screenshot, news cover, hero image) loads with high priority, and integration logos load lazily instead of being preloaded ahead of it.
 - Faster first load: one font file is preloaded instead of six (about 340 KB less before the first text appears); the heading font is fetched with the page. Other scripts (Cyrillic, Greek, extended Latin) still load when a page uses them.
 - News: *New integrations: Webflow, Xperience by Kentico and Drupal on API v2*, with a logo cover (`2026-12-webflow-kentico-drupal-news`; German, French and Italian by the background translation).

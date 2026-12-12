@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Mark from '../Mark';
 import SectionHead from './SectionHead';
+import Reveal from '../Reveal';
 import { format, formatLocale } from '@/lib/i18n';
 import { getRepoStats, getRequestCounts, getSupportStats, hasPlugin } from '@/lib/strapi';
 import { getPluginHealthStats, integrationFor } from '@/lib/pluginHealth';
@@ -59,15 +60,15 @@ function GrowthChart({ points, locale, title }) {
   return (
     <figure className="tile stats-growth">
       <figcaption>{title}</figcaption>
-      <div className="stats-bars" role="list">
-        {shown.map((p) => (
-          <div key={p.month} className="stats-bar" role="listitem" aria-label={`${month(p.month)}: ${p.total}`}>
+      <Reveal className="stats-bars" role="list">
+        {shown.map((p, i) => (
+          <div key={p.month} className="stats-bar" role="listitem" aria-label={`${month(p.month)}: ${p.total}`} style={{ '--i': i }}>
             <span className="value">{p.total}</span>
             <span className="bar" style={{ height: `${Math.max(4, (p.total / max) * 100)}%` }} />
             <span className="label">{month(p.month)}</span>
           </div>
         ))}
-      </div>
+      </Reveal>
     </figure>
   );
 }
@@ -75,15 +76,15 @@ function GrowthChart({ points, locale, title }) {
 function Bars({ rows }) {
   const max = Math.max(...rows.map((r) => r.n), 1);
   return (
-    <ul className="stats-hbars">
-      {rows.map((r) => (
-        <li key={r.key || r.label}>
+    <Reveal as="ul" className="stats-hbars">
+      {rows.map((r, i) => (
+        <li key={r.key || r.label} style={{ '--i': i }}>
           <span className="name">{r.href ? <Link href={r.href}>{r.label}</Link> : r.label}</span>
           <span className="track"><span className="fill" style={{ width: `${(r.n / max) * 100}%` }} /></span>
           <span className="num">{r.text}</span>
         </li>
       ))}
-    </ul>
+    </Reveal>
   );
 }
 
