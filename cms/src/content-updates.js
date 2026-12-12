@@ -312,6 +312,48 @@ const HUBSPOT_GENERIC = [
 ];
 
 const EXTRA_QUESTIONS = {
+  webflow: [
+    {
+      question: 'Do I need Webflow Localize?',
+      answer:
+        "Yes. The app translates into your site's secondary locales, which you set up in Webflow under *Localize panel → Locales*. Without a paid Localize add-on, Webflow lets you add one secondary locale but not publish it, which is enough to try the app. To publish your languages, or to have more than one, the site needs a site plan with the Localize add-on.",
+    },
+    {
+      question: 'Are images and alt texts translated?',
+      answer:
+        "No. Webflow's API can't localize images or their alt texts on pages, so the app leaves them as they are. If a language needs a different image or alt text, change it in the Designer in that locale.",
+    },
+    {
+      question: 'What does the app not translate?',
+      answer:
+        "The static text of CMS template pages, form success and error messages, option field names, reference fields, ecommerce products and the 404 and password pages. These aren't in the parts of Webflow's API the app uses, or not yet supported. Your site's primary locale is never changed.",
+    },
+    {
+      question: 'Does the app publish my site?',
+      answer:
+        "No, never the whole site. Translated pages and components go live with your next site publish. Translated CMS items stay drafts in their locale unless you turn on *Publish CMS item translations right away* under Settings → Translation; then only those items are published, in that locale.",
+    },
+    {
+      question: 'Are the page addresses (slugs) translated?',
+      answer:
+        "The first time the app translates an item into a language, it also translates its address (`/de-ch/about-us` → `/de-ch/ueber-uns`), if *Translate the addresses (URLs) the first time* is on under Settings → Translation. Webflow only applies translated page slugs with the Localize Advanced or Enterprise add-on, and never for the home page. CMS items get a translated slug when the app adds their version for a locale.",
+    },
+    {
+      question: 'What happens to translations I made by hand in Webflow?',
+      answer:
+        "The app keeps its own record of what it has translated. An item it translated before is only translated again if you tick *Update existing translations*. Translations you made by hand in Webflow aren't in that record: if you translate such an item with Supertext, the app's translation replaces them.",
+    },
+    {
+      question: 'Why does a large batch take a while?',
+      answer:
+        "Webflow limits API requests per minute (60 or 120, depending on the site plan). For batches of many items, the app waits when Webflow asks it to and continues on its own; you can leave the page and come back to the result.",
+    },
+    {
+      question: 'Can I install the app from the Webflow App Marketplace?',
+      answer:
+        "Not yet. The Webflow app is in development, and until Webflow has approved it for the Marketplace, Supertext invites you to try it: write to us through the [support page](/en/support?platform=webflow). Workspaces hosted in Webflow's EU region aren't supported yet.",
+    },
+  ],
   hubspot: [
     {
       question: 'Is the HubSpot Knowledge Base integration ready for production?',
@@ -1701,6 +1743,21 @@ async function addFaqPage(strapi) {
   return true;
 }
 
+/** Webflow's own questions (Localize, images, what isn't translated, publishing, slugs, limits, Marketplace), before the FAQ link. */
+async function addWebflowFaq(strapi) {
+  const found = await integrationFaqBlock(strapi, 'webflow');
+  if (!found) return true;
+  const { doc, blocks, faq } = found;
+  const items = faq.items || [];
+  const missing = EXTRA_QUESTIONS.webflow.filter((q) => !items.some((i) => i.question === q.question));
+  if (!missing.length) return true;
+  const link = items.findIndex((i) => i.question === faqLinkQuestion.question);
+  faq.items = link < 0 ? [...items, ...missing] : [...items.slice(0, link), ...missing, ...items.slice(link)];
+  await saveIntegrationBlocks(strapi, doc, blocks);
+  strapi.log.info(`[setup] webflow: ${missing.length} questions added to the FAQ`);
+  return true;
+}
+
 /** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
 async function removeHubSpotGeneric(strapi) {
   const found = await integrationFaqBlock(strapi, 'hubspot');
@@ -2474,6 +2531,7 @@ const UPDATES = [
   { id: '2026-12-drupal-v2-expert-review', run: drupalV2ExpertReview },
   // Webflow (December 2026, in development): its own integration right after Wagtail.
   { id: '2026-12-webflow', run: addWebflow },
+  { id: '2026-12-webflow-faq', run: addWebflowFaq },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
 ];
 
