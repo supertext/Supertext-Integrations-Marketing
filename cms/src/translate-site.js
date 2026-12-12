@@ -30,6 +30,8 @@ const RETRANSLATE = { 'gsw-u-sd-chzh': 1, 'gsw-u-sd-chbe': 1 };
 // Service plans before pages: a pricing page's plan cards link to the plans in its own language.
 const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::service-plan.service-plan', 'api::page.page', 'api::integration.integration', 'api::roadmap-item.roadmap-item', 'api::article.article'];
 const KEEP = new Set(['slug', 'url', 'key']);
+// Pages that stay English only for now (not launched yet): never translated in the background.
+const ENGLISH_ONLY_PAGES = new Set(['go-live-check']);
 const SKIP = new Set(['id', 'documentId', 'locale', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations']);
 
 /**
@@ -411,8 +413,10 @@ async function translateSite(strapi) {
   if (!strapi.plugin('supertext').service('translator').status().configured) return;
 
   for (const uid of TYPES) {
-    const entries = await strapi.documents(uid).findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
-    for (const { documentId } of entries) {
+    const isPage = uid === 'api::page.page';
+    const entries = await strapi.documents(uid).findMany({ locale: 'en', status: 'draft', fields: isPage ? ['documentId', 'slug'] : ['documentId'], limit: 500 });
+    for (const { documentId, slug } of entries) {
+      if (isPage && ENGLISH_ONLY_PAGES.has(slug)) continue;
       // Language versions that are live already (published) are an editor's translation.
       const live = new Set(
         (await strapi.db.query(uid).findMany({ where: { documentId, publishedAt: { $notNull: true } }, select: ['locale'] })).map(
@@ -453,4 +457,4 @@ async function translateSite(strapi) {
   await reviewTranslations(strapi, state, save);
 }
 
-module.exports = { TARGETS, INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };
+module.exports = { TARGETS, ENGLISH_ONLY_PAGES, INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };

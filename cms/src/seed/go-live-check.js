@@ -3,7 +3,7 @@
 // The Go-Live Localization and SEO Check (December 2026): a fixed-price check of a website's new
 // language versions before launch. Not linked from the menu, the footer or other pages yet, and
 // kept out of search engines, the sitemap and llms.txt (seo.noIndex) until it is launched.
-// German, French, Italian and the other site languages come from the background translation.
+// English only for now: the background translation leaves it out (ENGLISH_ONLY_PAGES in translate-site.js).
 
 const link = (label, url, style = 'primary', newTab = false) => ({ label, url, style, newTab });
 
