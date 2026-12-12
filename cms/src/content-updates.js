@@ -316,7 +316,7 @@ const EXTRA_QUESTIONS = {
     {
       question: 'Do I need Webflow Localize?',
       answer:
-        "Yes. The app translates into your site's secondary locales, which you set up in Webflow under *Localize panel → Locales*. Without a paid Localize add-on, Webflow lets you add one secondary locale but not publish it, which is enough to try the app. To publish your languages, or to have more than one, the site needs a site plan with the Localize add-on.",
+        "Yes. The app translates into your site's secondary locales, which you set up with [Webflow Localize](https://webflow.com/feature/localize) under *Localize panel → Locales*. Without a paid Localize add-on, Webflow lets you add one secondary locale but not publish it, which is enough to try the app. To publish your languages, or to have more than one, the site needs a site plan with the Localize add-on.",
     },
     {
       question: 'Are images and alt texts translated?',
@@ -1743,6 +1743,19 @@ async function addFaqPage(strapi) {
   return true;
 }
 
+/** Webflow FAQ: "Do I need Webflow Localize?" links to Webflow's Localize page. */
+async function webflowFaqLocalizeLink(strapi) {
+  const found = await integrationFaqBlock(strapi, 'webflow');
+  if (!found) return true;
+  const want = EXTRA_QUESTIONS.webflow.find((q) => q.question === 'Do I need Webflow Localize?');
+  const item = (found.faq.items || []).find((i) => i.question === want.question);
+  if (!item || item.answer.includes('webflow.com/feature/localize')) return true;
+  item.answer = want.answer;
+  await saveIntegrationBlocks(strapi, found.doc, found.blocks);
+  strapi.log.info('[setup] webflow: FAQ links to Webflow Localize');
+  return true;
+}
+
 /** Webflow's own questions (Localize, images, what isn't translated, publishing, slugs, limits, Marketplace), before the FAQ link. */
 async function addWebflowFaq(strapi) {
   const found = await integrationFaqBlock(strapi, 'webflow');
@@ -2532,6 +2545,7 @@ const UPDATES = [
   // Webflow (December 2026, in development): its own integration right after Wagtail.
   { id: '2026-12-webflow', run: addWebflow },
   { id: '2026-12-webflow-faq', run: addWebflowFaq },
+  { id: '2026-12-webflow-faq-localize-link', run: webflowFaqLocalizeLink },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
 ];
 
