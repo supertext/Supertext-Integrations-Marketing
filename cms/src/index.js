@@ -7,6 +7,7 @@ const { syncVideos } = require('./videos');
 const { runContentUpdates, articleCovers, integrationLogos } = require('./content-updates');
 const { translateSite, INTERFACE_TARGETS } = require('./translate-site');
 const { syncInterfaceTexts } = require('./interface-texts');
+const { watchContentChanges } = require('./revalidate');
 
 // The CMS codes de and fr are the Swiss versions (the site shows them at /de-ch/ and /fr-ch/);
 // the other variants use Supertext's own codes (Strapi's list has no Swiss German dialects).
@@ -195,6 +196,7 @@ module.exports = {
   },
 
   async bootstrap({ strapi }) {
+    watchContentChanges(strapi);
     const step = async (name, fn) => {
       try {
         return await fn();

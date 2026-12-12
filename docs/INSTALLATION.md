@@ -36,6 +36,7 @@ Generate each secret with `openssl rand -base64 32`. Never commit values; they l
 | `URL` | Public URL of the CMS, e.g. `https://cms-integrations.up.railway.app` |
 | `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | Strapi secrets (`APP_KEYS` is a comma-separated list of two or more) |
 | `CLIENT_URL` | Public URL of the website. The preview pane and CORS allow only this origin. |
+| `REVALIDATE_SECRET` | The same value as on `web` (on Railway: `${{web.REVALIDATE_SECRET}}`). After every change the CMS tells the website to drop its cached content; without it changes appear within 10 minutes. |
 | `PREVIEW_SECRET` | Shared with `web`; turns on the preview pane |
 | `STRAPI_API_TOKEN` | Shared with `web`. On every start it becomes the key of the read-only API token "web". |
 | `EDITORIAL_CALENDAR_TOKEN` | Optional. Reads the editorial calendar (`GET /api/editorial-calendar`) and nothing else, for planning with Claude. 24+ characters, e.g. `openssl rand -hex 24`. |
@@ -68,7 +69,7 @@ Account passwords need 8+ characters with an upper-case letter, a lower-case let
 | `STRAPI_PUBLIC_URL` | Public URL of the CMS (images, preview). **Also a build argument**: set it before the first build. |
 | `STRAPI_API_TOKEN` | Same value as on `cms` (`${{cms.STRAPI_API_TOKEN}}`) |
 | `PREVIEW_SECRET` | Same value as on `cms` (`${{cms.PREVIEW_SECRET}}`) |
-| `REVALIDATE_SECRET` | Secret of the Strapi webhook that refreshes the cache |
+| `REVALIDATE_SECRET` | Secret the CMS sends to `/api/revalidate` after every change (set the same value on `cms`) |
 | `PLUGIN_HEALTH_STATS_TOKEN` | The statistics page's adoption figures: the same value as `COMMANDO_STATS_TOKEN` on Supertext Plugin Health. Without it the page shows only development pace and demand. |
 | `PLUGIN_HEALTH_URL` | Optional: Plugin Health's address (default `https://pluginhealth.supertext.com`) |
 | `SITE_URL` | Public URL of the website (canonical links, sitemap, structured data) |
@@ -84,7 +85,7 @@ Account passwords need 8+ characters with an upper-case letter, a lower-case let
 1. Create the `cms` service from this repo, add the uploads volume, set its variables and deploy. On the first start it creates the accounts, the languages (German, French, Italian), the read token and the starter content: all integrations, example plans, the start, integrations and pricing pages, and the header and footer.
 2. Create the `web` service, set its variables (including `STRAPI_PUBLIC_URL` before building) and deploy.
 3. Set `CLIENT_URL` on `cms` to the website's URL and redeploy `cms`.
-4. In Strapi → *Settings → Webhooks*, add a webhook to `https://<web>/api/revalidate` with the header `Authorization: Bearer <REVALIDATE_SECRET>` and the events *Entry publish*, *unpublish*, *update* and *delete*. Without it, published changes appear within a minute.
+4. Set `REVALIDATE_SECRET` on `cms` to the same value as on `web` (`${{web.REVALIDATE_SECRET}}`). No Strapi webhook is needed: the CMS calls `/api/revalidate` itself after every change (`cms/src/revalidate.js`). Without it, changes appear within 10 minutes.
 
 ## Supertext API key
 

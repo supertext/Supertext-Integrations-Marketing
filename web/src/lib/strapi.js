@@ -32,7 +32,7 @@ export async function strapi(path, query = {}) {
   const params = qs.stringify({ ...query, ...(locale && { locale }), ...(draft && { status: 'draft' }) }, { encodeValuesOnly: true });
   const res = await fetch(`${STRAPI_URL}/api${path}${params ? `?${params}` : ''}`, {
     headers: { Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}` },
-    ...(draft ? { cache: 'no-store' } : { next: { revalidate: 60, tags: ['strapi'] } }),
+    ...(draft ? { cache: 'no-store' } : { next: { revalidate: 600, tags: ['strapi'] } }),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Strapi ${res.status} for ${path}`);
