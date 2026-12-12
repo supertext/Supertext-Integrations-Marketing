@@ -3,6 +3,8 @@ const strapiUrl = (process.env.STRAPI_PUBLIC_URL || process.env.STRAPI_URL || 'h
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // Compression is done by server/compress.js (Brotli and gzip); Next.js itself only does gzip.
+  compress: false,
   images: {
     remotePatterns: [new URL(`${strapiUrl}/uploads/**`)],
     // Local development (Strapi on localhost): Next.js won't optimise images from a
