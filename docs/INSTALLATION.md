@@ -36,6 +36,7 @@ Generate each secret with `openssl rand -base64 32`. Never commit values; they l
 | `URL` | Public URL of the CMS, e.g. `https://cms-integrations.up.railway.app` |
 | `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | Strapi secrets (`APP_KEYS` is a comma-separated list of two or more) |
 | `CLIENT_URL` | Public URL of the website. The preview pane and CORS allow only this origin. |
+| `EARLY_HINTS` | web | Optional. `0` switches off the 103 Early Hints answers (stylesheet and fonts announced before the page is ready); the `Link` header on the page stays. |
 | `REVALIDATE_SECRET` | The same value as on `web` (on Railway: `${{web.REVALIDATE_SECRET}}`). After every change the CMS tells the website to drop its cached content; without it changes appear within 10 minutes. |
 | `PREVIEW_SECRET` | Shared with `web`; turns on the preview pane |
 | `STRAPI_API_TOKEN` | Shared with `web`. On every start it becomes the key of the read-only API token "web". |

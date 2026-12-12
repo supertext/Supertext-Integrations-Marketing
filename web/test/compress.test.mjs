@@ -154,3 +154,51 @@ test('static files: the ready-made .br/.gz copy, never a file outside .next/stat
     await s.close();
   }
 });
+
+test('pages get Early Hints and the stylesheet in their Link header; files and API calls do not', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'static-'));
+  fs.mkdirSync(path.join(dir, 'chunks'));
+  fs.mkdirSync(path.join(dir, 'media'));
+  fs.writeFileSync(path.join(dir, 'chunks', 'site.css'), 'body{}');
+  fs.writeFileSync(path.join(dir, 'media', 'inter-s.p.abc.woff2'), '');
+  fs.writeFileSync(path.join(dir, 'media', 'archivo-s.def.woff2'), '');
+  const server = http.createServer(withCompression((req, res) => {
+    if (req.url === '/api/x') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.end('{}');
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Link', '</fonts/next.woff2>; rel=preload; as="font"');
+    res.end(page);
+  }, dir, { extraFonts: ['/fonts/ginto.woff2'] }));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const request = (url, accept) => new Promise((resolve, reject) => {
+    const hints = [];
+    const req = http.get(base + url, { headers: { Accept: accept, 'Accept-Encoding': 'br' } }, (res) => {
+      res.resume();
+      res.on('end', () => resolve({ res, hints }));
+    });
+    req.on('information', (info) => hints.push(info));
+    req.on('error', reject);
+  });
+  try {
+    const html = await request('/en/pricing', 'text/html,application/xhtml+xml,*/*');
+    assert.equal(html.hints.length, 1);
+    assert.equal(html.hints[0].statusCode, 103);
+    const hinted = String(html.hints[0].headers.link);
+    assert.match(hinted, /<\/_next\/static\/chunks\/site\.css>; rel=preload; as=style/);
+    assert.match(hinted, /inter-s\.p\.abc\.woff2/);
+    assert.match(hinted, /\/fonts\/ginto\.woff2/);
+    assert.doesNotMatch(hinted, /archivo/, 'only fonts next/font marks for preloading');
+    const link = html.res.headers.link;
+    assert.match(link, /\/fonts\/next\.woff2/, "Next's own Link values stay");
+    assert.match(link, /site\.css>; rel=preload; as=style/);
+    for (const [url, accept] of [['/api/x', 'text/html'], ['/robots.txt', 'text/html'], ['/en/pricing', 'text/x-component']]) {
+      const other = await request(url, accept);
+      assert.equal(other.hints.length, 0, url);
+    }
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});

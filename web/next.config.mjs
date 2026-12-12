@@ -15,11 +15,6 @@ const nextConfig = {
     // AVIF for browsers that take it (about 30% smaller than WebP for screenshots), WebP for the rest.
     formats: ['image/avif', 'image/webp'],
   },
-  experimental: {
-    // The stylesheet goes into the page's <head> instead of a separate request: the first paint no
-    // longer waits for it (about 10 KB, 2.5 KB with Brotli; style-src allows inline styles).
-    inlineCss: true,
-  },
   // Google Search Console's HTML-file check (GOOGLE_SITE_VERIFICATION_FILE, e.g. google1a2b3c.html).
   async rewrites() {
     return [{ source: '/:file(google[0-9a-f]+\\.html)', destination: '/api/google-verification/:file' }];

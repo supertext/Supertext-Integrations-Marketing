@@ -10,6 +10,10 @@
 //   for browsers without Brotli. Next flushes after each streamed chunk (res.flush), so pages still
 //   arrive piece by piece.
 //
+// Pages also tell the browser early which files they need (stylesheet, the preloaded fonts), so it
+// fetches them while the page is still being made: a 103 Early Hints answer as soon as a page request
+// arrives, and the stylesheet in the page's Link header as well (for proxies that drop 103).
+//
 // The streaming part follows the `compression` middleware Next.js bundles (same drain handling and
 // 1 KB threshold); only zlib from Node itself, so the standalone build needs no extra package.
 
@@ -54,7 +58,7 @@ const toBuffer = (chunk, enc) => (Buffer.isBuffer(chunk) ? chunk : Buffer.from(c
 const chunkLength = (chunk, enc) => (!chunk ? 0 : Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(chunk, enc));
 
 /** Wraps res so that its body is compressed when the response turns out to be compressible text. */
-function compressResponse(req, res) {
+function compressResponse(req, res, preload) {
   let stream = null;
   let ended = false;
   let endLength;
@@ -73,6 +77,7 @@ function compressResponse(req, res) {
       drainListeners = null;
     };
     const type = res.getHeader('Content-Type');
+    if (preload && /^text\/html\b/i.test(String(type || ''))) addLink(res, preload.styles);
     if (!type || !COMPRESSIBLE.test(String(type))) return pass();
     if (NO_TRANSFORM.test(String(res.getHeader('Cache-Control') || ''))) return pass();
     addVary(res);
@@ -145,6 +150,43 @@ function compressResponse(req, res) {
   });
 }
 
+/** Adds Link values to the response's Link header, keeping what Next.js put there (the font preloads). */
+function addLink(res, links) {
+  if (!links.length) return;
+  const current = res.getHeader('Link');
+  const existing = current ? (Array.isArray(current) ? current.join(', ') : String(current)) : '';
+  const missing = links.filter((l) => !existing.includes(l.split(';')[0]));
+  if (missing.length) res.setHeader('Link', [existing, ...missing].filter(Boolean).join(', '));
+}
+
+/**
+ * What a page should load early, from the build: every stylesheet in .next/static/chunks and the fonts
+ * next/font marks for preloading (".p." in the name) in .next/static/media, plus `extra` (public files).
+ */
+function preloadsFrom(staticDir, extra = []) {
+  const list = (sub, test) => {
+    try {
+      return fs.readdirSync(path.join(staticDir, sub)).filter(test).sort();
+    } catch {
+      return [];
+    }
+  };
+  const styles = list('chunks', (f) => f.endsWith('.css')).map((f) => `</_next/static/chunks/${f}>; rel=preload; as=style`);
+  const fonts = [
+    ...list('media', (f) => f.endsWith('.woff2') && f.includes('.p.')).map((f) => `/_next/static/media/${f}`),
+    ...extra,
+  ].map((href) => `<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`);
+  return { styles, hints: [...styles, ...fonts] };
+}
+
+/** A request for a page (not a file, script, image or API): the ones that get Early Hints. */
+function isPageRequest(req) {
+  if (req.method !== 'GET') return false;
+  const url = (req.url || '').split('?')[0];
+  if (url.startsWith('/_next/') || url.startsWith('/api/') || /\.[a-z0-9]+$/i.test(url)) return false;
+  return /text\/html/.test(String(req.headers.accept || ''));
+}
+
 function pairs(flat) {
   const out = [];
   for (let i = 0; i < flat.length; i += 2) out.push([flat[i], flat[i + 1]]);
@@ -196,13 +238,21 @@ function servePrecompressed(req, res, staticDir) {
 }
 
 /** The request listener Next.js gets, wrapped: ready-made static files first, then compression. */
-function withCompression(listener, staticDir) {
+function withCompression(listener, staticDir, { earlyHints = true, extraFonts = [] } = {}) {
   const dir = path.resolve(staticDir);
+  const preload = preloadsFrom(dir, extraFonts);
   return function compressedListener(req, res) {
     if (servePrecompressed(req, res, dir)) return;
-    compressResponse(req, res);
+    if (earlyHints && preload.hints.length && isPageRequest(req) && typeof res.writeEarlyHints === 'function') {
+      try {
+        res.writeEarlyHints({ link: preload.hints });
+      } catch {
+        // A client or proxy that can't take 103: the Link header on the page still carries the stylesheet.
+      }
+    }
+    compressResponse(req, res, preload);
     return listener.call(this, req, res);
   };
 }
 
-module.exports = { negotiate, compressResponse, servePrecompressed, withCompression, COMPRESSIBLE };
+module.exports = { negotiate, compressResponse, servePrecompressed, withCompression, preloadsFrom, isPageRequest, COMPRESSIBLE };
