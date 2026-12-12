@@ -1796,22 +1796,27 @@ async function addGoLiveCheck(strapi) {
 
 /**
  * Go-Live Check: brings the cards of "What we check" up to the seed's text, each only if it still has
- * the old text (`from`: card title → old text), so an editor's change stays.
+ * one of its old texts (`from`: card title → old text or texts), so an editor's change stays. The
+ * whole page is populated (populateAll), because saving writes back every block.
  */
 async function goLiveCheckCards(strapi, from) {
+  const { populateAll } = require('./translate-site');
   const docs = strapi.documents(PAGE);
-  const page = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: blocksPopulate(strapi) });
+  const populate = populateAll(strapi, strapi.contentType(PAGE).attributes);
+  const page = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate });
   if (!page) return true;
   const blocks = stripIds(mediaToIds(page.blocks || []));
   const seed = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards;
-  let changed = false;
+  let changed = 0;
   for (const card of blocks.flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : []))) {
     const want = seed.find((c) => c.title === card.title);
-    if (want && card.title in from && card.text === from[card.title]) {
+    const old = [].concat(from[card.title] || []);
+    if (want && card.text !== want.text && old.includes(card.text)) {
       card.text = want.text;
-      changed = true;
+      changed++;
     }
   }
+  strapi.log.info(`[setup] Go-Live Check: ${changed} cards updated`);
   if (!changed) return true;
   const live = await docs.findOne({ documentId: page.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
   const edited = !live || new Date(page.updatedAt) - new Date(live.updatedAt) > 1000;
@@ -1826,7 +1831,7 @@ async function goLiveCheckCards(strapi, from) {
  */
 async function goLiveCheckPublish(strapi) {
   const docs = strapi.documents(PAGE);
-  const populate = blocksPopulate(strapi);
+  const populate = { blocks: blocksPopulate(strapi) };
   const cardsOf = (doc) => (doc?.blocks || []).flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : []));
   const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate });
   if (!draft) return true;
@@ -1846,7 +1851,7 @@ async function goLiveCheckPublish(strapi) {
 /** Go-Live Check: logs how the stored "What we check" cards differ from the seed (diagnosis for the two card updates). */
 async function goLiveCheckDiagnose(strapi) {
   const docs = strapi.documents(PAGE);
-  const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: blocksPopulate(strapi) });
+  const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: { blocks: blocksPopulate(strapi) } });
   if (!draft) return true;
   const blocks = draft.blocks || [];
   strapi.log.info(`[setup] Go-Live Check draft blocks: ${blocks.map((b) => `${b.__component}(${(b.cards || []).length})`).join(' ')}`);
@@ -2649,6 +2654,8 @@ const UPDATES = [
   { id: '2026-12-go-live-check-brotli', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V2, SEO: SEO_V1 }) },
   { id: '2026-12-go-live-check-publish', run: goLiveCheckPublish },
   { id: '2026-12-go-live-check-diagnose', run: goLiveCheckDiagnose },
+  // The three above read the page without its blocks (populate not under `blocks`) and changed nothing.
+  { id: '2026-12-go-live-check-cards', run: (strapi) => goLiveCheckCards(strapi, { Technical: [TECHNICAL_V1, TECHNICAL_V2], SEO: SEO_V1 }) },
 ];
 
 /**
@@ -2893,4 +2900,4 @@ async function runContentUpdates(strapi) {
   }
 }
 
-module.exports = { runContentUpdates, integrationFaq, articleCovers, integrationLogos };
+module.exports = { runContentUpdates, integrationFaq, articleCovers, integrationLogos, goLiveCheckCards };
