@@ -8,13 +8,22 @@ const nextConfig = {
     // Local development (Strapi on localhost): Next.js won't optimise images from a
     // private address, so serve them as they are.
     unoptimized: /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(strapiUrl),
+    // Strapi gives every upload a new file name (hash), so a resized image can be cached for 30 days.
+    minimumCacheTTL: 2592000,
   },
   // Google Search Console's HTML-file check (GOOGLE_SITE_VERIFICATION_FILE, e.g. google1a2b3c.html).
   async rewrites() {
     return [{ source: '/:file(google[0-9a-f]+\\.html)', destination: '/api/google-verification/:file' }];
   },
   async headers() {
+    // Files from public/: fonts never change under the same name (rename the file to replace it),
+    // the rest (logo, icons, social images, videos) for a day.
+    const cache = (source, value) => ({ source, headers: [{ key: 'Cache-Control', value }] });
     return [
+      cache('/fonts/:path*', 'public, max-age=31536000, immutable'),
+      cache('/:file(supertext-logo\\.svg|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|icon-512\\.png)', 'public, max-age=86400'),
+      cache('/og/:path*', 'public, max-age=86400'),
+      cache('/videos/:path*', 'public, max-age=86400'),
       {
         source: '/:path*',
         headers: [

@@ -12,12 +12,14 @@ import { JsonLd, ORG, SITE_URL, metaDescription, robotsFor, translatedBy } from 
 import '../globals.css';
 import { getStrings } from '@/lib/interface-texts';
 
+// display 'optional': if a font isn't there within ~100 ms (slow first visit), the page keeps the
+// size-matched fallback instead of re-drawing all text when it arrives; the next page has it cached.
 // Only the Latin files are preloaded: latin-ext, Cyrillic and Greek still load through their
 // unicode-range when a page uses them, instead of ~200 KB of fonts on every first visit.
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'optional' });
 // Stand-in for ABC Ginto Nord (the neo heading font) until its files are added.
 // Only a fallback for characters Ginto Nord lacks, so never preloaded.
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap', preload: false });
+const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'optional', preload: false });
 
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 
