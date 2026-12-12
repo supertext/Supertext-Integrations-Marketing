@@ -1843,6 +1843,30 @@ async function goLiveCheckPublish(strapi) {
   return true;
 }
 
+/** Go-Live Check: logs how the stored "What we check" cards differ from the seed (diagnosis for the two card updates). */
+async function goLiveCheckDiagnose(strapi) {
+  const docs = strapi.documents(PAGE);
+  const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: blocksPopulate(strapi) });
+  if (!draft) return true;
+  const blocks = draft.blocks || [];
+  strapi.log.info(`[setup] Go-Live Check draft blocks: ${blocks.map((b) => `${b.__component}(${(b.cards || []).length})`).join(' ')}`);
+  const seed = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards;
+  const cards = blocks.flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : []));
+  for (const c of seed) {
+    const found = cards.find((x) => x.title === c.title);
+    if (!found) {
+      strapi.log.info(`[setup] Go-Live Check card "${c.title}": not found (titles: ${cards.map((x) => JSON.stringify(x.title)).join(', ')})`);
+      continue;
+    }
+    const text = typeof found.text === 'string' ? found.text : JSON.stringify(found.text);
+    let i = 0;
+    while (i < text.length && i < c.text.length && text[i] === c.text[i]) i++;
+    const codes = (str) => [...str.slice(Math.max(0, i - 3), i + 3)].map((ch) => ch.charCodeAt(0)).join(',');
+    strapi.log.info(`[setup] Go-Live Check card "${c.title}": type ${typeof found.text}, stored ${text.length} chars, seed ${c.text.length}, first difference at ${i} (stored ${codes(text)}, seed ${codes(c.text)})`);
+  }
+  return true;
+}
+
 /** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
 async function removeHubSpotGeneric(strapi) {
   const found = await integrationFaqBlock(strapi, 'hubspot');
@@ -2624,6 +2648,7 @@ const UPDATES = [
   { id: '2026-12-go-live-check-speed', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V1 }) },
   { id: '2026-12-go-live-check-brotli', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V2, SEO: SEO_V1 }) },
   { id: '2026-12-go-live-check-publish', run: goLiveCheckPublish },
+  { id: '2026-12-go-live-check-diagnose', run: goLiveCheckDiagnose },
 ];
 
 /**
