@@ -170,7 +170,7 @@ test('pages get Early Hints and the stylesheet in their Link header; files and A
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Link', '</fonts/next.woff2>; rel=preload; as="font"');
     res.end(page);
-  }, dir, { extraFonts: ['/fonts/ginto.woff2'] }));
+  }, dir, { extraFonts: ['/fonts/ginto.woff2'], inlineCss: false }));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const request = (url, accept) => new Promise((resolve, reject) => {
@@ -201,4 +201,56 @@ test('pages get Early Hints and the stylesheet in their Link header; files and A
   } finally {
     await new Promise((r) => server.close(r));
   }
+});
+
+test('the stylesheet is inlined once into the <head>, the link kept as media="print"', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'static-'));
+  fs.mkdirSync(path.join(dir, 'chunks'));
+  const css = 'body{color:#111}' + '.x{margin:0}'.repeat(200);
+  fs.writeFileSync(path.join(dir, 'chunks', 'site.css'), css);
+  fs.writeFileSync(path.join(dir, 'chunks', 'bad.css'), '.a{content:"</style>"}');
+  const link = (name) => `<link rel="stylesheet" href="/_next/static/chunks/${name}" nonce="n1" data-precedence="next"/>`;
+  const body = '<body><p>' + 'Supertext. '.repeat(300) + '</p><script>self.__next_f.push([1,"/_next/static/chunks/site.css"])</script></body></html>';
+  const server = http.createServer(withCompression((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': '99999' });
+    // The head arrives in two pieces, split inside the link tag; the body follows later.
+    const headHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"/>${link('site.css')}${link('bad.css')}${link('missing.css')}<title>T</title></head>`;
+    res.write(headHtml.slice(0, 70));
+    res.flush();
+    setTimeout(() => {
+      res.write(headHtml.slice(70));
+      res.flush();
+      setTimeout(() => res.end(body), 30);
+    }, 30);
+  }, dir, { earlyHints: false }));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    for (const accept of ['br', 'gzip', null]) {
+      const { res, body: raw } = await get(base + '/en', accept);
+      const html = decode(res, raw);
+      assert.equal(res.headers['content-length'], undefined, accept);
+      assert.equal(html.split(css).length - 1, 1, `CSS once (${accept})`);
+      assert.match(html, /<style data-inlined="site\.css">body\{color:#111\}/);
+      assert.match(html, /<link rel="stylesheet" href="\/_next\/static\/chunks\/site\.css" nonce="n1" data-precedence="next" media="print"\/>/);
+      assert.ok(html.indexOf('<style data-inlined') < html.indexOf('<title>'), 'in place of the link, inside <head>');
+      assert.ok(html.includes(link('bad.css')), 'CSS containing </style stays a link');
+      assert.ok(html.includes(link('missing.css')), 'a missing file stays a link');
+      assert.ok(html.endsWith(body), 'the body is unchanged');
+      assert.equal(res.headers.link, undefined, 'no stylesheet preload when it is inlined');
+    }
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('relative url() in inlined CSS point to the folder the CSS came from', async () => {
+  const { absoluteUrls } = require('../server/compress.js');
+  const css = '@font-face{src:url(../media/a.p.woff2) format("woff2")}.b{background:url("img/x.svg")}.c{background:url(data:image/png;base64,AA)}.d{background:url(/abs.png)}.e{background:url(https://x.test/y.png)}';
+  const out = absoluteUrls(css, '/_next/static/chunks/');
+  assert.match(out, /url\(\/_next\/static\/media\/a\.p\.woff2\)/);
+  assert.match(out, /url\("\/_next\/static\/chunks\/img\/x\.svg"\)/);
+  assert.match(out, /url\(data:image\/png;base64,AA\)/);
+  assert.match(out, /url\(\/abs\.png\)/);
+  assert.match(out, /url\(https:\/\/x\.test\/y\.png\)/);
 });

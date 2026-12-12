@@ -14,6 +14,11 @@
 // fetches them while the page is still being made: a 103 Early Hints answer as soon as a page request
 // arrives, and the stylesheet in the page's Link header as well (for proxies that drop 103).
 //
+// The stylesheet goes into each page once: the start of the HTML is held until </head>, and every
+// stylesheet link of ours there becomes the CSS itself (<style>) followed by the same link with
+// media="print", so the browser loads it in the background without waiting, and React finds the link
+// it expects when the page starts. (Next's own inlineCss puts the CSS into the page twice.)
+//
 // The streaming part follows the `compression` middleware Next.js bundles (same drain handling and
 // 1 KB threshold); only zlib from Node itself, so the standalone build needs no extra package.
 
@@ -58,8 +63,9 @@ const toBuffer = (chunk, enc) => (Buffer.isBuffer(chunk) ? chunk : Buffer.from(c
 const chunkLength = (chunk, enc) => (!chunk ? 0 : Buffer.isBuffer(chunk) ? chunk.length : Buffer.byteLength(chunk, enc));
 
 /** Wraps res so that its body is compressed when the response turns out to be compressible text. */
-function compressResponse(req, res, preload) {
+function compressResponse(req, res, preload, inliner) {
   let stream = null;
+  let head = null; // the start of an HTML page, held until </head> so the stylesheet can be inlined
   let ended = false;
   let endLength;
   let decided = false;
@@ -77,7 +83,11 @@ function compressResponse(req, res, preload) {
       drainListeners = null;
     };
     const type = res.getHeader('Content-Type');
-    if (preload && /^text\/html\b/i.test(String(type || ''))) addLink(res, preload.styles);
+    const html = /^text\/html\b/i.test(String(type || ''));
+    if (html && inliner && req.method !== 'HEAD') {
+      head = { chunks: [], done: false };
+      res.removeHeader('Content-Length');
+    } else if (html && preload) addLink(res, preload.styles);
     if (!type || !COMPRESSIBLE.test(String(type))) return pass();
     if (NO_TRANSFORM.test(String(res.getHeader('Cache-Control') || ''))) return pass();
     addVary(res);
@@ -113,11 +123,30 @@ function compressResponse(req, res, preload) {
   res.flush = function () {
     if (stream) stream.flush();
   };
+  const send = (buffer, callback) => (stream ? stream.write(buffer, callback) : write.call(res, buffer, callback));
+  /** Takes a chunk of an HTML page; returns what can be sent now (null while still before </head>). */
+  const takeHead = (chunk, encoding, last) => {
+    if (chunk) head.chunks.push(toBuffer(chunk, encoding));
+    const text = Buffer.concat(head.chunks).toString('utf8');
+    const at = text.indexOf('</head>');
+    if (at < 0 && !last) return null;
+    head.done = true;
+    head.chunks = null;
+    return Buffer.from(at < 0 ? text : inliner(text.slice(0, at)) + text.slice(at), 'utf8');
+  };
   res.write = function (chunk, encoding, callback) {
     if (ended) return false;
     if (!this._header) this._implicitHeader();
-    if (!stream) return write.call(this, chunk, encoding, callback);
     if (typeof encoding === 'function') [callback, encoding] = [encoding, undefined];
+    if (head && !head.done) {
+      const ready = takeHead(chunk, encoding, false);
+      if (!ready) {
+        if (callback) process.nextTick(callback);
+        return true;
+      }
+      return send(ready, callback);
+    }
+    if (!stream) return write.call(this, chunk, encoding, callback);
     return stream.write(toBuffer(chunk, encoding), callback);
   };
   res.end = function (chunk, encoding, callback) {
@@ -127,6 +156,10 @@ function compressResponse(req, res, preload) {
     if (!this._header) {
       if (!this.getHeader('Content-Length')) endLength = chunkLength(chunk, encoding);
       this._implicitHeader();
+    }
+    if (head && !head.done) {
+      chunk = takeHead(chunk, encoding, true);
+      encoding = undefined;
     }
     if (!stream) return end.call(this, chunk, encoding, callback);
     ended = true;
@@ -176,7 +209,47 @@ function preloadsFrom(staticDir, extra = []) {
     ...list('media', (f) => f.endsWith('.woff2') && f.includes('.p.')).map((f) => `/_next/static/media/${f}`),
     ...extra,
   ].map((href) => `<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`);
-  return { styles, hints: [...styles, ...fonts] };
+  return { styles, fonts, hints: [...styles, ...fonts] };
+}
+
+/**
+ * Relative url(…) in a stylesheet (fonts: url(../media/x.woff2)) resolved against the folder it was
+ * served from, so they still work when the CSS sits inside a page at another address.
+ */
+function absoluteUrls(css, base) {
+  return css.replace(/url\((['"]?)([^'")]+)\1\)/g, (all, quote, url) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(url.trim())) return all;
+    return `url(${quote}${path.posix.normalize(base + url.trim())}${quote})`;
+  });
+}
+
+/**
+ * Returns a function that inlines our stylesheets into the <head> HTML it gets: each
+ * <link rel="stylesheet" href="/_next/static/chunks/….css" …> becomes <style>CSS</style> followed by
+ * the same link with media="print". CSS is read once per file; a file that's missing, or whose text
+ * contains "</style", keeps its plain link.
+ */
+function cssInliner(staticDir) {
+  const cache = new Map();
+  const cssFor = (name) => {
+    if (!cache.has(name)) {
+      let css = null;
+      try {
+        css = absoluteUrls(fs.readFileSync(path.join(staticDir, 'chunks', name), 'utf8'), '/_next/static/chunks/');
+        if (/<\/style/i.test(css)) css = null;
+      } catch {
+        css = null;
+      }
+      cache.set(name, css);
+    }
+    return cache.get(name);
+  };
+  return (headHtml) =>
+    headHtml.replace(/<link rel="stylesheet" href="\/_next\/static\/chunks\/([\w.-]+\.css)"([^>]*?)\/?>/g, (tag, name, rest) => {
+      const css = cssFor(name);
+      if (css === null || /\smedia=/.test(rest)) return tag;
+      return `<style data-inlined="${name}">${css}</style><link rel="stylesheet" href="/_next/static/chunks/${name}"${rest} media="print"/>`;
+    });
 }
 
 /** A request for a page (not a file, script, image or API): the ones that get Early Hints. */
@@ -238,21 +311,22 @@ function servePrecompressed(req, res, staticDir) {
 }
 
 /** The request listener Next.js gets, wrapped: ready-made static files first, then compression. */
-function withCompression(listener, staticDir, { earlyHints = true, extraFonts = [] } = {}) {
+function withCompression(listener, staticDir, { earlyHints = true, extraFonts = [], inlineCss = true } = {}) {
   const dir = path.resolve(staticDir);
   const preload = preloadsFrom(dir, extraFonts);
+  const inliner = inlineCss ? cssInliner(dir) : null;
   return function compressedListener(req, res) {
     if (servePrecompressed(req, res, dir)) return;
-    if (earlyHints && preload.hints.length && isPageRequest(req) && typeof res.writeEarlyHints === 'function') {
+    if (earlyHints && (inliner ? preload.fonts : preload.hints).length && isPageRequest(req) && typeof res.writeEarlyHints === 'function') {
       try {
-        res.writeEarlyHints({ link: preload.hints });
+        res.writeEarlyHints({ link: inliner ? preload.fonts : preload.hints });
       } catch {
         // A client or proxy that can't take 103: the Link header on the page still carries the stylesheet.
       }
     }
-    compressResponse(req, res, preload);
+    compressResponse(req, res, preload, inliner);
     return listener.call(this, req, res);
   };
 }
 
-module.exports = { negotiate, compressResponse, servePrecompressed, withCompression, preloadsFrom, isPageRequest, COMPRESSIBLE };
+module.exports = { negotiate, compressResponse, servePrecompressed, withCompression, preloadsFrom, isPageRequest, cssInliner, absoluteUrls, COMPRESSIBLE };

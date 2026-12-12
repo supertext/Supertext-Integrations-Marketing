@@ -16,6 +16,8 @@ http.createServer = function (...args) {
     args[i] = withCompression(args[i], path.join(__dirname, '.next', 'static'), {
       // EARLY_HINTS=0 switches the 103 answers off (the Link header stays).
       earlyHints: process.env.EARLY_HINTS !== '0',
+      // INLINE_CSS=0: the stylesheet stays a plain link (announced in the Link header instead).
+      inlineCss: process.env.INLINE_CSS !== '0',
       // The headline font comes from public/fonts (layout.js preloads it too).
       extraFonts: ['/fonts/ABCGintoNord-Regular.woff2'],
     });

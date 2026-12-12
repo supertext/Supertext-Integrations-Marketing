@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Faster pages: images as AVIF where the browser takes it (about 30% smaller than WebP), the first news covers on /news loaded first instead of lazily, and the stylesheet and fonts announced to the browser before the page is ready (103 Early Hints and the Link header).
+- Faster pages: images as AVIF where the browser takes it (about 30% smaller than WebP), the first news covers on /news loaded first instead of lazily, and the stylesheet inside each page's `<head>`, once (our server inlines it; the page no longer waits for a separate stylesheet request).
 - Go-Live Check page: the card updates read the page without its blocks and changed nothing; `2026-12-go-live-check-cards` applies the new card texts (images under *Technical*, Brotli under *SEO*), with the whole page populated so nothing else is lost.
 - Brotli compression: pages, page data, the sitemap and llms.txt are sent with Brotli (the home page 72 → about 47 KB), scripts and stylesheets as Brotli copies made at build time (the main script 46 → 39 KB); gzip for browsers without Brotli. Next.js only does gzip, so a small wrapper does it (`web/server/compress.js`).
 - Go-Live Check page: Brotli compression is listed under *SEO* (pages and files compressed with Brotli, not just gzip) instead of under *Technical* (`2026-12-go-live-check-brotli`).
