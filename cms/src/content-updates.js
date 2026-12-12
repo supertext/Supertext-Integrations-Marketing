@@ -321,7 +321,7 @@ const EXTRA_QUESTIONS = {
     {
       question: 'Are images and alt texts translated?',
       answer:
-        "No. Webflow's API can't localize images or their alt texts on pages, so the app leaves them as they are. If a language needs a different image or alt text, change it in the Designer in that locale.",
+        "Partly. Webflow's API can't change images placed on a page, or their alt texts, in another locale, so the app leaves those as they are: change them in the Designer in that locale. Alt texts the app can reach are translated: component properties of the type *Alt Text*, and images inside CMS rich text fields. The images themselves stay the same in every locale.",
     },
     {
       question: 'What does the app not translate?',
@@ -1743,6 +1743,19 @@ async function addFaqPage(strapi) {
   return true;
 }
 
+/** Webflow FAQ: replaces one answer with the current one from EXTRA_QUESTIONS (once it doesn't start with `marker`). */
+async function webflowFaqAnswer(strapi, question, marker) {
+  const found = await integrationFaqBlock(strapi, 'webflow');
+  if (!found) return true;
+  const want = EXTRA_QUESTIONS.webflow.find((q) => q.question === question);
+  const item = (found.faq.items || []).find((i) => i.question === question);
+  if (!want || !item || item.answer.startsWith(marker)) return true;
+  item.answer = want.answer;
+  await saveIntegrationBlocks(strapi, found.doc, found.blocks);
+  strapi.log.info(`[setup] webflow: FAQ answer updated (${question})`);
+  return true;
+}
+
 /** Webflow FAQ: "Do I need Webflow Localize?" links to Webflow's Localize page. */
 async function webflowFaqLocalizeLink(strapi) {
   const found = await integrationFaqBlock(strapi, 'webflow');
@@ -2546,6 +2559,7 @@ const UPDATES = [
   { id: '2026-12-webflow', run: addWebflow },
   { id: '2026-12-webflow-faq', run: addWebflowFaq },
   { id: '2026-12-webflow-faq-localize-link', run: webflowFaqLocalizeLink },
+  { id: '2026-12-webflow-faq-images', run: (strapi) => webflowFaqAnswer(strapi, 'Are images and alt texts translated?', 'Partly.') },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
 ];
 

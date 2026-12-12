@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Webflow FAQ: images and alt texts answered precisely (page images can't be localized through Webflow's API; Alt Text component properties and images in CMS rich text are translated), `2026-12-webflow-faq-images`.
 - Webflow FAQ: *Do I need Webflow Localize?* links to https://webflow.com/feature/localize (`2026-12-webflow-faq-localize-link`).
 - Webflow page: eight questions of its own in the FAQ (Webflow Localize needed, images and alt texts, what isn't translated, publishing, translated slugs, hand-made translations, rate limits, Marketplace and EU hosting), added to the live page by `2026-12-webflow-faq`.
 - The new motion is easier to see: menus take 250–300 ms and move 10–16 px (were 150–200 ms and 4–8 px), FAQ answers 300 ms, the support confirmation 450 ms, the statistics bars 900 ms. Still eased, no bounce; *reduce motion* still gets only fades.
