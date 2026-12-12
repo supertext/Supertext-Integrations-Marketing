@@ -181,16 +181,16 @@ Systems without a Simple Icons icon get their official logo from `cms/src/seed/l
 
 ## Motion
 
-Subtle CSS motion only, following Emil Kowalski's animation rules (the `find-animation-opportunities` and `animate` skills of [emilkowalski/skills](https://skills.sh/emilkowalski/skills/animate)): animate only `transform` and `opacity`, with a named purpose, short durations and the strong curves `--ease-out` / `--ease-in-out` in `:root`. Everything is in the *Motion* section at the end of `web/src/app/globals.css`; no animation library (the strict CSP and Lighthouse stay as they are).
+Calm, clearly visible CSS motion (December 2026: the first, nearly invisible values were made more visible on Remy's request), following Emil Kowalski's animation rules (the `find-animation-opportunities` and `animate` skills of [emilkowalski/skills](https://skills.sh/emilkowalski/skills/animate)): animate only `transform` and `opacity`, with a named purpose, short durations and the strong curves `--ease-out` / `--ease-in-out` in `:root`. Everything is in the *Motion* section at the end of `web/src/app/globals.css`; no animation library (the strict CSP and Lighthouse stay as they are).
 
 | What | How |
 | --- | --- |
-| Header dropdowns | `@starting-style`: fade and scale from 0.97 out of their button, 150 ms |
-| Language menu (header, footer) | keyframes on `[open]`, 150 ms; the footer's grows upwards |
-| ☰ menu | fades and slides 8 px down, 200 ms; closes in 150 ms (`display` with `allow-discrete`) |
-| FAQ answers | height and opacity, 200 ms, where `interpolate-size` exists (Chrome, Edge); elsewhere they open instantly |
-| Support form confirmation | settles in from 0.97, 300 ms |
-| Statistics bars | grow once when a third of the chart is in view (`web/src/components/Reveal.js` sets `data-reveal="shown"`), 600 ms, 25–40 ms apart; without JavaScript (`scripting: none`) they are simply there |
+| Header dropdowns | `@starting-style`: fade, scale from 0.94 and drop 10 px out of their button, 250 ms |
+| Language menu (header, footer) | keyframes on `[open]`, same as the dropdowns (250 ms); the footer's grows upwards |
+| ☰ menu | fades and slides 16 px down, 300 ms; closes in 200 ms (`display` with `allow-discrete`) |
+| FAQ answers | height and opacity, 300 ms, where `interpolate-size` exists (Chrome, Edge); elsewhere they open instantly |
+| Support form confirmation | rises 12 px and grows from 0.92, 450 ms |
+| Statistics bars | grow once when a third of the chart is in view (`web/src/components/Reveal.js` sets `data-reveal="shown"`), 900 ms, 50–60 ms apart; without JavaScript (`scripting: none`) they are simply there |
 
 Not animated on purpose: search and filter results (they change with every keystroke), scroll reveals of content on the home page (would delay the first paint), decorative mouse effects. Touch screens get no hover lift or zoom (`hover: hover` and `pointer: fine`); with *reduce motion* in the system settings, movement is replaced by short fades. New motion follows the same rules and gets a reduced-motion variant in the same commit.
 
