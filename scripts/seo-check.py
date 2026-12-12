@@ -8,6 +8,10 @@
 Needs `requests` and `beautifulsoup4` (pip install requests beautifulsoup4 lxml). Prints one
 section per kind of finding; exit code 1 when there are errors (broken pages or links, missing
 titles, invalid hreflang). Read-only: it only sends GET requests, 8 at a time.
+
+Compression: every page must arrive compressed, and the home page, sitemap, robots.txt, llms.txt and
+the scripts, stylesheets and SVGs the home page loads are checked for Brotli (warning when a text file
+over 1 KB arrives uncompressed or only with gzip).
 """
 import collections
 import concurrent.futures as cf
@@ -34,7 +38,7 @@ def fetch(url):
         r = S.get(url, timeout=30, allow_redirects=False)
     except Exception as e:  # noqa: BLE001
         return {'url': url, 'error': str(e)}
-    page = {'url': url, 'status': r.status_code, 'location': r.headers.get('location')}
+    page = {'url': url, 'status': r.status_code, 'location': r.headers.get('location'), 'encoding': r.headers.get('content-encoding')}
     if r.status_code != 200 or 'html' not in r.headers.get('content-type', ''):
         return page
     s = BeautifulSoup(r.text, 'lxml')
@@ -53,6 +57,36 @@ def fetch(url):
         'jsonld_ok': all(_json_ok(j.string) for j in s.find_all('script', type='application/ld+json')),
     })
     return page
+
+
+TEXT_TYPES = ('html', 'javascript', 'css', 'svg', 'xml', 'json', 'text/plain')
+
+
+def encoding(url):
+    """Content-Encoding a browser gets for url (it offers Brotli, zstd and gzip); headers only, the body isn't decoded."""
+    try:
+        with S.get(url, timeout=30, stream=True, headers={'Accept-Encoding': 'br, gzip, deflate, zstd'}) as r:
+            return r.status_code, r.headers.get('content-type', ''), r.headers.get('content-encoding'), int(r.headers.get('content-length') or 0)
+    except Exception as e:  # noqa: BLE001
+        return None, '', None, str(e)
+
+
+def compression_findings(home_html, findings):
+    """Brotli on the home page, the generated files and the scripts, stylesheets and SVGs the home page loads."""
+    s = BeautifulSoup(home_html, 'lxml')
+    assets = {t.get('src') for t in s.find_all('script', src=True)} | {
+        l.get('href') for l in s.find_all('link', href=True) if 'stylesheet' in (l.get('rel') or [])} | {
+        i.get('src') for i in s.find_all('img', src=True) if (i.get('src') or '').split('?')[0].endswith('.svg')}
+    urls = [f'{BASE}/en', f'{BASE}/sitemap.xml', f'{BASE}/robots.txt', f'{BASE}/llms.txt']
+    urls += sorted(up.urljoin(BASE + '/', a) for a in assets if a and up.urljoin(BASE + '/', a).startswith(BASE))
+    with cf.ThreadPoolExecutor(8) as pool:
+        for url, (status, ctype, enc, length) in zip(urls, pool.map(encoding, urls)):
+            if status != 200 or not any(t in ctype for t in TEXT_TYPES):
+                continue
+            if not enc and (not isinstance(length, int) or length == 0 or length > 1024):
+                findings['warning: text file sent without compression'].append(url)
+            elif enc and enc != 'br' and enc != 'zstd':
+                findings['warning: no Brotli, only ' + enc].append(url)
 
 
 def _json_ok(text):
@@ -84,11 +118,15 @@ def main():
     with cf.ThreadPoolExecutor(8) as ex:
         others = {p['url']: p for p in ex.map(fetch, sorted(extra))}
 
+    compression_findings(S.get(f'{BASE}/en', timeout=30).text, findings)
+
     english = {up.urlparse(u).path.split('/', 2)[-1] if loc(u) == 'en' else None: p for u, p in pages.items() if loc(u) == 'en'}
     for url, p in pages.items():
         if p.get('error') or p.get('status') != 200:
             findings['error: sitemap URL does not answer 200'].append(f"{url} → {p.get('status') or p.get('error')}")
             continue
+        if not p.get('encoding'):
+            findings['warning: text file sent without compression'].append(url)
         if not p['title']:
             findings['error: no <title>'].append(url)
         elif len(p['title']) > 70:

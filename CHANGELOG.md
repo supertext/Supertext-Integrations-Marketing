@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SEO check (`scripts/seo-check.py`): warns about pages and text files sent without compression, and about files sent with gzip only instead of Brotli.
 - News *New integrations: Webflow, Xperience by Kentico and Drupal on API v2*: new cover (Remy's image: the three logos with de-CH, fr-CH and it-CH in front of the Alps); the logo-cover script no longer generates it.
 - Go-Live Check page: the technical checks also cover images that are too large or not in a modern format, and text files sent without compression (`2026-12-go-live-check-speed`).
 - Webflow FAQ: images and alt texts answered precisely (page images can't be localized through Webflow's API; Alt Text component properties and images in CMS rich text are translated), `2026-12-webflow-faq-images`.
