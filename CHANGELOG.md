@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go-Live Check page: Brotli compression is listed under *SEO* (pages and files compressed with Brotli, not just gzip) instead of under *Technical* (`2026-12-go-live-check-brotli`).
 - SEO check (`scripts/seo-check.py`): warns about pages and text files sent without compression, and about files sent with gzip only instead of Brotli.
 - News *New integrations: Webflow, Xperience by Kentico and Drupal on API v2*: new cover (Remy's image: the three logos with de-CH, fr-CH and it-CH in front of the Alps); the logo-cover script no longer generates it.
 - Go-Live Check page: the technical checks also cover images that are too large or not in a modern format, and text files sent without compression (`2026-12-go-live-check-speed`).

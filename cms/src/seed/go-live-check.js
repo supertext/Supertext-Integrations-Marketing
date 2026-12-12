@@ -13,6 +13,12 @@ const BOOK_URL = 'https://calendar.app.google/KGTKqfmc7FxoN6Xn7';
 const TECHNICAL_V1 =
   '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Mixed content and certificate problems';
 
+// The Technical card with compression (2026-12-go-live-check-speed) and the SEO card before Brotli moved there (2026-12-go-live-check-brotli).
+const TECHNICAL_V2 =
+  '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Images too large for where they are shown, or not in a modern format (WebP, AVIF)\n- Text files sent without compression (gzip, Brotli)\n- Mixed content and certificate problems';
+const SEO_V1 =
+  '- Titles, meta descriptions and headings in every language\n- Canonical tags and hreflang that point both ways\n- Pages blocked by robots.txt or noindex by mistake\n- Sitemap complete for every language';
+
 const goLiveCheckPage = {
   title: 'Go-Live Check',
   slug: 'go-live-check',
@@ -41,12 +47,12 @@ const goLiveCheckPage = {
         {
           title: 'Technical',
           text:
-            '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Images too large for where they are shown, or not in a modern format (WebP, AVIF)\n- Text files sent without compression (gzip, Brotli)\n- Mixed content and certificate problems',
+            '- Broken links and redirects, internal and external\n- Missing images, scripts and downloads\n- Pages that return errors or load slowly\n- Images too large for where they are shown, or not in a modern format (WebP, AVIF)\n- Mixed content and certificate problems',
         },
         {
           title: 'SEO',
           text:
-            '- Titles, meta descriptions and headings in every language\n- Canonical tags and hreflang that point both ways\n- Pages blocked by robots.txt or noindex by mistake\n- Sitemap complete for every language',
+            '- Titles, meta descriptions and headings in every language\n- Canonical tags and hreflang that point both ways\n- Pages blocked by robots.txt or noindex by mistake\n- Sitemap complete for every language\n- Pages and files compressed with Brotli, not just gzip, for faster loading',
         },
         {
           title: 'Localization',
@@ -167,4 +173,4 @@ const goLiveCheckPage = {
   ],
 };
 
-module.exports = { goLiveCheckPage, TECHNICAL_V1 };
+module.exports = { goLiveCheckPage, TECHNICAL_V1, TECHNICAL_V2, SEO_V1 };

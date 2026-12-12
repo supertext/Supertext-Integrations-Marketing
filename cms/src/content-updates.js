@@ -6,7 +6,7 @@
 const { sdkAnnouncement, sdkNavLink, SDK_REPO } = require('./seed/announcements');
 const { sdkPage, homeSdkBlock, navSdk, footerSdk, PACKAGES, NOTICE_OLD_PACKAGES, packagesNotice } = require('./seed/sdk');
 const { faqPage, faqLinkQuestion, footerFaq } = require('./seed/faq');
-const { goLiveCheckPage, TECHNICAL_V1 } = require('./seed/go-live-check');
+const { goLiveCheckPage, TECHNICAL_V1, TECHNICAL_V2, SEO_V1 } = require('./seed/go-live-check');
 
 const GLOBAL = 'api::global.global';
 const PAGE = 'api::page.page';
@@ -1794,15 +1794,25 @@ async function addGoLiveCheck(strapi) {
   return true;
 }
 
-/** Go-Live Check: the Technical card also lists image sizes and compression (only if the card is unchanged). */
-async function goLiveCheckSpeed(strapi) {
+/**
+ * Go-Live Check: brings the cards of "What we check" up to the seed's text, each only if it still has
+ * the old text (`from`: card title → old text), so an editor's change stays.
+ */
+async function goLiveCheckCards(strapi, from) {
   const docs = strapi.documents(PAGE);
   const page = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate: blocksPopulate(strapi) });
   if (!page) return true;
   const blocks = stripIds(mediaToIds(page.blocks || []));
-  const card = blocks.flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : [])).find((c) => c.title === 'Technical');
-  if (!card || card.text !== TECHNICAL_V1) return true;
-  card.text = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards.find((c) => c.title === 'Technical').text;
+  const seed = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards;
+  let changed = false;
+  for (const card of blocks.flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : []))) {
+    const want = seed.find((c) => c.title === card.title);
+    if (want && card.title in from && card.text === from[card.title]) {
+      card.text = want.text;
+      changed = true;
+    }
+  }
+  if (!changed) return true;
   const live = await docs.findOne({ documentId: page.documentId, locale: 'en', status: 'published', fields: ['updatedAt'] });
   const edited = !live || new Date(page.updatedAt) - new Date(live.updatedAt) > 1000;
   await docs.update({ documentId: page.documentId, locale: 'en', data: { blocks } });
@@ -2588,7 +2598,8 @@ const UPDATES = [
   { id: '2026-12-webflow-faq-images', run: (strapi) => webflowFaqAnswer(strapi, 'Are images and alt texts translated?', 'Partly.') },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
   { id: '2026-12-go-live-check', run: addGoLiveCheck },
-  { id: '2026-12-go-live-check-speed', run: goLiveCheckSpeed },
+  { id: '2026-12-go-live-check-speed', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V1 }) },
+  { id: '2026-12-go-live-check-brotli', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V2, SEO: SEO_V1 }) },
 ];
 
 /**
