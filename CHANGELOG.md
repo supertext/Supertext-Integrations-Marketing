@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go-Live Check page: the new card texts (images, Brotli under SEO) were saved as a draft but not published; `2026-12-go-live-check-publish` publishes the English draft when its cards are exactly the new ones.
 - Brotli compression: pages, page data, the sitemap and llms.txt are sent with Brotli (the home page 72 → about 47 KB), scripts and stylesheets as Brotli copies made at build time (the main script 46 → 39 KB); gzip for browsers without Brotli. Next.js only does gzip, so a small wrapper does it (`web/server/compress.js`).
 - Go-Live Check page: Brotli compression is listed under *SEO* (pages and files compressed with Brotli, not just gzip) instead of under *Technical* (`2026-12-go-live-check-brotli`).
 - SEO check (`scripts/seo-check.py`): warns about pages and text files sent without compression, and about files sent with gzip only instead of Brotli.

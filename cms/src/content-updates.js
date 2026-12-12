@@ -1820,6 +1820,29 @@ async function goLiveCheckCards(strapi, from) {
   return true;
 }
 
+/**
+ * Go-Live Check: publishes the English draft when its "What we check" cards are exactly the seed's
+ * (the two updates above saved them but left the draft unpublished). Logs what it finds otherwise.
+ */
+async function goLiveCheckPublish(strapi) {
+  const docs = strapi.documents(PAGE);
+  const populate = blocksPopulate(strapi);
+  const cardsOf = (doc) => (doc?.blocks || []).flatMap((b) => (b.__component === 'blocks.feature-cards' ? b.cards || [] : []));
+  const draft = await docs.findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, populate });
+  if (!draft) return true;
+  const live = await docs.findOne({ documentId: draft.documentId, locale: 'en', status: 'published', populate });
+  const seed = goLiveCheckPage.blocks.find((b) => b.title === 'What we check').cards;
+  const state = (doc) => seed.map((c) => `${c.title}: ${cardsOf(doc).find((x) => x.title === c.title)?.text === c.text ? 'current' : 'other'}`).join(', ');
+  strapi.log.info(`[setup] Go-Live Check cards, draft: ${state(draft)}; published: ${live ? state(live) : 'none'}`);
+  const draftCurrent = seed.every((c) => cardsOf(draft).find((x) => x.title === c.title)?.text === c.text);
+  const liveCurrent = live && seed.every((c) => cardsOf(live).find((x) => x.title === c.title)?.text === c.text);
+  if (draftCurrent && !liveCurrent) {
+    await docs.publish({ documentId: draft.documentId, locale: 'en' });
+    strapi.log.info('[setup] Published the Go-Live Check page with the current cards');
+  }
+  return true;
+}
+
 /** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
 async function removeHubSpotGeneric(strapi) {
   const found = await integrationFaqBlock(strapi, 'hubspot');
@@ -2600,6 +2623,7 @@ const UPDATES = [
   { id: '2026-12-go-live-check', run: addGoLiveCheck },
   { id: '2026-12-go-live-check-speed', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V1 }) },
   { id: '2026-12-go-live-check-brotli', run: (strapi) => goLiveCheckCards(strapi, { Technical: TECHNICAL_V2, SEO: SEO_V1 }) },
+  { id: '2026-12-go-live-check-publish', run: goLiveCheckPublish },
 ];
 
 /**
