@@ -1,5 +1,5 @@
 import { SITE_URL, indexingAllowed } from '@/lib/seo';
-import { getArticles, getIntegrations, listAll } from '@/lib/strapi';
+import { getArticles, getIntegrations, listPublicPages } from '@/lib/strapi';
 
 const PAGE_NOTES = {
   sdk: 'build your own integration with the Supertext API (TypeScript, PHP, Python, .NET, Java, Kotlin)',
@@ -32,7 +32,7 @@ const CATEGORY = {
  * built from the CMS so it never goes stale.
  */
 export async function GET() {
-  const [integrations, pages, news] = await Promise.all([getIntegrations('en'), listAll('/pages', 'en', ['slug', 'title']), getArticles('en', 20).catch(() => [])]);
+  const [integrations, pages, news] = await Promise.all([getIntegrations('en'), listPublicPages('en', ['slug', 'title']), getArticles('en', 20).catch(() => [])]);
   const lines = [
     '# Supertext integrations',
     '',

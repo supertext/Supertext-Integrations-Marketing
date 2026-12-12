@@ -77,3 +77,19 @@ test('news articles load, have unique slugs and refer to known integrations', ()
 test("news articles fit the CMS's systems field (255 characters)", () => {
   for (const a of require('../src/seed/news')) assert.ok(String(a.systems).length <= 255, `${a.slug}: ${String(a.systems).length}`);
 });
+
+test('the Go-Live Check page only uses the page schema\'s blocks and stays out of search until launch', () => {
+  const { goLiveCheckPage } = require('../src/seed/go-live-check');
+  const schema = require('../src/api/page/content-types/page/schema.json').attributes;
+  assert.match(goLiveCheckPage.slug, new RegExp(schema.slug.regex));
+  assert.equal(goLiveCheckPage.seo.noIndex, true);
+  assert.ok(goLiveCheckPage.seo.metaTitle.length <= 120 && goLiveCheckPage.seo.metaDescription.length <= 320);
+  for (const block of goLiveCheckPage.blocks) {
+    assert.ok(schema.blocks.components.includes(block.__component), block.__component);
+    const attributes = require(`../src/components/${block.__component.replace('.', '/')}.json`).attributes;
+    for (const key of Object.keys(block).filter((k) => k !== '__component')) assert.ok(attributes[key], `${block.__component}.${key}`);
+    if (block.__component === 'blocks.comparison-table') {
+      for (const row of block.rows) assert.equal(row.cells.split('\n').length, block.columns.length, row.label);
+    }
+  }
+});

@@ -6,6 +6,7 @@
 const { sdkAnnouncement, sdkNavLink, SDK_REPO } = require('./seed/announcements');
 const { sdkPage, homeSdkBlock, navSdk, footerSdk, PACKAGES, NOTICE_OLD_PACKAGES, packagesNotice } = require('./seed/sdk');
 const { faqPage, faqLinkQuestion, footerFaq } = require('./seed/faq');
+const { goLiveCheckPage } = require('./seed/go-live-check');
 
 const GLOBAL = 'api::global.global';
 const PAGE = 'api::page.page';
@@ -1784,6 +1785,15 @@ async function addWebflowFaq(strapi) {
   return true;
 }
 
+/** The Go-Live Localization and SEO Check page (seed/go-live-check.js): published, but not linked and noindex until launch. */
+async function addGoLiveCheck(strapi) {
+  if (!(await strapi.documents(PAGE).findFirst({ locale: 'en', status: 'draft', filters: { slug: goLiveCheckPage.slug }, fields: ['id'] }))) {
+    await strapi.documents(PAGE).create({ locale: 'en', data: goLiveCheckPage, status: 'published' });
+    strapi.log.info('[setup] Created the Go-Live Check page');
+  }
+  return true;
+}
+
 /** Takes HubSpot's generic questions off its page: they are in the integrations FAQ now. */
 async function removeHubSpotGeneric(strapi) {
   const found = await integrationFaqBlock(strapi, 'hubspot');
@@ -2561,6 +2571,7 @@ const UPDATES = [
   { id: '2026-12-webflow-faq-localize-link', run: webflowFaqLocalizeLink },
   { id: '2026-12-webflow-faq-images', run: (strapi) => webflowFaqAnswer(strapi, 'Are images and alt texts translated?', 'Partly.') },
   { id: '2026-12-webflow-kentico-drupal-news', run: (strapi) => addNewsArticle(strapi, 'webflow-kentico-drupal') },
+  { id: '2026-12-go-live-check', run: addGoLiveCheck },
 ];
 
 /**

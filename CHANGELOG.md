@@ -6,6 +6,8 @@
 - Webflow FAQ: *Do I need Webflow Localize?* links to https://webflow.com/feature/localize (`2026-12-webflow-faq-localize-link`).
 - Webflow page: eight questions of its own in the FAQ (Webflow Localize needed, images and alt texts, what isn't translated, publishing, translated slugs, hand-made translations, rate limits, Marketplace and EU hosting), added to the live page by `2026-12-webflow-faq`.
 - The new motion is easier to see: menus take 250–300 ms and move 10–16 px (were 150–200 ms and 4–8 px), FAQ answers 300 ms, the support confirmation 450 ms, the statistics bars 900 ms. Still eased, no bounce; *reduce motion* still gets only fades.
+- New page **Go-Live Check** (`/en/go-live-check`): the Go-Live Localization and SEO Check offer (what we check, how it works, report, packages, the options *We fix it for you* and *We localize the images*, questions). Not linked yet and kept out of search engines; other languages by the background translation (`2026-12-go-live-check`).
+- Pages marked *noIndex* in the CMS are no longer listed in the sitemap and llms.txt.
 - The website keeps CMS content for 10 minutes instead of 60 seconds, and the CMS now clears that cache itself after every change (the Strapi webhook was never set up), so saved changes show right away.
 - Pages no longer wait for the web fonts: a font that isn't loaded within about 0.1 s is used from the next page on (`font-display: optional`).
 - Browser caching: fonts for a year, logo, icons and videos for a day, resized images and CMS uploads for 30 days (they were re-checked on every page view).

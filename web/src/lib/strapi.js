@@ -111,8 +111,14 @@ export async function translatedLocales(path, slug) {
 }
 
 /** Slugs and last changes of everything in one locale, for the sitemap and llms.txt. */
-export async function listAll(path, locale, fields = ['slug', 'updatedAt']) {
-  return (await strapi(path, { locale, fields, pagination: { pageSize: 200 } }).catch(() => [])) || [];
+export async function listAll(path, locale, fields = ['slug', 'updatedAt'], extra = {}) {
+  return (await strapi(path, { locale, fields, pagination: { pageSize: 200 }, ...extra }).catch(() => [])) || [];
+}
+
+/** Pages listed in the sitemap and llms.txt: those marked noIndex (pages not launched yet) are left out. */
+export async function listPublicPages(locale, fields = ['slug', 'updatedAt']) {
+  const pages = await listAll('/pages', locale, fields, { populate: { seo: { fields: ['noIndex'] } } });
+  return pages.filter((p) => !p.seo?.noIndex);
 }
 
 export async function getReleases() {

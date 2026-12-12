@@ -1,6 +1,6 @@
 import { INDEXED_LOCALES as LOCALES, NEWS_LOCALES, hreflangTag, hreflangs } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
-import { listAll } from '@/lib/strapi';
+import { listAll, listPublicPages } from '@/lib/strapi';
 
 // Built on request (the CMS isn't reachable during the build); Strapi responses are cached for a minute.
 export const dynamic = 'force-dynamic';
@@ -9,12 +9,13 @@ export const dynamic = 'force-dynamic';
 const alternatesFor = (code, languages) => (hreflangTag(code) ? { alternates: { languages } } : {});
 
 /** Every page and integration in each language it's translated into, with hreflang alternates.
+ * Pages marked noIndex in the CMS aren't listed.
  * Languages kept out of search (the Swiss German dialects) aren't listed: INDEXED_LOCALES. */
 export default async function sitemap() {
   const entries = [];
   for (const [path, base] of [['/pages', ''], ['/integrations', '/integrations']]) {
     const fields = path === '/integrations' ? ['slug', 'updatedAt', 'fileFormats'] : ['slug', 'updatedAt'];
-    const perLocale = Object.fromEntries(await Promise.all(LOCALES.map(async (l) => [l, await listAll(path, l, fields)])));
+    const perLocale = Object.fromEntries(await Promise.all(LOCALES.map(async (l) => [l, await (path === '/pages' ? listPublicPages(l, fields) : listAll(path, l, fields))])));
     const slugs = new Set(Object.values(perLocale).flat().map((d) => d.slug));
     for (const slug of slugs) {
       const suffix = path === '/pages' && slug === 'home' ? '' : `${base}/${slug}`;

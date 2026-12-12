@@ -32,6 +32,8 @@ A page's **blocks** field holds the sections from top to bottom. *Add a componen
 
 ![Editing the pricing page](images/edit-blocks.png)
 
+**Pages not launched yet:** tick *noIndex* in a page's *SEO* section. The page is published and reachable at its address, but search engines are told not to index it, and it isn't listed in the sitemap or llms.txt. Untick it when the page goes live and add the links to it (menu, footer, other pages). The **Go-Live Check** page (`/en/go-live-check`, the Go-Live Localization and SEO Check offer) is such a page since December 2026: no links point to it yet.
+
 **Links:** write site links as `/en/pricing` or `/en/integrations?category=pim`. The site turns them into the reader's language automatically. Links to other websites open in a new tab.
 
 ## Preview
