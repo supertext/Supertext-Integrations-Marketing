@@ -1,9 +1,15 @@
 import Link from 'next/link';
+import PageHero from '@/components/PageHero';
 import { format, isLocale } from '@/lib/i18n';
 import { notFound } from 'next/navigation';
 import { getStrings } from '@/lib/interface-texts';
 
-export const metadata = { title: 'Thank you', robots: { index: false } };
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = await getStrings(locale);
+  return { title: t.thanksTitle, robots: { index: false, follow: false } };
+}
 
 async function summary(sessionId) {
   if (!sessionId) return null;
@@ -24,13 +30,9 @@ export default async function Thanks({ params, searchParams }) {
   const data = await summary(sessionId);
   const portal = process.env.STRIPE_PORTAL_URL;
   return (
-    <div className="container page-simple">
-      <h1 className="display">{t.thanksTitle}</h1>
-      <p className="hero-sub">{data?.email ? format(t, 'thanksText', { email: data.email }) : t.thanksTextNoEmail}</p>
-      <div className="btn-row center">
-        {portal && <a className="btn btn-secondary" href={portal} target="_blank" rel="noopener">{t.manageSubscription}</a>}
-        <Link className="btn btn-primary" href={`/${locale}`}>{t.backHome}</Link>
-      </div>
-    </div>
+    <PageHero title={t.thanksTitle} text={data?.email ? format(t, 'thanksText', { email: data.email }) : t.thanksTextNoEmail}>
+      <Link className="btn btn-primary" href={`/${locale}`}>{t.backHome}</Link>
+      {portal && <a className="btn btn-secondary" href={portal} target="_blank" rel="noopener">{t.manageSubscription}</a>}
+    </PageHero>
   );
 }

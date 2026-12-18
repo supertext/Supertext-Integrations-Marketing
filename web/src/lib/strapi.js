@@ -1,7 +1,8 @@
 import 'server-only';
 import qs from 'qs';
 import { draftMode } from 'next/headers';
-import { cmsLocale, NEWS_LOCALES } from './i18n';
+import { LOCALES, cmsLocale, siteLanguage, strings } from './i18n';
+import { germanyContent } from './german';
 
 const STRAPI_URL = (process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
 const PUBLIC_URL = (process.env.STRAPI_PUBLIC_URL || STRAPI_URL).replace(/\/$/, '');
@@ -36,9 +37,9 @@ export function imageProps(media) {
  */
 export async function strapi(path, query = {}) {
   const { isEnabled: draft } = await draftMode();
-  // Callers pass the site language (de-ch); Strapi knows its own locale (de). News of the regional
-  // variants is their parent language's (lib/i18n.js → SITE_LANGUAGES).
-  const locale = query.locale && cmsLocale(query.locale, path.startsWith('/articles'));
+  // Callers pass the site language (de-CH); Strapi knows its own locale (de). German for Germany
+  // reads the same German content and gets Germany's spelling (lib/german.js).
+  const locale = query.locale && cmsLocale(query.locale);
   const params = qs.stringify({ ...query, ...(locale && { locale }), ...(draft && { status: 'draft' }) }, { encodeValuesOnly: true });
   const res = await fetch(`${STRAPI_URL}/api${path}${params ? `?${params}` : ''}`, {
     headers: { Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}` },
@@ -46,7 +47,8 @@ export async function strapi(path, query = {}) {
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Strapi ${res.status} for ${path}`);
-  return (await res.json()).data;
+  const { data } = await res.json();
+  return query.locale && siteLanguage(query.locale).germany ? germanyContent(data) : data;
 }
 
 const BLOCK_POPULATE = {
@@ -67,27 +69,38 @@ const BLOCK_POPULATE = {
   },
 };
 
-/** One document in the requested language, falling back to English when it isn't translated yet. */
+/**
+ * One document in the requested language, or null: a page that isn't translated yet doesn't exist
+ * in that language (no English text inside another language's pages).
+ */
 async function localized(path, query, locale) {
-  const first = await strapi(path, { ...query, locale });
-  const found = Array.isArray(first) ? first[0] : first;
-  if (found || locale === 'en') return found || null;
-  const fallback = await strapi(path, { ...query, locale: 'en' });
-  return (Array.isArray(fallback) ? fallback[0] : fallback) || null;
+  const found = await strapi(path, { ...query, locale });
+  return (Array.isArray(found) ? found[0] : found) || null;
 }
 
 export const getPage = (slug, locale) =>
   localized('/pages', { filters: { slug: { $eq: slug } }, populate: { seo: { populate: '*' }, blocks: BLOCK_POPULATE } }, locale);
 
-export const getIntegration = (slug, locale) =>
-  localized('/integrations', { filters: { slug: { $eq: slug } }, populate: { logo: true, screenshot: true, features: true, seo: { populate: '*' }, blocks: BLOCK_POPULATE } }, locale);
+/**
+ * The imported screenshots get their alt text once, in English (cms/src/screenshots.js), and an upload
+ * has no translations: in the other languages it is said in the reader's language.
+ */
+function localScreenshot(item, locale) {
+  const shot = item?.screenshot;
+  if (!shot || !/^Supertext translation in /.test(shot.alternativeText || '')) return item;
+  return { ...item, screenshot: { ...shot, alternativeText: strings(locale).screenshotAlt.replace('{system}', item.system) } };
+}
 
-export const getGlobal = (locale) =>
-  localized('/global', {
-    populate: { announcement: { populate: '*' }, navigation: { populate: '*' }, footerColumns: { populate: '*' }, loginLink: true, headerCta: true, defaultSeo: { populate: '*' } },
-  }, locale);
+export const getIntegration = async (slug, locale) =>
+  localScreenshot(await localized('/integrations', { filters: { slug: { $eq: slug } }, populate: { logo: true, screenshot: true, features: true, seo: { populate: '*' }, blocks: BLOCK_POPULATE } }, locale), locale);
 
-/** All integrations (in the language if translated, else English), with their latest GitHub release. */
+/** Menus, footer columns, announcement and default SEO texts. The one text with an English fallback: without it there is no menu. */
+export async function getGlobal(locale) {
+  const query = { populate: { announcement: { populate: '*' }, navigation: { populate: '*' }, footerColumns: { populate: '*' }, loginLink: true, headerCta: true, defaultSeo: { populate: '*' } } };
+  return (await localized('/global', query, locale)) || (locale === 'en' ? null : localized('/global', query, 'en'));
+}
+
+/** All integrations of a language, with their latest GitHub release. One that isn't translated yet isn't listed. */
 export async function getIntegrations(locale) {
   const query = { populate: { logo: true, screenshot: true }, sort: ['order:asc', 'system:asc'], pagination: { pageSize: 200 } };
   const [own, english, releases] = await Promise.all([
@@ -95,20 +108,20 @@ export async function getIntegrations(locale) {
     strapi('/integrations', { ...query, locale: 'en' }),
     getReleases(),
   ]);
-  const bySlug = new Map((own || []).map((i) => [i.slug, i]));
-  return (english || []).map((i) => {
-    const item = bySlug.get(i.slug) || i;
-    // Videos are shared by all languages: the English version has the current ones.
-    return { ...item, demoVideo: i.demoVideo, installVideo: i.installVideo, searchTerms: i.searchTerms, release: releases.get(item.repo) || null };
-  });
+  const bySlug = new Map((own || english || []).map((i) => [i.slug, i]));
+  return (english || [])
+    .filter((i) => bySlug.has(i.slug))
+    .map((i) => {
+      const item = bySlug.get(i.slug);
+      // Videos are shared by all languages: the English version has the current ones.
+      return { ...localScreenshot(item, locale), demoVideo: i.demoVideo, installVideo: i.installVideo, searchTerms: i.searchTerms, release: releases.get(item.repo) || null };
+    });
 }
 
-/** Site languages in which a page / integration has its own (translated) version, e.g. ['en', 'de-ch']. */
+/** Site languages in which a page / integration / article has a version, e.g. ['en', 'de-DE', 'de-CH']. */
 export async function translatedLocales(path, slug) {
-  const { LOCALES } = await import('./i18n');
-  // Articles exist only in the languages with news of their own.
   const found = await Promise.all(
-    (path === '/articles' ? NEWS_LOCALES : LOCALES).map(async (locale) => {
+    LOCALES.map(async (locale) => {
       try {
         const list = await strapi(path, { locale, filters: { slug: { $eq: slug } }, fields: ['slug'], pagination: { pageSize: 1 } });
         return list?.length ? locale : null;
@@ -121,15 +134,15 @@ export async function translatedLocales(path, slug) {
 }
 
 /**
- * Articles missing in some news language: slug → the news languages that have it (e.g. German-only
- * articles → ['de-ch']). The language menu links those languages' news lists instead of an address
- * that only redirects (search engines report those as "Page with redirect").
+ * Articles missing in some language: slug → the languages that have it (e.g. German-only articles
+ * → ['de-DE', 'de-CH']). The language menu links the other languages' news lists instead of an
+ * address that only redirects (search engines report those as "Page with redirect").
  */
 export async function getNewsGaps() {
-  const lists = await Promise.all(NEWS_LOCALES.map((locale) => listAll('/articles', locale, ['slug']).then((items) => [locale, items])));
+  const lists = await Promise.all(LOCALES.map((locale) => listAll('/articles', locale, ['slug']).then((items) => [locale, items])));
   const where = new Map();
   for (const [locale, items] of lists) for (const { slug } of items) where.set(slug, [...(where.get(slug) || []), locale]);
-  return Object.fromEntries([...where].filter(([, locales]) => locales.length < NEWS_LOCALES.length));
+  return Object.fromEntries([...where].filter(([, locales]) => locales.length < LOCALES.length));
 }
 
 /** Slugs and last changes of everything in one locale, for the sitemap and llms.txt. */
@@ -155,16 +168,10 @@ export async function getReleases() {
 /** Statuses: live and in development have a plugin; roadmap and request don't yet. */
 export const hasPlugin = (item) => !item.stage || item.stage === 'live' || item.stage === 'in_development';
 
-/** Published roadmap items (in the language if translated, else English). */
+/** Published roadmap items of a language. */
 export async function getRoadmapItems(locale) {
-  const query = { sort: ['order:asc', 'title:asc'], pagination: { pageSize: 100 } };
   try {
-    const [own, english] = await Promise.all([
-      locale === 'en' ? null : strapi('/roadmap-items', { ...query, locale }),
-      strapi('/roadmap-items', { ...query, locale: 'en' }),
-    ]);
-    const byId = new Map((own || []).map((i) => [i.documentId, i]));
-    return (english || []).map((i) => byId.get(i.documentId) || i);
+    return (await strapi('/roadmap-items', { sort: ['order:asc', 'title:asc'], pagination: { pageSize: 100 }, locale })) || [];
   } catch {
     return [];
   }
@@ -215,19 +222,10 @@ const ARTICLE_LIST = { fields: ['title', 'slug', 'date', 'category', 'excerpt', 
 const nowMinute = () => new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
 export const isScheduled = (article) => !!article?.date && new Date(article.date) > new Date();
 
-/** Published news articles, newest first (in the language if translated, else English). */
+/** Published news articles of a language, newest first: only those written in or translated into it. */
 export async function getArticles(locale, limit = 100) {
   const query = { ...ARTICLE_LIST, filters: { date: { $lte: nowMinute() } }, pagination: { pageSize: limit } };
-  const [own, english] = await Promise.all([
-    locale === 'en' ? null : strapi('/articles', { ...query, locale }).catch(() => []),
-    strapi('/articles', { ...query, locale: 'en' }).catch(() => []),
-  ]);
-  const bySlug = new Map((own || []).map((a) => [a.slug, a]));
-  const merged = (english || []).map((a) => bySlug.get(a.slug) || a);
-  // Articles written for one language only (German-first guides) have no English version.
-  const englishSlugs = new Set((english || []).map((a) => a.slug));
-  const ownOnly = (own || []).filter((a) => !englishSlugs.has(a.slug));
-  return [...merged, ...ownOnly].sort((x, y) => new Date(y.date) - new Date(x.date)).slice(0, limit);
+  return (await strapi('/articles', { ...query, locale }).catch(() => [])) || [];
 }
 
 /** One article; a scheduled one only in preview (draft mode). */

@@ -45,10 +45,10 @@ function PlanCard({ plan, interval, platforms, locale, t, preselect }) {
   };
 
   return (
-    <article className={`card plan${plan.highlight ? ' highlight' : ''}`}>
+    <article className={`plan${plan.highlight ? ' highlight' : ''}`}>
       {plan.badge && <span className="badge">{plan.badge}</span>}
-      <div style={{ display: 'grid', gap: 4 }}>
-        {plan.audience && <span className="audience">{plan.audience}</span>}
+      <div>
+        {plan.audience && <span className="muted">{plan.audience}</span>}
         <h3>{plan.name}</h3>
       </div>
       <div className="price">
@@ -64,7 +64,7 @@ function PlanCard({ plan, interval, platforms, locale, t, preselect }) {
         )}
       </div>
       <p className="note">{!plan.contactOnly && plan.priceNote ? plan.priceNote : plan.tagline}</p>
-      {!plan.contactOnly && plan.priceNote && plan.tagline && <p className="muted" style={{ fontSize: 14 }}>{plan.tagline}</p>}
+      {!plan.contactOnly && plan.priceNote && plan.tagline && <p className="muted">{plan.tagline}</p>}
       <ul>
         {(plan.features || []).map((f, i) => (
           <li key={f.id ?? i} className={f.included === false ? 'off' : undefined}>
@@ -73,14 +73,13 @@ function PlanCard({ plan, interval, platforms, locale, t, preselect }) {
           </li>
         ))}
       </ul>
-      <div className="spacer" />
       {plan.contactOnly || free ? (
         <CmsLink link={{ url: plan.contactUrl || `/${locale}/integrations`, label: plan.ctaLabel || t.learnMore }} locale={locale} className={`btn ${plan.highlight ? 'btn-primary' : 'btn-secondary'} btn-block`} />
       ) : (
-        <div style={{ display: 'grid', gap: 10 }}>
+        <div className="plan-buy">
           {askPlatform && (
-            <label>
-              {t.platform}
+            <label className="field">
+              <span className="field-label">{t.platform}</span>
               <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
                 <option value="">{t.choosePlatform}</option>
                 {choices.map((p) => <option key={p.slug} value={p.slug}>{p.system}</option>)}
@@ -90,7 +89,7 @@ function PlanCard({ plan, interval, platforms, locale, t, preselect }) {
           <button type="button" className={`btn ${plan.highlight ? 'btn-primary' : 'btn-secondary'} btn-block`} onClick={checkout} disabled={busy}>
             {busy ? t.redirecting : plan.ctaLabel || t.subscribe}
           </button>
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
         </div>
       )}
     </article>
@@ -104,22 +103,21 @@ export default function PlanCards({ block, integrations, locale, t }) {
   const hasAnnual = plans.some((p) => p.priceAnnual !== null && p.priceAnnual !== undefined && Number(p.priceAnnual) !== Number(p.priceMonthly));
   const platforms = integrations.filter((i) => (!i.stage || i.stage === 'live') && !IN_SUBSCRIPTION.has(i.slug)).map(({ slug, system }) => ({ slug, system }));
   return (
-    <section className="section">
-      <div className="container">
-        <SectionHead title={block.title} subtitle={block.subtitle} />
-        {block.showBillingToggle !== false && hasAnnual && (
-          <div className="toggle" role="group">
-            <button type="button" aria-pressed={interval === 'month'} onClick={() => setBilling('month')}>{t.monthly}</button>
-            <button type="button" aria-pressed={interval === 'year'} onClick={() => setBilling('year')}>
-              {t.annual}{block.annualSavingLabel && <span className="save">{block.annualSavingLabel}</span>}
-            </button>
-          </div>
-        )}
-        <div className="plans" style={{ '--plans': Math.min(plans.length || 1, 4) }}>
-          {plans.map((plan) => (
-            <PlanCard key={plan.documentId} plan={plan} interval={interval} platforms={platforms} locale={locale} t={t} preselect={search.get('platform')} />
-          ))}
+    // Without a heading (the plans right under the opening) the section's large top space is a hole.
+    <section className={block.title ? 'section' : 'section untitled'}>
+      <SectionHead title={block.title} subtitle={block.subtitle} />
+      {block.showBillingToggle !== false && hasAnnual && (
+        <div className="toggle" role="group">
+          <button type="button" aria-pressed={interval === 'month'} onClick={() => setBilling('month')}>{t.monthly}</button>
+          <button type="button" aria-pressed={interval === 'year'} onClick={() => setBilling('year')}>
+            {t.annual}{block.annualSavingLabel && <span className="save">{block.annualSavingLabel}</span>}
+          </button>
         </div>
+      )}
+      <div className="plans" style={{ '--plans': Math.min(plans.length || 1, 4) }}>
+        {plans.map((plan) => (
+          <PlanCard key={plan.documentId} plan={plan} interval={interval} platforms={platforms} locale={locale} t={t} preselect={search.get('platform')} />
+        ))}
       </div>
     </section>
   );

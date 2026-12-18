@@ -7,7 +7,7 @@
  */
 export const HIDDEN_PATHS = ['/pricing'];
 
-const pathOf = (url) => String(url || '').replace(/^https?:\/\/integrations\.supertext\.com/, '').replace(/^\/[a-z]{2,3}(-[a-z]{2})?(?=\/|$)/, '').replace(/[?#].*$/, '') || '/';
+const pathOf = (url) => String(url || '').replace(/^https?:\/\/integrations\.supertext\.com/, '').replace(/^\/[a-z]{2,3}(-[a-z]{2})?(?=\/|$)/i, '').replace(/[?#].*$/, '') || '/';
 
 /** Whether a link (CMS url, with or without language and query) points to a hidden page. */
 export const isHiddenLink = (url) => HIDDEN_PATHS.includes(pathOf(url));

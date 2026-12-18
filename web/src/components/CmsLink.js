@@ -4,7 +4,7 @@ import { localizeSupertextUrl } from '@/lib/supertextMenu';
 import { isHiddenLink } from '@/lib/hidden-links';
 
 /** A Strapi shared.link component (or any url) as a button or text link; nothing for a hidden page (lib/hidden-links.js). */
-export default function CmsLink({ link, locale, className, children, style }) {
+export default function CmsLink({ link, locale, className, children, style, prefetch }) {
   if (!link?.url || isHiddenLink(link.url)) return null;
   const href = localizeSupertextUrl(localizeHref(link.url, locale), locale);
   const variant = style || link.style || 'primary';
@@ -20,7 +20,7 @@ export default function CmsLink({ link, locale, className, children, style }) {
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} prefetch={prefetch}>
       {content}
     </Link>
   );

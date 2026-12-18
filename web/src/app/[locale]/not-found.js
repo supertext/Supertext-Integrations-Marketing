@@ -1,13 +1,16 @@
 import Link from 'next/link';
-import { strings } from '@/lib/i18n';
+import { headers } from 'next/headers';
+import PageHero from '@/components/PageHero';
+import { DEFAULT_LOCALE, isLocale, strings } from '@/lib/i18n';
 
-export default function NotFound() {
-  const t = strings('en');
+/** "Page not found" in the language of the address (the proxy passes it on as x-locale). */
+export default async function NotFound() {
+  const asked = (await headers()).get('x-locale');
+  const locale = isLocale(asked) ? asked : DEFAULT_LOCALE;
+  const t = strings(locale);
   return (
-    <div className="container page-simple">
-      <h1 className="display">{t.notFoundTitle}</h1>
-      <p className="muted">{t.notFoundText}</p>
-      <Link className="btn btn-primary" href="/en">{t.backHome}</Link>
-    </div>
+    <PageHero title={t.notFoundTitle} text={t.notFoundText}>
+      <Link className="btn btn-primary" href={`/${locale}`}>{t.backHome}</Link>
+    </PageHero>
   );
 }

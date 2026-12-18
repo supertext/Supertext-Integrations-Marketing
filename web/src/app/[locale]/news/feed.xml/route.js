@@ -1,5 +1,5 @@
 import { getArticles } from '@/lib/strapi';
-import { articleHref, isLocale } from '@/lib/i18n';
+import { articleHref, isLocale, localeFor } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/seo';
 import { getStrings } from '@/lib/interface-texts';
 
@@ -10,7 +10,11 @@ const escape = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 /** RSS 2.0 feed of the news in one language. */
 export async function GET(request, { params }) {
   const { locale } = await params;
-  if (!isLocale(locale)) return new Response('Not found', { status: 404 });
+  if (!isLocale(locale)) {
+    // The feed's old addresses (/de-ch/news/feed.xml) moved with the language codes: feed readers follow.
+    const moved = localeFor(locale);
+    return moved ? new Response(null, { status: 308, headers: { Location: `/${moved}/news/feed.xml` } }) : new Response('Not found', { status: 404 });
+  }
   const t = await getStrings(locale);
   const articles = await getArticles(locale, 50).catch(() => []);
   const link = `${SITE_URL}/${locale}/news`;

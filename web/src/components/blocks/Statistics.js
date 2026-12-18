@@ -44,7 +44,7 @@ function ago(t, iso) {
 
 function Stat({ value, label, note }) {
   return (
-    <div className="tile stat">
+    <div className="stat">
       <strong>{value}</strong>
       <span>{label}</span>
       {note && <small>{note}</small>}
@@ -58,7 +58,7 @@ function GrowthChart({ points, locale, title }) {
   const month = (m) => new Intl.DateTimeFormat(formatLocale(locale), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
   const shown = points.slice(-18);
   return (
-    <figure className="tile stats-growth">
+    <figure className="stats-growth">
       <figcaption>{title}</figcaption>
       <Reveal className="stats-bars" role="list">
         {shown.map((p, i) => (
@@ -80,7 +80,7 @@ function Bars({ rows }) {
       {rows.map((r, i) => (
         <li key={r.key || r.label} style={{ '--i': i }}>
           <span className="name">{r.href ? <Link href={r.href}>{r.label}</Link> : r.label}</span>
-          <span className="track"><span className="fill" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+          <span className="meter"><span className="fill" style={{ width: `${(r.n / max) * 100}%` }} /></span>
           <span className="num">{r.text}</span>
         </li>
       ))}
@@ -111,11 +111,11 @@ function Adoption({ health, integrations, locale, t, min, nf, showSmall }) {
   const growth = months.map((month) => ({ month, total: (running += perMonth.get(month) || 0) })).filter((g) => g.total > 0);
 
   return (
-    <section className="stats-section" aria-labelledby="stats-adoption">
-      <header>
+    <section className="section stats-section" aria-labelledby="stats-adoption">
+      <div className="section-head">
         <h2 id="stats-adoption">{t.statsAdoption}</h2>
         <p>{t.statsAdoptionText}</p>
-      </header>
+      </div>
       <div className="stats-tiles">
         <Stat value={nf.format(totals.installations)} label={t.statsInstallations} note={format(t, 'statsActive', { n: nf.format(totals.active) })} />
         <Stat value={nf.format(plugins.length)} label={t.statsPluginsInUse} />
@@ -128,8 +128,8 @@ function Adoption({ health, integrations, locale, t, min, nf, showSmall }) {
       {growth.length >= 2 && <GrowthChart points={growth} locale={locale} title={t.statsGrowth} />}
 
       <h3>{t.statsByPlugin}</h3>
-      <div className="stats-table-wrap">
-        <table className="stats-table">
+      <div className="table-wrap">
+        <table className="table stats-table">
           <thead>
             <tr>
               <th scope="col">{t.statsColPlugin}</th>
@@ -157,7 +157,7 @@ function Adoption({ health, integrations, locale, t, min, nf, showSmall }) {
                       name
                     )}
                   </th>
-                  <td className="num" data-label={t.statsColInstallations}>{shown ? nf.format(p.installations) : <span className="tag">{t.statsNew}</span>}</td>
+                  <td className="num" data-label={t.statsColInstallations}>{shown ? nf.format(p.installations) : <span className="badge">{t.statsNew}</span>}</td>
                   <td className="num" data-label={t.statsColUpToDate}>{pluginReleased > 0 && (showSmall || pluginReleased >= min) ? `${pct(p.up_to_date, pluginReleased)}%` : '–'}</td>
                   <td data-label={t.statsColVersions}>{versions.length ? versions.map((v) => `${v.label} (${pct(v.n, p.installations)}%)`).join(', ') : '–'}</td>
                 </tr>
@@ -192,11 +192,11 @@ function Pace({ integrations, repos, locale, t, nf }) {
   const date = (iso) => new Intl.DateTimeFormat(formatLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
   return (
-    <section className="stats-section" aria-labelledby="stats-pace">
-      <header>
+    <section className="section stats-section" aria-labelledby="stats-pace">
+      <div className="section-head">
         <h2 id="stats-pace">{t.statsPace}</h2>
         <p>{t.statsPaceText}</p>
-      </header>
+      </div>
       <div className="stats-tiles">
         <Stat value={nf.format(live.length)} label={t.statsLive} />
         <Stat value={nf.format(integrations.filter((i) => i.stage === 'in_development').length)} label={t.statsInDevelopment} />
@@ -219,8 +219,8 @@ function Pace({ integrations, repos, locale, t, nf }) {
       {latest.length > 0 && (
         <>
           <h3>{t.statsLatestReleases}</h3>
-          <div className="stats-table-wrap">
-            <table className="stats-table">
+          <div className="table-wrap">
+            <table className="table stats-table">
               <thead>
                 <tr>
                   <th scope="col">{t.statsColPlugin}</th>
@@ -260,11 +260,11 @@ function Demand({ integrations, counts, support, locale, t, min, nf }) {
   const showSupport = support && support.answered >= min;
   if (!requested.length && !showSupport) return null;
   return (
-    <section className="stats-section" aria-labelledby="stats-demand">
-      <header>
+    <section className="section stats-section" aria-labelledby="stats-demand">
+      <div className="section-head">
         <h2 id="stats-demand">{t.statsDemand}</h2>
         <p>{t.statsDemandText}</p>
-      </header>
+      </div>
       {showSupport && (
         <div className="stats-tiles">
           <Stat value={nf.format(support.answered)} label={t.statsSupportAnswered} />
@@ -283,9 +283,7 @@ function Demand({ integrations, counts, support, locale, t, min, nf }) {
               text: n === 1 ? t.statsRequestOne : format(t, 'statsRequests', { n: nf.format(n) }),
             }))}
           />
-          <p style={{ marginTop: 20 }}>
-            <Link href={`/${locale}/support?kind=request`} className="btn btn-secondary">{t.requestOther}</Link>
-          </p>
+          <Link href={`/${locale}/support?kind=request`} className="btn btn-secondary">{t.requestOther}</Link>
         </>
       )}
     </section>
@@ -310,19 +308,17 @@ export default async function Statistics({ block, integrations, locale, t }) {
     : null;
 
   return (
-    <section className="section statistics" style={{ paddingTop: block.title ? undefined : 0 }}>
-      <div className="container">
-        <SectionHead title={block.title} subtitle={block.subtitle} />
-        {block.showAdoption !== false && <Adoption health={health} integrations={integrations} locale={locale} t={t} min={min} nf={nf} showSmall={!!block.includeLocal} />}
-        {block.showPace !== false && <Pace integrations={integrations} repos={repos} locale={locale} t={t} nf={nf} />}
-        {block.showDemand !== false && <Demand integrations={integrations} counts={counts} support={support} locale={locale} t={t} min={min} nf={nf} />}
-        {(updated || block.includeLocal) && (
-          <p className="stats-updated">
-            {updated && `${format(t, 'statsUpdated', { date: updated })}. `}
-            {block.includeLocal && block.showAdoption !== false && t.statsIncludesTest}
-          </p>
-        )}
-      </div>
-    </section>
+    <div className="statistics">
+      <SectionHead title={block.title} subtitle={block.subtitle} />
+      {block.showAdoption !== false && <Adoption health={health} integrations={integrations} locale={locale} t={t} min={min} nf={nf} showSmall={!!block.includeLocal} />}
+      {block.showPace !== false && <Pace integrations={integrations} repos={repos} locale={locale} t={t} nf={nf} />}
+      {block.showDemand !== false && <Demand integrations={integrations} counts={counts} support={support} locale={locale} t={t} min={min} nf={nf} />}
+      {(updated || block.includeLocal) && (
+        <p className="stats-updated">
+          {updated && `${format(t, 'statsUpdated', { date: updated })}. `}
+          {block.includeLocal && block.showAdoption !== false && t.statsIncludesTest}
+        </p>
+      )}
+    </div>
   );
 }

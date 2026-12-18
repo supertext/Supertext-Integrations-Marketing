@@ -1,140 +1,140 @@
 // Site languages and the interface strings that don't come from the CMS.
 // Formal address (Sie, vous, Lei); "Supertext", placeholders and URLs stay as they are.
-//
-// One row per site language: `code` is the path segment (/de-ch/…), `cms` the Strapi locale,
-// `lang` the language tag (html lang, hreflang), `name` the name in the language list (the names
-// of Supertext's own list, written in the language itself). `strings` names a reviewed table
-// below; languages without one get their interface texts from the CMS (Supertext translations,
-// lib/interface-texts.js). `news` is the site language whose articles the news pages show: the
-// regional variants and the languages added from December 2026 have no news of their own. `noindex` keeps a language out of search engines
-// (the Swiss German dialects, November 2026: machine translations, and Google has no search
-// language for them); its pages stay reachable from the language menu.
+import { toGermany } from './german.js';
+
+// The five languages of www.supertext.com, with the same codes, in the same order: the code is the
+// path segment (/de-CH/…), the html lang and the hreflang value. `cms` is the Strapi locale the
+// content comes from, `strings` the interface table below, `name` the name in the language menu
+// (supertext.com lists German once) and `short` the menu button's label.
+// German for Germany has no content of its own: it is the Swiss German text in Germany's spelling
+// (`germany`, lib/german.js), for the interface texts as well as the CMS content.
 export const SITE_LANGUAGES = [
-  { code: 'en', cms: 'en', lang: 'en', name: 'English', strings: 'en' },
-  { code: 'de-ch', cms: 'de', lang: 'de-CH', name: 'Deutsch (Schweiz)', strings: 'de' },
-  { code: 'de-de', cms: 'de-DE', lang: 'de-DE', name: 'Deutsch (Deutschland)', news: 'de-ch' },
-  { code: 'de-at', cms: 'de-AT', lang: 'de-AT', name: 'Deutsch (Österreich)', news: 'de-ch' },
-  { code: 'gsw-zh', cms: 'gsw-u-sd-chzh', lang: 'gsw-u-sd-chzh', name: 'Schweizerdeutsch (Zürich)', news: 'de-ch', noindex: true },
-  { code: 'gsw-be', cms: 'gsw-u-sd-chbe', lang: 'gsw-u-sd-chbe', name: 'Schweizerdeutsch (Bern)', news: 'de-ch', noindex: true },
-  { code: 'fr-ch', cms: 'fr', lang: 'fr-CH', name: 'Français (Suisse)', strings: 'fr' },
-  { code: 'fr-fr', cms: 'fr-FR', lang: 'fr-FR', name: 'Français (France)', news: 'fr-ch' },
-  { code: 'it', cms: 'it', lang: 'it', name: 'Italiano', strings: 'it' },
-  // Supertext's other languages, one every two days from December 2026: machine-translated from
-  // English, no news of their own (the news pages show the English articles).
-  { code: 'bg', cms: 'bg', lang: 'bg', name: 'Български', news: 'en' },
-  { code: 'cs', cms: 'cs', lang: 'cs', name: 'Čeština', news: 'en' },
-  { code: 'da', cms: 'da', lang: 'da', name: 'Dansk', news: 'en' },
-  { code: 'el', cms: 'el', lang: 'el', name: 'Ελληνικά', news: 'en' },
-  { code: 'es', cms: 'es', lang: 'es', name: 'Español', news: 'en' },
-  { code: 'fi', cms: 'fi', lang: 'fi', name: 'Suomi', news: 'en' },
+  { code: 'en', cms: 'en', strings: 'en', name: 'English', short: 'EN' },
+  { code: 'de-DE', cms: 'de', strings: 'de', name: 'Deutsch', short: 'DE (DE)', germany: true },
+  { code: 'de-CH', cms: 'de', strings: 'de', name: 'Deutsch', short: 'DE (CH)' },
+  { code: 'fr', cms: 'fr', strings: 'fr', name: 'Français', short: 'FR' },
+  { code: 'it', cms: 'it', strings: 'it', name: 'Italiano', short: 'IT' },
 ];
 export const LOCALES = SITE_LANGUAGES.map((l) => l.code);
-export const DEFAULT_LOCALE = 'en';
-export const LANGUAGE_NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
+/** Where a visitor goes whose browser asks for none of the five (supertext.com's default). */
+export const DEFAULT_LOCALE = 'de-CH';
 const BY_CODE = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l]));
 
 export const isLocale = (value) => LOCALES.includes(value);
 /** The row of a site language (English for an unknown code). */
 export const siteLanguage = (code) => BY_CODE[code] || BY_CODE.en;
-/** Strapi locale of a site language; `forNews` gives the one whose articles it shows. */
-export const cmsLocale = (code, forNews = false) => {
-  const row = siteLanguage(code);
-  return forNews && row.news ? siteLanguage(row.news).cms : row.cms;
-};
-/** Language tag for html lang (hreflang: hreflangTag). */
-export const langTag = (code) => siteLanguage(code).lang;
+/** Strapi locale of a site language. */
+export const cmsLocale = (code) => siteLanguage(code).cms;
+/** Language tag for html lang and hreflang: the code itself. */
+export const langTag = (code) => siteLanguage(code).code;
 /**
- * hreflang tag of a site language, or null. Google takes only ISO 639-1 languages (and ISO 3166-1
- * regions), so Swiss German (gsw, and its dialect subtags) gets none: its pages stay indexed under
- * their own address and canonical, but aren't offered to searchers as an alternate version.
- */
-export const hreflangTag = (code) => {
-  const { lang } = siteLanguage(code);
-  return lang.startsWith('gsw') ? null : lang;
-};
-/** Catch-alls for German and French speakers outside the listed countries: the first version there is. */
-const HREFLANG_FALLBACKS = { de: ['de-de', 'de-ch'], fr: ['fr-fr', 'fr-ch'] };
-/**
- * hreflang → address for the versions in `locales`; `url(code)` builds the address. Adds `de`
- * and `fr` (HREFLANG_FALLBACKS) and x-default (English).
+ * hreflang → address for the versions in `locales`; `url(code)` builds the address. x-default is
+ * the English version (else the default language's, else the first), as on supertext.com.
  */
 export function hreflangs(locales, url) {
   const out = {};
-  for (const code of locales) {
-    const tag = hreflangTag(code);
-    if (tag) out[tag] = url(code);
-  }
-  for (const [tag, order] of Object.entries(HREFLANG_FALLBACKS)) {
-    const code = order.find((c) => locales.includes(c));
-    if (code && !out[tag]) out[tag] = url(code);
-  }
-  if (locales.includes('en')) out['x-default'] = url('en');
+  for (const code of LOCALES) if (locales.includes(code)) out[code] = url(code);
+  const fallback = ['en', DEFAULT_LOCALE, ...LOCALES].find((code) => locales.includes(code));
+  if (fallback) out['x-default'] = url(fallback);
   return out;
 }
-/** The Swiss site's own languages: a bare tag means the Swiss variant (Swiss date and number formats). */
-const SWISS_BASE = ['en', 'de', 'fr', 'it'];
-/**
- * Locale for dates and numbers: the language's country (Swiss formats where Switzerland is meant:
- * bare en, de, fr, it); any other bare language (bg, ja …) uses its own default formats.
- */
+/** Locale for dates and numbers: Swiss formats for English, French and Italian (a Swiss site). */
 export const formatLocale = (code) => {
-  const { lang } = siteLanguage(code);
-  if (lang.startsWith('gsw')) return 'gsw-CH';
-  return lang.includes('-') || !SWISS_BASE.includes(lang) ? lang : `${lang}-CH`;
+  const { code: tag } = siteLanguage(code);
+  return tag.includes('-') ? tag : `${tag}-CH`;
 };
+/** en, de, fr or it: for texts that exist per language only (emails, Stripe, version notes). */
+export const baseLanguage = (code) => siteLanguage(code).code.split('-')[0];
+/** Open Graph locale (language_TERRITORY): en_US, de_DE, de_CH, fr_CH, it_CH. */
+export const ogLocale = (code) => (siteLanguage(code).code === 'en' ? 'en_US' : formatLocale(code).replace('-', '_'));
+
 /**
- * en, de, fr or it: for texts that exist per language only (supertext.com's menu, Stripe);
- * Swiss German → de, every other language → en.
+ * Codes the site used before it took supertext.com's five (December 2026), lower case → today's
+ * code. The proxy redirects these addresses for good (308); LOCALE_PREFIX keeps recognising them,
+ * so links written with /de/ or /de-ch/ in CMS texts still turn into the reader's language.
  */
-export const baseLanguage = (code) => {
-  const language = siteLanguage(code).lang.split('-')[0];
-  if (language === 'gsw') return 'de';
-  return SWISS_BASE.includes(language) ? language : 'en';
+export const MOVED_LOCALES = {
+  de: 'de-CH', 'de-ch': 'de-CH', 'de-de': 'de-DE', 'de-at': 'de-DE', 'gsw-zh': 'de-CH', 'gsw-be': 'de-CH',
+  'fr-ch': 'fr', 'fr-fr': 'fr',
+  bg: 'en', cs: 'en', da: 'en', el: 'en', es: 'en', fi: 'en',
 };
+/** Today's code for a path segment in any spelling (/DE-ch, /fr-ch, /EN), or null when it isn't a language. */
+export function localeFor(segment) {
+  const value = String(segment || '').toLowerCase();
+  return LOCALES.find((code) => code.toLowerCase() === value) || MOVED_LOCALES[value] || null;
+}
+/** Matches the language segment at the start of a path, in any spelling and for the old codes. */
+export const LOCALE_PREFIX = new RegExp(
+  `^/(${[...LOCALES, ...Object.keys(MOVED_LOCALES)].sort((a, b) => b.length - a.length).join('|')})(?=/|\\?|#|$)`,
+  'i'
+);
+
 /**
- * Open Graph locale (language_TERRITORY): en_US, de_CH, de_DE, gsw_CH, fr_FR, bg_BG … A language
- * without a region gets its most likely one (Intl.Locale#maximize: bg → BG, ja → JP, zh-Hans → CN).
+ * The language a visitor gets on an address without one, as on supertext.com: the language they
+ * chose before (`cookie`, NEXT_LOCALE), else the first of the browser's languages (Accept-Language,
+ * by preference) the site has: the exact one (de-CH), else the first of that language (de, de-AT →
+ * de-DE; fr-CH → fr), else the default (de-CH).
  */
-export const ogLocale = (code) => {
-  if (code === 'en') return 'en_US';
-  const locale = formatLocale(code);
-  if (locale.startsWith('gsw')) return 'gsw_CH';
-  try {
-    const { language, region } = new Intl.Locale(locale).maximize();
-    if (region) return `${language}_${region}`;
-  } catch {
-    // fall through
+export function preferredLocale(acceptLanguage, cookie) {
+  if (isLocale(cookie)) return cookie;
+  const wanted = String(acceptLanguage || '')
+    .split(',')
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(';');
+      const q = params.map((p) => p.trim().match(/^q=([\d.]+)$/)).find(Boolean);
+      return { tag: tag.trim().toLowerCase(), q: q ? Number(q[1]) : 1 };
+    })
+    .filter((entry) => entry.tag && entry.q > 0)
+    .sort((a, b) => b.q - a.q);
+  for (const { tag } of wanted) {
+    const exact = LOCALES.find((code) => code.toLowerCase() === tag);
+    if (exact) return exact;
+    const language = LOCALES.find((code) => code.split('-')[0] === tag.split('-')[0]);
+    if (language) return language;
   }
-  return locale.replace('-', '_');
-};
-/** Whether search engines may index a site language's pages (see `noindex` above). */
-export const indexedLanguage = (code) => !siteLanguage(code).noindex;
-/** Site languages search engines may index: the sitemap lists these only. */
-export const INDEXED_LOCALES = SITE_LANGUAGES.filter((l) => !l.noindex).map((l) => l.code);
-/** Site languages with news of their own (the others show these articles). */
-export const NEWS_LOCALES = SITE_LANGUAGES.filter((l) => !l.news).map((l) => l.code);
-/** The site language whose article a news page shows (itself, or de-ch / fr-ch). */
-export const newsLocale = (code) => siteLanguage(code).news || siteLanguage(code).code;
+  return DEFAULT_LOCALE;
+}
 /**
- * Old addresses (/de/…, /fr/…) and where they went in November 2026. The proxy redirects them
- * (308) until 10 January 2027; LOCALE_PREFIX keeps recognising them for good, so links written
- * with /de/ in CMS texts still turn into the reader's language.
+ * The entries of the language menu: one per language, as on supertext.com (English, Deutsch,
+ * Français, Italiano). "Deutsch" is the German the reader is in; from another language it is
+ * `german`, the German version for this visitor (germanFor).
  */
-export const MOVED_LOCALES = { de: 'de-ch', fr: 'fr-ch' };
+export function menuLanguages(locale, german = DEFAULT_LOCALE) {
+  const seen = new Set();
+  const out = [];
+  for (const row of SITE_LANGUAGES) {
+    const language = row.code.split('-')[0];
+    if (seen.has(language)) continue;
+    seen.add(language);
+    const own = baseLanguage(locale) === language;
+    const code = own ? locale : language === 'de' ? german : row.code;
+    out.push({ code, name: row.name, current: own });
+  }
+  return out;
+}
+/**
+ * The German version for a visitor who isn't reading German: the one they chose before, else by
+ * the browser's German (de-CH and de-LI → Switzerland, any other German → Germany), else Swiss.
+ */
+export function germanFor(acceptLanguage, cookie) {
+  if (isLocale(cookie) && cookie.startsWith('de')) return cookie;
+  const tags = String(acceptLanguage || '').toLowerCase().split(',').map((part) => part.split(';')[0].trim());
+  const german = tags.find((tag) => tag === 'de' || tag.startsWith('de-'));
+  // No German among the browser's languages: the visitor's country decides (fr-CH, it-CH, en-CH → Swiss).
+  if (!german) return tags.some((tag) => /-(de|at)$/.test(tag)) ? 'de-DE' : 'de-CH';
+  return /^de-(ch|li)$/.test(german) ? 'de-CH' : german === 'de' && tags.some((tag) => tag.endsWith('-ch')) ? 'de-CH' : 'de-DE';
+}
 /**
  * The address of the current page (`rest`, the path without its language) in another site language.
- * Pages and integrations fall back to English, so they exist in every language; an article exists only
- * in the news languages that have it (`newsGaps`: slug → those news languages, only for articles missing
- * somewhere), and elsewhere the link goes to that language's news list instead of a redirect.
+ * An article exists only in the languages it is written in (`newsGaps`: slug → those languages,
+ * only for articles missing somewhere); elsewhere the link goes to that language's news list.
  */
 export function languagePath(code, rest, newsGaps = {}) {
   const article = rest.match(/^\/news\/([^/?#]+)/);
   const versions = article && newsGaps[article[1]];
-  if (versions && !versions.includes(newsLocale(code))) return `/${code}/news`;
+  if (versions && !versions.includes(code)) return `/${code}/news`;
   return `/${code}${rest}`;
 }
-/** Matches the language segment at the start of a path. */
-export const LOCALE_PREFIX = new RegExp(`^/(${[...LOCALES, ...Object.keys(MOVED_LOCALES)].map((c) => c.replace('-', '\\-')).join('|')})(?=/|\\?|#|$)`);
 
 const STRINGS = {
   en: {
@@ -187,10 +187,10 @@ const STRINGS = {
     statsDays: '{n} days',
     statsUpdated: 'Updated {date}',
     filesKickerXliff: 'XLIFF export and import for',
-    filesMetaTitleXliff: '{system}: XLIFF export and import | Supertext',
+    filesMetaTitleXliff: '{system}: XLIFF export and import for translation | Supertext',
     filesTeaserLinkXliff: 'XLIFF export and import',
     filesKicker: 'XLIFF and HTML export and import for',
-    filesMetaTitle: '{system}: XLIFF and HTML export and import | Supertext',
+    filesMetaTitle: '{system}: XLIFF and HTML export for translation | Supertext',
     filesStep1: '1. Export',
     filesStep2: '2. Translate with your own tool',
     filesStep2Text: 'Open the file in your CAT tool or send it to your translation agency. XLIFF 1.2 works with tools such as Trados Studio, memoQ, Phrase, Crowdin and OmegaT. Translate the texts and leave tags and IDs as they are.',
@@ -210,21 +210,21 @@ const STRINGS = {
     filesTeaserLink: 'XLIFF and HTML export and import',
     supportNav: 'Support',
     supportHeading: 'How can we help?',
-    supportIntro: 'Ask a question, report a problem or suggest an idea for a Supertext plugin. We answer by email.',
+    supportIntro: 'Pick a topic and tell us more. We answer by email.',
     supportPublicNote: 'Your description becomes a public issue on GitHub, without your name and email address, so others can find the answer too. Please don’t include passwords, API keys or personal data.',
-    fPlatform: 'Platform',
+    fPlatform: 'Which plugin?',
     fPlatformOther: 'Other or not sure',
     fKind: 'What is it about?',
     kindQuestion: 'A question',
-    kindBug: 'Something doesn’t work',
-    kindFeature: 'An idea for a new feature',
+    kindBug: 'A problem',
+    kindFeature: 'An idea',
     fSubject: 'Subject',
     fMessage: 'Description',
     fMessageHelp: 'What did you do, what happened, and what did you expect? Error messages help.',
-    fSystemVersion: 'System version (optional)',
-    fPluginVersion: 'Plugin version (optional)',
-    fName: 'Name (optional)',
-    fCompany: 'Company (optional)',
+    fSystemVersion: 'System version',
+    fPluginVersion: 'Plugin version',
+    fName: 'Name',
+    fCompany: 'Company',
     fEmail: 'Email',
     fEmailHelp: 'Only for our answer. It is never published.',
     send: 'Send request',
@@ -269,15 +269,11 @@ const STRINGS = {
     category_language: 'Terminology and CAT tools',
     category_analytics: 'Reporting',
     category_ai: 'AI assistants',
-    stage_live: 'Live',
     stage_roadmap: 'On the roadmap',
     stage_request: 'Not built yet',
-    requestGroupTitle: 'Not built yet: request a plugin',
-    requestPillLabel: 'Request a Supertext plugin for {system}',
     roadmapLink: 'See the roadmap',
-    kindRequest: 'A plugin for a system you don’t support yet',
+    kindRequest: 'A new plugin',
     fRequestSystem: 'Which system?',
-    fRequestOtherOption: 'Another system',
     fRequestName: 'Name of the system',
     fRequestMessage: 'What would you translate with it? (optional)',
     fRequestMessageHelp: 'For example the kind of content, the languages and how much you translate.',
@@ -285,19 +281,18 @@ const STRINGS = {
     sendRequest: 'Request the plugin',
     requestSentText: 'Your request {ref} is counted. We will email you when the plugin goes into development and when it is released.',
     errSystem: 'Please name the system.',
-    roadmapNow: 'In development',
-    roadmapNowText: 'Being built now.',
-    roadmapNext: 'On the roadmap',
-    roadmapNextText: 'Planned next, in no fixed order.',
+    roadmapNow: 'Building now',
+    roadmapNowText: 'In development',
+    roadmapNext: 'Up next',
+    roadmapNextText: 'Planned, in no fixed order',
     roadmapLater: 'Later',
     roadmapLaterText: 'Planned, not started yet.',
-    roadmapReleased: 'Recently released',
-    roadmapRequests: 'Request a plugin',
-    roadmapRequestsText: 'Not planned yet. Tell us which one you need: the systems with the most requests move up the roadmap.',
+    roadmapReleased: 'Just released',
+    roadmapRequests: 'Not planned yet',
+    roadmapRequestsText: 'Pick the one you need. The systems with the most requests move up.',
     requestCountOne: '1 request',
     requestCountMany: '{n} requests',
     requestOther: 'Request another system',
-    releasedOn: 'Released on {date}',
     newsTitle: 'News',
     newsIntro: 'New plugins, new features and what we are working on.',
     newsMetaTitle: 'News: new translation plugins and features | Supertext',
@@ -310,11 +305,8 @@ const STRINGS = {
     newsMore: 'More news',
     newsInArticle: 'Integrations in this article',
     newsFeed: 'RSS feed',
-    readMore: 'Read more',
     newsEmpty: 'No news in this category yet.',
     status: 'Status',
-    statusLiveText: 'ready to install',
-    statusDevText: 'we are building it; see the roadmap',
     plannedMetaTitleRoadmap: '{system} translation plugin: coming soon',
     plannedMetaTitleRequest: 'How to translate {system} content today',
     plannedMetaDescription: 'How to translate {system} content with Supertext today, step by step: with files, the Supertext SDKs or an AI assistant.',
@@ -343,18 +335,16 @@ const STRINGS = {
     plannedCountText: '{count} so far',
     faqHeading: 'Questions and answers',
     categoryLabel: 'Category',
-    fAttachments: 'Screenshots or files (optional)',
+    fAttachments: 'Screenshots or files',
     fAttachmentsHelp: 'Up to 5 files, 5 MB each: images, PDF, text and log files, XLIFF.',
     fAttachmentsPublic: 'The files may be shown in the public GitHub issue (they contain no personal data)',
     errFiles: 'Please check the files: up to 5, 5 MB each, images, PDF or text files.',
     inDevelopment: 'In development',
-    latestRelease: 'Latest release',
     viewOnGitHub: 'Source code',
     viewOnMarketplace: 'Get it on Microsoft Marketplace',
     viewOnDrupal: 'Module on drupal.org',
     viewMore: 'Set it up',
     learnMore: 'Learn more',
-    typeOfIntegration: 'Type of integration',
     installationGuide: 'Installation guide',
     userGuide: 'User guide',
     gettingStarted: 'Getting started',
@@ -377,19 +367,16 @@ const STRINGS = {
     notFoundTitle: 'Page not found',
     notFoundText: 'This page does not exist, or not in this language yet.',
     menu: 'Menu',
+    closeMenu: 'Close menu',
+    skipToContent: 'Skip to content',
     language: 'Language',
-    changeLanguage: 'Change language',
     back: 'Back',
     previewMode: 'Preview: you are seeing unpublished changes.',
     exitPreview: 'Exit preview',
     // Footer of the languages translated by the CMS (no reviewed table here): de-DE, de-AT, Swiss German, fr-FR.
-    machineTranslated: 'This page was translated automatically from English with [Supertext](https://www.supertext.com).',
-    noResults: 'No integrations in this category yet.',
     searchLabel: 'Search integrations',
-    searchPlaceholder: 'Search integrations, e.g. WordPress, shop, PHP',
-    searchNone: 'No plugin for “{query}” yet.',
+    searchPlaceholder: 'Search, e.g. WordPress, shop, PHP',
     searchRequest: 'Request it',
-    searchAll: 'Search all categories',
     siblingWpmlText: 'Using WPML instead of Polylang? There is a Supertext plugin for WPML too.',
     siblingWpmlLink: 'Supertext for WPML',
     siblingPolylangText: 'Using Polylang instead of WPML? There is a Supertext plugin for Polylang too.',
@@ -401,6 +388,7 @@ const STRINGS = {
     technology: 'Technology',
     supportedVersions: 'Supported versions',
     license: 'License',
+    screenshotAlt: 'Supertext translation in {system}',
     aboutSystem: 'About {system}',
     whatItDoes: 'What Supertext does in {system}',
     howItWorks: 'How it works',
@@ -416,11 +404,87 @@ const STRINGS = {
     metaTail: 'Free, open source plugin by Supertext.',
     moreIntegrations: 'More integrations',
     integrationNews: 'News about {system}',
-    allNewsLink: 'All news',
     integrationName: 'Supertext for {system}',
-    sdkCardTitle: 'Build your own integration',
-    sdkCardText: 'Build the integration yourself with the Supertext SDKs for TypeScript, PHP, Python, .NET, Java and Kotlin.',
+    sdkCardTitle: 'Build your own',
+    sdkCardText: 'SDKs for TypeScript, PHP, Python, .NET, Java and Kotlin.',
     sdkCardCta: 'See the SDKs',
+    integrate: 'Integrate',
+    hubFeatured: 'Featured',
+    hubFeaturedText: 'A good place to start',
+    hubShop: 'Shop and PIM',
+    hubDocs: 'Docs and office',
+    hubCmsText: 'Translate pages and entries where editors already work',
+    hubShopText: 'Products, categories and catalogues in every language',
+    hubDesignText: 'Text out, translations back in, formatting intact',
+    hubDocsText: 'Translation inside the tools you write in',
+    hubAiText: 'Use Supertext from your chat',
+    hubDevelopmentText: 'Not ready to install yet',
+    clearSearch: 'Clear search',
+    emptyTitle: 'We don’t have “{system}” yet',
+    emptyText: 'Need it? Tell us, and we email you when work on it starts.',
+    emptyRoadmap: '{system} is on our roadmap',
+    emptyRoadmapText: 'Request it and we email you when work on it starts.',
+    emptyLive: '{system} is already available',
+    emptyRequest: 'Request {system}',
+    emptySdk: 'Build it with the SDK',
+    missingTitle: 'Missing your system?',
+    missingText: 'Tell us what you use. We email you when work on it starts.',
+    missingCta: 'Request',
+    categories: 'Categories',
+    groupIntegrations: '{category} integrations',
+    installPlugin: 'Install the plugin',
+    worksWith: 'Works with',
+    price: 'Price',
+    priceOpenSource: 'Free and open source ({license})',
+    help: 'Help',
+    demoTitle: 'Try the panel',
+    demoStep1: 'Pick the languages',
+    demoStep1Text: 'The panel sits next to every saved entry.',
+    demoStep2: 'Translate',
+    demoStep2Text: 'One click covers all of them.',
+    demoStep3: 'Open the draft',
+    demoStep3Text: 'Check it, then publish. Nothing goes live on its own.',
+    demoCaption: 'A demo with example texts, not real Supertext translations. The real panel works the same way inside {system}.',
+    askElse: 'Something else?',
+    askUs: 'Ask us',
+    sdkLanguage: 'Programming language',
+    sdkNotPublished: 'Not on {registry} yet,',
+    sdkGetRelease: 'get the release',
+    sdkCopyInstall: 'Copy the install line for {language}',
+    copy: 'Copy',
+    copied: 'Copied',
+    sdkStepsTitle: 'Three steps to the first translation',
+    sdkStep1: 'Create an account',
+    sdkStep1Text: 'Sign up at [platform.supertext.com]({account}).',
+    sdkStep2: 'Generate a key',
+    sdkStep2Text: 'Under [Settings → Integrations → API keys]({apiKey}). You need the Admin role in your workspace.',
+    sdkStep3: 'Install and translate',
+    sdkStep3Text: 'Pick your language above and copy the line.',
+    sdkGuideText: 'Learned from more than 30 Supertext plugins and written down in the [integration guide]({guide}).',
+    kindQuestionText: 'How something works',
+    kindBugText: 'Something is broken',
+    kindFeatureText: 'Make a plugin better',
+    kindRequestText: 'For a tool we don’t have',
+    supportDetails: 'Add details or files',
+    supportDetailsRequest: 'Add your name or company',
+    optional: 'optional',
+    chooseFiles: '**Choose files** or drop them here',
+    nextTitle: 'What happens next',
+    nextReply: 'We reply by email',
+    nextReplyText: 'Your address is never published.',
+    nextGitHub: 'Your text goes on GitHub',
+    nextGitHubText: 'As a public issue without your name, so others find the answer too.',
+    nextSecrets: 'Keep secrets out',
+    nextSecretsText: 'No passwords, API keys or personal data.',
+    newsFilter: 'Filter news by category',
+    newsShowMore: 'Show more',
+    newsCountOne: '1 post',
+    newsCountMany: '{n} posts',
+    roadmapReleasedText: 'The latest plugin versions',
+    roadmapNeed: 'I need this',
+    roadmapSearchLabel: 'Search the roadmap',
+    roadmapSearchPlaceholder: 'Search, e.g. Figma, Jira, Notion',
+    versionNumber: 'Version {version}',
   },
   de: {
     statsIssuesAutomated: 'davon {n} aus automatischen Prüfungen (defekte Links in der Doku)',
@@ -452,7 +516,7 @@ const STRINGS = {
     statsReleases90: 'Releases in den letzten 90 Tagen',
     statsIssues: 'Issues geschlossen',
     statsIssuesOpen: '{n} offen',
-    statsCloseTime: 'Mittlere Zeit bis ein Issue geschlossen ist',
+    statsCloseTime: 'Mittlere Zeit, bis ein Issue geschlossen ist',
     statsLatestReleases: 'Neueste Releases',
     statsColVersion: 'Version',
     statsColReleased: 'Veröffentlicht',
@@ -471,11 +535,11 @@ const STRINGS = {
     statsMinutes: '{n} Minuten',
     statsDays: '{n} Tage',
     statsUpdated: 'Aktualisiert am {date}',
-    filesKickerXliff: 'XLIFF-Export und -Import für',
-    filesMetaTitleXliff: '{system}: XLIFF-Export und -Import | Supertext',
-    filesTeaserLinkXliff: 'XLIFF-Export und -Import',
-    filesKicker: 'XLIFF- und HTML-Export und -Import für',
-    filesMetaTitle: '{system}: XLIFF- und HTML-Export und -Import | Supertext',
+    filesKickerXliff: 'XLIFF-Export und -Import für',
+    filesMetaTitleXliff: '{system}: XLIFF-Export und -Import zum Übersetzen | Supertext',
+    filesTeaserLinkXliff: 'XLIFF-Export und -Import',
+    filesKicker: 'XLIFF- und HTML-Export und -Import für',
+    filesMetaTitle: '{system}: XLIFF- und HTML-Export zum Übersetzen | Supertext',
     filesStep1: '1. Exportieren',
     filesStep2: '2. Mit Ihrem eigenen Tool übersetzen',
     filesStep2Text: 'Öffnen Sie die Datei in Ihrem CAT-Tool oder schicken Sie sie Ihrer Übersetzungsagentur. XLIFF 1.2 funktioniert mit Tools wie Trados Studio, memoQ, Phrase, Crowdin und OmegaT. Übersetzen Sie die Texte und lassen Sie Tags und IDs unverändert.',
@@ -492,24 +556,24 @@ const STRINGS = {
     filesBack: 'Supertext für {system}',
     filesTeaserTitle: 'Mit Ihrem eigenen Übersetzungstool',
     filesTeaserText: 'Exportieren Sie Inhalte als {formats}, übersetzen Sie sie mit Ihrer Agentur oder Ihrem CAT-Tool und importieren Sie sie wieder.',
-    filesTeaserLink: 'XLIFF- und HTML-Export und -Import',
+    filesTeaserLink: 'XLIFF- und HTML-Export und -Import',
     supportNav: 'Support',
     supportHeading: 'Wie können wir helfen?',
-    supportIntro: 'Stellen Sie eine Frage, melden Sie ein Problem oder schlagen Sie eine Idee für ein Supertext-Plugin vor. Wir antworten per E-Mail.',
+    supportIntro: 'Wählen Sie ein Thema und erzählen Sie uns mehr. Wir antworten per E-Mail.',
     supportPublicNote: 'Ihre Beschreibung wird als öffentliches Issue auf GitHub erfasst, ohne Ihren Namen und Ihre E-Mail-Adresse, damit auch andere die Antwort finden. Bitte geben Sie keine Passwörter, API-Schlüssel oder Personendaten an.',
-    fPlatform: 'Plattform',
+    fPlatform: 'Welches Plugin?',
     fPlatformOther: 'Andere oder unsicher',
     fKind: 'Worum geht es?',
     kindQuestion: 'Eine Frage',
-    kindBug: 'Etwas funktioniert nicht',
-    kindFeature: 'Eine Idee für eine neue Funktion',
+    kindBug: 'Ein Problem',
+    kindFeature: 'Eine Idee',
     fSubject: 'Betreff',
     fMessage: 'Beschreibung',
     fMessageHelp: 'Was haben Sie gemacht, was ist passiert und was haben Sie erwartet? Fehlermeldungen helfen.',
-    fSystemVersion: 'Systemversion (optional)',
-    fPluginVersion: 'Plugin-Version (optional)',
-    fName: 'Name (optional)',
-    fCompany: 'Firma (optional)',
+    fSystemVersion: 'Systemversion',
+    fPluginVersion: 'Plugin-Version',
+    fName: 'Name',
+    fCompany: 'Firma',
     fEmail: 'E-Mail',
     fEmailHelp: 'Nur für unsere Antwort. Sie wird nie veröffentlicht.',
     send: 'Anfrage senden',
@@ -554,15 +618,11 @@ const STRINGS = {
     category_language: 'Terminologie und CAT-Tools',
     category_analytics: 'Reporting',
     category_ai: 'KI-Assistenten',
-    stage_live: 'Verfügbar',
     stage_roadmap: 'Auf der Roadmap',
     stage_request: 'Noch nicht gebaut',
-    requestGroupTitle: 'Noch nicht gebaut: Plugin wünschen',
-    requestPillLabel: 'Ein Supertext-Plugin für {system} wünschen',
     roadmapLink: 'Zur Roadmap',
-    kindRequest: 'Ein Plugin für ein System, das Sie noch nicht unterstützen',
+    kindRequest: 'Ein neues Plugin',
     fRequestSystem: 'Welches System?',
-    fRequestOtherOption: 'Ein anderes System',
     fRequestName: 'Name des Systems',
     fRequestMessage: 'Was würden Sie damit übersetzen? (optional)',
     fRequestMessageHelp: 'Zum Beispiel die Art der Inhalte, die Sprachen und wie viel Sie übersetzen.',
@@ -570,19 +630,18 @@ const STRINGS = {
     sendRequest: 'Plugin wünschen',
     requestSentText: 'Ihr Wunsch {ref} ist gezählt. Wir informieren Sie per E-Mail, sobald das Plugin in Entwicklung ist und sobald es verfügbar ist.',
     errSystem: 'Bitte nennen Sie das System.',
-    roadmapNow: 'In Entwicklung',
-    roadmapNowText: 'Daran arbeiten wir gerade.',
-    roadmapNext: 'Auf der Roadmap',
-    roadmapNextText: 'Als Nächstes geplant, in keiner festen Reihenfolge.',
+    roadmapNow: 'Gerade im Bau',
+    roadmapNowText: 'In Entwicklung',
+    roadmapNext: 'Als Nächstes',
+    roadmapNextText: 'Geplant, in keiner festen Reihenfolge',
     roadmapLater: 'Später',
     roadmapLaterText: 'Geplant, noch nicht begonnen.',
     roadmapReleased: 'Neu veröffentlicht',
-    roadmapRequests: 'Plugin wünschen',
-    roadmapRequestsText: 'Noch nicht geplant. Sagen Sie uns, welches Sie brauchen: Die Systeme mit den meisten Wünschen rücken auf der Roadmap nach oben.',
+    roadmapRequests: 'Noch nicht geplant',
+    roadmapRequestsText: 'Wählen Sie, was Sie brauchen. Die am meisten gewünschten Systeme rücken nach oben.',
     requestCountOne: '1 Wunsch',
     requestCountMany: '{n} Wünsche',
     requestOther: 'Ein anderes System wünschen',
-    releasedOn: 'Veröffentlicht am {date}',
     newsTitle: 'News',
     newsIntro: 'Neue Plugins, neue Funktionen und woran wir gerade arbeiten.',
     newsMetaTitle: 'News: neue Übersetzungs-Plugins und Funktionen | Supertext',
@@ -595,11 +654,8 @@ const STRINGS = {
     newsMore: 'Weitere News',
     newsInArticle: 'Integrationen in diesem Beitrag',
     newsFeed: 'RSS-Feed',
-    readMore: 'Weiterlesen',
     newsEmpty: 'In dieser Kategorie gibt es noch keine News.',
     status: 'Status',
-    statusLiveText: 'bereit zur Installation',
-    statusDevText: 'wir bauen es gerade, siehe Roadmap',
     plannedMetaTitleRoadmap: '{system} übersetzen: Plugin in Planung',
     plannedMetaTitleRequest: '{system} übersetzen: So geht’s schon heute',
     plannedMetaDescription: 'So übersetzen Sie Inhalte aus {system} schon heute mit Supertext: Schritt für Schritt, mit Dateien, SDKs oder einem KI-Assistenten.',
@@ -628,25 +684,23 @@ const STRINGS = {
     plannedCountText: '{count} bisher',
     faqHeading: 'Fragen und Antworten',
     categoryLabel: 'Kategorie',
-    fAttachments: 'Screenshots oder Dateien (optional)',
+    fAttachments: 'Screenshots oder Dateien',
     fAttachmentsHelp: 'Bis zu 5 Dateien mit je 5 MB: Bilder, PDF, Text- und Log-Dateien, XLIFF.',
     fAttachmentsPublic: 'Die Dateien dürfen im öffentlichen GitHub-Issue gezeigt werden (sie enthalten keine Personendaten)',
     errFiles: 'Bitte prüfen Sie die Dateien: höchstens 5 mit je 5 MB, Bilder, PDF oder Textdateien.',
     inDevelopment: 'In Entwicklung',
-    latestRelease: 'Neueste Version',
     viewOnGitHub: 'Quellcode',
     viewOnMarketplace: 'Im Microsoft Marketplace holen',
     viewOnDrupal: 'Modul auf drupal.org',
     viewMore: 'Einrichten',
     learnMore: 'Mehr erfahren',
-    typeOfIntegration: 'Art der Integration',
     installationGuide: 'Installationsanleitung',
     userGuide: 'Benutzerhandbuch',
     gettingStarted: 'Erste Schritte',
     gettingStartedSignIn: 'Noch kein Supertext-Konto? [Erstellen Sie eines auf supertext.com]({account}). Melden Sie sich damit in den Add-ins an; ein API-Schlüssel ist nicht nötig.',
     gettingStartedText: 'Noch kein Supertext-Konto? [Erstellen Sie eines auf supertext.com]({account}). Ihren API-Schlüssel erzeugen Sie unter [supertext.com → Integrations → API]({apiKey}) (Admin-Rolle erforderlich).',
-    gettingStartedPlatform: 'Noch kein Supertext-Konto? [Erstellen Sie eines auf platform.supertext.com]({account}). Ihren Workspace-Schlüssel erzeugen Sie unter [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
-    gettingStartedPlatformOption: 'Sie nutzen die Plattform-API von Supertext (klassische API aus)? [Erstellen Sie ein Konto auf platform.supertext.com]({account}) und erzeugen Sie einen Workspace-Schlüssel unter [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
+    gettingStartedPlatform: 'Noch kein Supertext-Konto? [Erstellen Sie eines auf platform.supertext.com]({account}). Ihren Workspace-Schlüssel erzeugen Sie unter [platform.supertext.com → Einstellungen → Integrationen → API-Schlüssel]({apiKey}).',
+    gettingStartedPlatformOption: 'Sie nutzen die Plattform-API von Supertext (klassische API aus)? [Erstellen Sie ein Konto auf platform.supertext.com]({account}) und erzeugen Sie einen Workspace-Schlüssel unter [platform.supertext.com → Einstellungen → Integrationen → API-Schlüssel]({apiKey}).',
     supportForPlatform: 'Support für {system}',
     supportForPlatformText: 'Hilfe bei Einrichtung, Updates und Fragen, mit garantierten Antwortzeiten.',
     seePlans: 'Pläne ansehen',
@@ -662,18 +716,15 @@ const STRINGS = {
     notFoundTitle: 'Seite nicht gefunden',
     notFoundText: 'Diese Seite gibt es nicht, oder noch nicht in dieser Sprache.',
     menu: 'Menü',
+    closeMenu: 'Menü schliessen',
+    skipToContent: 'Zum Inhalt springen',
     language: 'Sprache',
-    changeLanguage: 'Sprache ändern',
     back: 'Zurück',
     previewMode: 'Vorschau: Sie sehen unveröffentlichte Änderungen.',
     exitPreview: 'Vorschau beenden',
-    machineTranslated: 'Diese Seite wurde mit [Supertext](https://www.supertext.com) automatisch aus dem Englischen übersetzt.',
-    noResults: 'In dieser Kategorie gibt es noch keine Integrationen.',
     searchLabel: 'Integrationen durchsuchen',
-    searchPlaceholder: 'Integrationen suchen, z. B. WordPress, Shop, PHP',
-    searchNone: 'Für «{query}» gibt es noch kein Plugin.',
+    searchPlaceholder: 'Suchen, z. B. WordPress, Shop, PHP',
     searchRequest: 'Plugin wünschen',
-    searchAll: 'In allen Kategorien suchen',
     siblingWpmlText: 'Sie verwenden WPML statt Polylang? Supertext gibt es auch als Plugin für WPML.',
     siblingWpmlLink: 'Supertext für WPML',
     siblingPolylangText: 'Sie verwenden Polylang statt WPML? Supertext gibt es auch als Plugin für Polylang.',
@@ -685,6 +736,7 @@ const STRINGS = {
     technology: 'Technologie',
     supportedVersions: 'Unterstützte Versionen',
     license: 'Lizenz',
+    screenshotAlt: 'Supertext-Übersetzung in {system}',
     aboutSystem: 'Über {system}',
     whatItDoes: 'Was Supertext in {system} macht',
     howItWorks: 'So funktioniert es',
@@ -700,11 +752,87 @@ const STRINGS = {
     metaTail: 'Kostenloses Open-Source-Plugin von Supertext.',
     moreIntegrations: 'Weitere Integrationen',
     integrationNews: 'News zu {system}',
-    allNewsLink: 'Alle News',
     integrationName: 'Supertext für {system}',
-    sdkCardTitle: 'Eigene Integration bauen',
-    sdkCardText: 'Bauen Sie die Integration selbst, mit den Supertext-SDKs für TypeScript, PHP, Python, .NET, Java und Kotlin.',
+    sdkCardTitle: 'Selbst bauen',
+    sdkCardText: 'SDKs für TypeScript, PHP, Python, .NET, Java und Kotlin.',
     sdkCardCta: 'Zu den SDKs',
+    integrate: 'Integrieren',
+    hubFeatured: 'Empfohlen',
+    hubFeaturedText: 'Ein guter Einstieg',
+    hubShop: 'Shop und PIM',
+    hubDocs: 'Dokumentation und Office',
+    hubCmsText: 'Seiten und Einträge dort übersetzen, wo die Redaktion schon arbeitet',
+    hubShopText: 'Produkte, Kategorien und Kataloge in jeder Sprache',
+    hubDesignText: 'Text raus, Übersetzung rein, Formatierung bleibt',
+    hubDocsText: 'Übersetzen in den Programmen, in denen Sie schreiben',
+    hubAiText: 'Supertext direkt im Chat nutzen',
+    hubDevelopmentText: 'Noch nicht zur Installation bereit',
+    clearSearch: 'Suche löschen',
+    emptyTitle: '«{system}» gibt es bei uns noch nicht',
+    emptyText: 'Brauchen Sie es? Sagen Sie es uns, und wir schreiben Ihnen, wenn die Arbeit daran beginnt.',
+    emptyRoadmap: '{system} steht auf unserer Roadmap',
+    emptyRoadmapText: 'Wünschen Sie es sich, und wir schreiben Ihnen, wenn die Arbeit daran beginnt.',
+    emptyLive: '{system} gibt es bereits',
+    emptyRequest: '{system} wünschen',
+    emptySdk: 'Mit dem SDK bauen',
+    missingTitle: 'Fehlt Ihr System?',
+    missingText: 'Sagen Sie uns, was Sie nutzen. Wir schreiben Ihnen, wenn die Arbeit daran beginnt.',
+    missingCta: 'Wünschen',
+    categories: 'Kategorien',
+    groupIntegrations: 'Integrationen: {category}',
+    installPlugin: 'Plugin installieren',
+    worksWith: 'Läuft mit',
+    price: 'Preis',
+    priceOpenSource: 'Kostenlos und Open Source ({license})',
+    help: 'Hilfe',
+    demoTitle: 'Probieren Sie es aus',
+    demoStep1: 'Sprachen wählen',
+    demoStep1Text: 'Das Panel steht neben jedem gespeicherten Eintrag.',
+    demoStep2: 'Übersetzen',
+    demoStep2Text: 'Ein Klick genügt für alle.',
+    demoStep3: 'Entwurf öffnen',
+    demoStep3Text: 'Prüfen, dann veröffentlichen. Nichts geht von allein online.',
+    demoCaption: 'Eine Demo mit Beispieltexten, keine echten Supertext-Übersetzungen. Das richtige Panel funktioniert in {system} genauso.',
+    askElse: 'Noch eine Frage?',
+    askUs: 'Fragen Sie uns',
+    sdkLanguage: 'Programmiersprache',
+    sdkNotPublished: 'Noch nicht auf {registry},',
+    sdkGetRelease: 'zum Release',
+    sdkCopyInstall: 'Installationszeile für {language} kopieren',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    sdkStepsTitle: 'In drei Schritten zur ersten Übersetzung',
+    sdkStep1: 'Konto erstellen',
+    sdkStep1Text: 'Registrieren Sie sich auf [platform.supertext.com]({account}).',
+    sdkStep2: 'Schlüssel erstellen',
+    sdkStep2Text: 'Unter [Einstellungen → Integrationen → API-Schlüssel]({apiKey}). Sie brauchen die Rolle Admin in Ihrem Workspace.',
+    sdkStep3: 'Installieren und übersetzen',
+    sdkStep3Text: 'Wählen Sie oben Ihre Sprache und kopieren Sie die Zeile.',
+    sdkGuideText: 'Gelernt aus mehr als 30 Supertext-Plugins und festgehalten im [Integrationsleitfaden]({guide}).',
+    kindQuestionText: 'Wie etwas funktioniert',
+    kindBugText: 'Etwas geht nicht',
+    kindFeatureText: 'Ein Plugin besser machen',
+    kindRequestText: 'Für ein Tool, das uns fehlt',
+    supportDetails: 'Details oder Dateien hinzufügen',
+    supportDetailsRequest: 'Name oder Firma hinzufügen',
+    optional: 'optional',
+    chooseFiles: '**Dateien auswählen** oder hier ablegen',
+    nextTitle: 'So geht es weiter',
+    nextReply: 'Wir antworten per E-Mail',
+    nextReplyText: 'Ihre Adresse wird nie veröffentlicht.',
+    nextGitHub: 'Ihr Text kommt auf GitHub',
+    nextGitHubText: 'Als öffentliches Issue ohne Ihren Namen, damit auch andere die Antwort finden.',
+    nextSecrets: 'Nichts Geheimes',
+    nextSecretsText: 'Keine Passwörter, API-Schlüssel oder Personendaten.',
+    newsFilter: 'News nach Kategorie filtern',
+    newsShowMore: 'Mehr anzeigen',
+    newsCountOne: '1 Beitrag',
+    newsCountMany: '{n} Beiträge',
+    roadmapReleasedText: 'Die neusten Plugin-Versionen',
+    roadmapNeed: 'Das brauche ich',
+    roadmapSearchLabel: 'Roadmap durchsuchen',
+    roadmapSearchPlaceholder: 'Suchen, z. B. Figma, Jira, Notion',
+    versionNumber: 'Version {version}',
   },
   fr: {
     statsIssuesAutomated: 'dont {n} issues de contrôles automatiques (liens morts dans la doc)',
@@ -756,10 +884,10 @@ const STRINGS = {
     statsDays: '{n} jours',
     statsUpdated: 'Mis à jour le {date}',
     filesKickerXliff: 'Export et import XLIFF pour',
-    filesMetaTitleXliff: '{system} : export et import XLIFF | Supertext',
+    filesMetaTitleXliff: '{system} : export et import XLIFF pour la traduction | Supertext',
     filesTeaserLinkXliff: 'Export et import XLIFF',
     filesKicker: 'Export et import XLIFF et HTML pour',
-    filesMetaTitle: '{system} : export et import XLIFF et HTML | Supertext',
+    filesMetaTitle: '{system} : export XLIFF et HTML pour la traduction | Supertext',
     filesStep1: '1. Exporter',
     filesStep2: '2. Traduire avec votre propre outil',
     filesStep2Text: 'Ouvrez le fichier dans votre outil de TAO ou envoyez-le à votre agence de traduction. XLIFF 1.2 fonctionne avec des outils comme Trados Studio, memoQ, Phrase, Crowdin et OmegaT. Traduisez les textes et laissez les balises et les ID tels quels.',
@@ -779,21 +907,21 @@ const STRINGS = {
     filesTeaserLink: 'Export et import XLIFF et HTML',
     supportNav: 'Support',
     supportHeading: 'Comment pouvons-nous vous aider\xa0?',
-    supportIntro: 'Posez une question, signalez un problème ou proposez une idée pour un plugin Supertext. Nous vous répondons par e-mail.',
+    supportIntro: 'Choisissez un sujet et dites-nous en plus. Nous vous répondons par e-mail.',
     supportPublicNote: 'Votre description devient une issue publique sur GitHub, sans votre nom ni votre adresse e-mail, afin que d’autres puissent aussi trouver la réponse. N’indiquez ni mot de passe, ni clé API, ni données personnelles.',
-    fPlatform: 'Plateforme',
+    fPlatform: 'Quel plugin ?',
     fPlatformOther: 'Autre ou je ne sais pas',
     fKind: 'De quoi s’agit-il\xa0?',
     kindQuestion: 'Une question',
-    kindBug: 'Quelque chose ne fonctionne pas',
-    kindFeature: 'Une idée de nouvelle fonctionnalité',
+    kindBug: 'Un problème',
+    kindFeature: 'Une idée',
     fSubject: 'Objet',
     fMessage: 'Description',
     fMessageHelp: 'Qu’avez-vous fait, que s’est-il passé et à quoi vous attendiez-vous\xa0? Les messages d’erreur nous aident.',
-    fSystemVersion: 'Version du système (facultatif)',
-    fPluginVersion: 'Version du plugin (facultatif)',
-    fName: 'Nom (facultatif)',
-    fCompany: 'Entreprise (facultatif)',
+    fSystemVersion: 'Version du système',
+    fPluginVersion: 'Version du plugin',
+    fName: 'Nom',
+    fCompany: 'Entreprise',
     fEmail: 'E-mail',
     fEmailHelp: 'Uniquement pour notre réponse. Elle n’est jamais publiée.',
     send: 'Envoyer la demande',
@@ -838,15 +966,11 @@ const STRINGS = {
     category_language: 'Terminologie et outils de TAO',
     category_analytics: 'Reporting',
     category_ai: 'Assistants IA',
-    stage_live: 'Disponible',
     stage_roadmap: 'Sur la feuille de route',
     stage_request: 'Pas encore développé',
-    requestGroupTitle: 'Pas encore développés : demander un plugin',
-    requestPillLabel: 'Demander un plugin Supertext pour {system}',
     roadmapLink: 'Voir la feuille de route',
-    kindRequest: 'Un plugin pour un système que vous ne prenez pas encore en charge',
+    kindRequest: 'Un nouveau plugin',
     fRequestSystem: 'Quel système ?',
-    fRequestOtherOption: 'Un autre système',
     fRequestName: 'Nom du système',
     fRequestMessage: 'Que traduiriez-vous avec ? (facultatif)',
     fRequestMessageHelp: 'Par exemple le type de contenus, les langues et le volume que vous traduisez.',
@@ -854,19 +978,18 @@ const STRINGS = {
     sendRequest: 'Demander le plugin',
     requestSentText: 'Votre demande {ref} est comptée. Nous vous écrirons quand le plugin sera en développement puis quand il sera disponible.',
     errSystem: 'Veuillez indiquer le système.',
-    roadmapNow: 'En développement',
-    roadmapNowText: 'En cours de développement.',
-    roadmapNext: 'Sur la feuille de route',
-    roadmapNextText: 'Prévus ensuite, sans ordre fixe.',
+    roadmapNow: 'En construction',
+    roadmapNowText: 'En développement',
+    roadmapNext: 'Prochainement',
+    roadmapNextText: 'Prévu, sans ordre fixe',
     roadmapLater: 'Plus tard',
     roadmapLaterText: 'Prévus, pas encore commencés.',
-    roadmapReleased: 'Publiés récemment',
-    roadmapRequests: 'Demander un plugin',
-    roadmapRequestsText: 'Pas encore prévus. Dites-nous lequel il vous faut : les systèmes les plus demandés montent dans la feuille de route.',
+    roadmapReleased: 'Dernières parutions',
+    roadmapRequests: 'Pas encore prévu',
+    roadmapRequestsText: 'Choisissez celui qu’il vous faut. Les systèmes les plus demandés remontent dans la liste.',
     requestCountOne: '1 demande',
     requestCountMany: '{n} demandes',
     requestOther: 'Demander un autre système',
-    releasedOn: 'Publié le {date}',
     newsTitle: 'Actualités',
     newsIntro: 'Nouveaux plugins, nouvelles fonctionnalités et ce sur quoi nous travaillons.',
     newsMetaTitle: 'Actualités : nouveaux plugins de traduction | Supertext',
@@ -879,11 +1002,8 @@ const STRINGS = {
     newsMore: 'Autres actualités',
     newsInArticle: 'Intégrations dans cet article',
     newsFeed: 'Flux RSS',
-    readMore: 'Lire la suite',
     newsEmpty: 'Pas encore d’actualités dans cette catégorie.',
     status: 'Statut',
-    statusLiveText: 'prêt à installer',
-    statusDevText: 'en cours de développement, voir la feuille de route',
     plannedMetaTitleRoadmap: 'Traduire {system} : plugin en préparation',
     plannedMetaTitleRequest: 'Traduire {system} : mode d’emploi',
     plannedMetaDescription: 'Traduire les contenus de {system} avec Supertext dès aujourd’hui, étape par étape : avec des fichiers, des SDK ou un assistant IA.',
@@ -912,25 +1032,23 @@ const STRINGS = {
     plannedCountText: '{count} jusqu’ici',
     faqHeading: 'Questions et réponses',
     categoryLabel: 'Catégorie',
-    fAttachments: 'Captures d’écran ou fichiers (facultatif)',
+    fAttachments: 'Captures d’écran ou fichiers',
     fAttachmentsHelp: 'Jusqu’à 5 fichiers de 5 Mo chacun : images, PDF, fichiers texte et journaux, XLIFF.',
     fAttachmentsPublic: 'Les fichiers peuvent figurer dans l’issue publique sur GitHub (ils ne contiennent pas de données personnelles)',
     errFiles: 'Veuillez vérifier les fichiers : 5 au maximum, 5 Mo chacun, images, PDF ou fichiers texte.',
     inDevelopment: 'En développement',
-    latestRelease: 'Dernière version',
     viewOnGitHub: 'Code source',
     viewOnMarketplace: 'Obtenir sur Microsoft Marketplace',
     viewOnDrupal: 'Module sur drupal.org',
     viewMore: 'Configurer',
     learnMore: 'En savoir plus',
-    typeOfIntegration: 'Type d’intégration',
     installationGuide: 'Guide d’installation',
     userGuide: 'Guide d’utilisation',
     gettingStarted: 'Premiers pas',
     gettingStartedSignIn: 'Pas encore de compte Supertext ? [Créez-en un sur supertext.com]({account}). Connectez-vous ensuite aux compléments avec ce compte ; aucune clé API n’est nécessaire.',
     gettingStartedText: 'Pas encore de compte Supertext ? [Créez-en un sur supertext.com]({account}). Générez votre clé API sous [supertext.com → Integrations → API]({apiKey}) (rôle Admin requis).',
-    gettingStartedPlatform: 'Pas encore de compte Supertext ? [Créez-en un sur platform.supertext.com]({account}). Générez votre clé d’espace de travail sous [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
-    gettingStartedPlatformOption: 'Vous utilisez l’API de plateforme de Supertext (API classique désactivée) ? [Créez un compte sur platform.supertext.com]({account}) et générez une clé d’espace de travail sous [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
+    gettingStartedPlatform: 'Pas encore de compte Supertext ? [Créez-en un sur platform.supertext.com]({account}). Générez votre clé d’espace de travail sous [platform.supertext.com → Paramètres → Intégrations → Clés API]({apiKey}).',
+    gettingStartedPlatformOption: 'Vous utilisez l’API de plateforme de Supertext (API classique désactivée) ? [Créez un compte sur platform.supertext.com]({account}) et générez une clé d’espace de travail sous [platform.supertext.com → Paramètres → Intégrations → Clés API]({apiKey}).',
     supportForPlatform: 'Support pour {system}',
     supportForPlatformText: 'De l’aide pour l’installation, les mises à jour et vos questions, avec des délais de réponse garantis.',
     seePlans: 'Voir les plans',
@@ -946,18 +1064,15 @@ const STRINGS = {
     notFoundTitle: 'Page introuvable',
     notFoundText: 'Cette page n’existe pas, ou pas encore dans cette langue.',
     menu: 'Menu',
+    closeMenu: 'Fermer le menu',
+    skipToContent: 'Aller au contenu',
     language: 'Langue',
-    changeLanguage: 'Modifier la langue',
     back: 'Retour',
     previewMode: 'Aperçu : vous voyez des modifications non publiées.',
     exitPreview: 'Quitter l’aperçu',
-    machineTranslated: 'Cette page a été traduite automatiquement de l’anglais avec [Supertext](https://www.supertext.com).',
-    noResults: 'Pas encore d’intégration dans cette catégorie.',
     searchLabel: 'Rechercher des intégrations',
     searchPlaceholder: 'Rechercher, p. ex. WordPress, boutique, PHP',
-    searchNone: 'Pas encore de plugin pour « {query} ».',
     searchRequest: 'Le demander',
-    searchAll: 'Chercher dans toutes les catégories',
     siblingWpmlText: 'Vous utilisez WPML plutôt que Polylang ? Supertext existe aussi en plugin pour WPML.',
     siblingWpmlLink: 'Supertext pour WPML',
     siblingPolylangText: 'Vous utilisez Polylang plutôt que WPML ? Supertext existe aussi en plugin pour Polylang.',
@@ -968,7 +1083,8 @@ const STRINGS = {
     siblingDrupalAiLink: 'Supertext AI pour Drupal',
     technology: 'Technologie',
     supportedVersions: 'Versions prises en charge',
-    license: 'License',
+    license: 'Licence',
+    screenshotAlt: 'Traduction Supertext dans {system}',
     aboutSystem: 'À propos de {system}',
     whatItDoes: 'Ce que fait Supertext dans {system}',
     howItWorks: 'Comment ça marche',
@@ -984,11 +1100,87 @@ const STRINGS = {
     metaTail: 'Plugin gratuit et open source de Supertext.',
     moreIntegrations: 'Autres intégrations',
     integrationNews: 'Actualités sur {system}',
-    allNewsLink: 'Toutes les actualités',
     integrationName: 'Supertext pour {system}',
-    sdkCardTitle: 'Créez votre propre intégration',
-    sdkCardText: 'Créez l’intégration vous-même avec les SDK Supertext pour TypeScript, PHP, Python, .NET, Java et Kotlin.',
+    sdkCardTitle: 'Créez la vôtre',
+    sdkCardText: 'Des SDK pour TypeScript, PHP, Python, .NET, Java et Kotlin.',
     sdkCardCta: 'Voir les SDK',
+    integrate: 'Intégrer',
+    hubFeatured: 'À la une',
+    hubFeaturedText: 'Pour bien commencer',
+    hubShop: 'Boutique et PIM',
+    hubDocs: 'Documentation et bureautique',
+    hubCmsText: 'Traduisez pages et entrées là où la rédaction travaille déjà',
+    hubShopText: 'Produits, catégories et catalogues dans toutes les langues',
+    hubDesignText: 'Le texte sort, la traduction revient, la mise en forme reste',
+    hubDocsText: 'La traduction dans les outils où vous écrivez',
+    hubAiText: 'Utilisez Supertext depuis votre chat',
+    hubDevelopmentText: 'Pas encore prêts à installer',
+    clearSearch: 'Effacer la recherche',
+    emptyTitle: 'Nous n’avons pas encore « {system} »',
+    emptyText: 'Vous en avez besoin ? Dites-le-nous : nous vous écrirons dès que le travail commence.',
+    emptyRoadmap: '{system} est sur notre feuille de route',
+    emptyRoadmapText: 'Demandez-le et nous vous écrirons dès que le travail commence.',
+    emptyLive: '{system} est déjà disponible',
+    emptyRequest: 'Demander {system}',
+    emptySdk: 'Le créer avec le SDK',
+    missingTitle: 'Votre système manque ?',
+    missingText: 'Dites-nous ce que vous utilisez. Nous vous écrirons dès que le travail commence.',
+    missingCta: 'Demander',
+    categories: 'Catégories',
+    groupIntegrations: 'Intégrations : {category}',
+    installPlugin: 'Installer le plugin',
+    worksWith: 'Compatible avec',
+    price: 'Prix',
+    priceOpenSource: 'Gratuit et open source ({license})',
+    help: 'Aide',
+    demoTitle: 'Essayez le panneau',
+    demoStep1: 'Choisissez les langues',
+    demoStep1Text: 'Le panneau se trouve à côté de chaque entrée enregistrée.',
+    demoStep2: 'Traduisez',
+    demoStep2Text: 'Un clic suffit pour toutes.',
+    demoStep3: 'Ouvrez le brouillon',
+    demoStep3Text: 'Vérifiez-le, puis publiez. Rien n’est mis en ligne tout seul.',
+    demoCaption: 'Une démo avec des textes d’exemple, pas de vraies traductions Supertext. Le vrai panneau fonctionne de la même manière dans {system}.',
+    askElse: 'Une autre question ?',
+    askUs: 'Demandez-nous',
+    sdkLanguage: 'Langage de programmation',
+    sdkNotPublished: 'Pas encore sur {registry},',
+    sdkGetRelease: 'voir la version publiée',
+    sdkCopyInstall: 'Copier la ligne d’installation pour {language}',
+    copy: 'Copier',
+    copied: 'Copié',
+    sdkStepsTitle: 'Trois étapes jusqu’à la première traduction',
+    sdkStep1: 'Créez un compte',
+    sdkStep1Text: 'Inscrivez-vous sur [platform.supertext.com]({account}).',
+    sdkStep2: 'Générez une clé',
+    sdkStep2Text: 'Sous [Paramètres → Intégrations → Clés API]({apiKey}). Le rôle Admin de l’espace de travail est requis.',
+    sdkStep3: 'Installez et traduisez',
+    sdkStep3Text: 'Choisissez votre langage ci-dessus et copiez la ligne.',
+    sdkGuideText: 'Le fruit de plus de 30 plugins Supertext, consigné dans le [guide d’intégration]({guide}).',
+    kindQuestionText: 'Le fonctionnement d’un plugin',
+    kindBugText: 'Quelque chose ne marche pas',
+    kindFeatureText: 'Pour améliorer un plugin',
+    kindRequestText: 'Pour un outil qui nous manque',
+    supportDetails: 'Ajouter des détails ou des fichiers',
+    supportDetailsRequest: 'Ajouter votre nom ou votre entreprise',
+    optional: 'facultatif',
+    chooseFiles: '**Choisir des fichiers** ou les déposer ici',
+    nextTitle: 'Et ensuite ?',
+    nextReply: 'Nous répondons par e-mail',
+    nextReplyText: 'Votre adresse n’est jamais publiée.',
+    nextGitHub: 'Votre texte est publié sur GitHub',
+    nextGitHubText: 'Dans une issue publique, sans votre nom, afin que d’autres trouvent aussi la réponse.',
+    nextSecrets: 'Rien de confidentiel',
+    nextSecretsText: 'Ni mot de passe, ni clé API, ni données personnelles.',
+    newsFilter: 'Filtrer les actualités par catégorie',
+    newsShowMore: 'Afficher plus',
+    newsCountOne: '1 article',
+    newsCountMany: '{n} articles',
+    roadmapReleasedText: 'Les dernières versions des plugins',
+    roadmapNeed: 'J’en ai besoin',
+    roadmapSearchLabel: 'Rechercher dans la feuille de route',
+    roadmapSearchPlaceholder: 'Rechercher, p. ex. Figma, Jira, Notion',
+    versionNumber: 'Version {version}',
   },
   it: {
     statsIssuesAutomated: 'di cui {n} da controlli automatici (link non funzionanti nella documentazione)',
@@ -1040,10 +1232,10 @@ const STRINGS = {
     statsDays: '{n} giorni',
     statsUpdated: 'Aggiornato il {date}',
     filesKickerXliff: 'Esportazione e importazione XLIFF per',
-    filesMetaTitleXliff: '{system}: esportazione e importazione XLIFF | Supertext',
+    filesMetaTitleXliff: '{system}: esportazione e importazione XLIFF per la traduzione | Supertext',
     filesTeaserLinkXliff: 'Esportazione e importazione XLIFF',
     filesKicker: 'Esportazione e importazione XLIFF e HTML per',
-    filesMetaTitle: '{system}: esportazione e importazione XLIFF e HTML | Supertext',
+    filesMetaTitle: '{system}: esportazione XLIFF e HTML per la traduzione | Supertext',
     filesStep1: '1. Esportare',
     filesStep2: '2. Tradurre con il Suo strumento',
     filesStep2Text: 'Apra il file nel Suo strumento CAT o lo invii alla Sua agenzia di traduzione. XLIFF 1.2 funziona con strumenti come Trados Studio, memoQ, Phrase, Crowdin e OmegaT. Traduca i testi e lasci invariati tag e ID.',
@@ -1063,21 +1255,21 @@ const STRINGS = {
     filesTeaserLink: 'Esportazione e importazione XLIFF e HTML',
     supportNav: 'Supporto',
     supportHeading: 'Come possiamo aiutarLa?',
-    supportIntro: 'Ponga una domanda, segnali un problema o proponga un’idea per un plugin Supertext. Le rispondiamo via e-mail.',
+    supportIntro: 'Scelga un tema e ci dica di più. Le rispondiamo via e-mail.',
     supportPublicNote: 'La Sua descrizione diventa un’issue pubblica su GitHub, senza il Suo nome e il Suo indirizzo e-mail, così anche altri possono trovare la risposta. Non indichi password, chiavi API o dati personali.',
-    fPlatform: 'Piattaforma',
+    fPlatform: 'Quale plugin?',
     fPlatformOther: 'Altro o non so',
     fKind: 'Di che cosa si tratta?',
     kindQuestion: 'Una domanda',
-    kindBug: 'Qualcosa non funziona',
-    kindFeature: 'Un’idea per una nuova funzione',
+    kindBug: 'Un problema',
+    kindFeature: 'Un’idea',
     fSubject: 'Oggetto',
     fMessage: 'Descrizione',
     fMessageHelp: 'Che cosa ha fatto, che cosa è successo e che cosa si aspettava? I messaggi di errore ci aiutano.',
-    fSystemVersion: 'Versione del sistema (facoltativo)',
-    fPluginVersion: 'Versione del plugin (facoltativo)',
-    fName: 'Nome (facoltativo)',
-    fCompany: 'Azienda (facoltativo)',
+    fSystemVersion: 'Versione del sistema',
+    fPluginVersion: 'Versione del plugin',
+    fName: 'Nome',
+    fCompany: 'Azienda',
     fEmail: 'E-mail',
     fEmailHelp: 'Solo per la nostra risposta. Non viene mai pubblicata.',
     send: 'Invia la richiesta',
@@ -1122,15 +1314,11 @@ const STRINGS = {
     category_language: 'Terminologia e strumenti CAT',
     category_analytics: 'Reporting',
     category_ai: 'Assistenti IA',
-    stage_live: 'Disponibile',
     stage_roadmap: 'Nella roadmap',
     stage_request: 'Non ancora sviluppato',
-    requestGroupTitle: 'Non ancora sviluppati: richieda un plugin',
-    requestPillLabel: 'Richiedere un plugin Supertext per {system}',
     roadmapLink: 'Vedere la roadmap',
-    kindRequest: 'Un plugin per un sistema non ancora supportato',
+    kindRequest: 'Un nuovo plugin',
     fRequestSystem: 'Quale sistema?',
-    fRequestOtherOption: 'Un altro sistema',
     fRequestName: 'Nome del sistema',
     fRequestMessage: 'Che cosa tradurrebbe con questo plugin? (facoltativo)',
     fRequestMessageHelp: 'Per esempio il tipo di contenuti, le lingue e quanto traduce.',
@@ -1138,19 +1326,18 @@ const STRINGS = {
     sendRequest: 'Richiedere il plugin',
     requestSentText: 'La Sua richiesta {ref} è stata conteggiata. Le scriveremo quando il plugin sarà in sviluppo e quando sarà disponibile.',
     errSystem: 'Indichi il sistema, per favore.',
-    roadmapNow: 'In sviluppo',
-    roadmapNowText: 'Ci stiamo lavorando ora.',
-    roadmapNext: 'Nella roadmap',
-    roadmapNextText: 'Previsti a seguire, senza un ordine fisso.',
+    roadmapNow: 'In costruzione',
+    roadmapNowText: 'In sviluppo',
+    roadmapNext: 'Prossimamente',
+    roadmapNextText: 'Pianificati, senza ordine fisso',
     roadmapLater: 'Più avanti',
     roadmapLaterText: 'Previsti, non ancora iniziati.',
-    roadmapReleased: 'Pubblicati di recente',
-    roadmapRequests: 'Richiedere un plugin',
-    roadmapRequestsText: 'Non ancora previsti. Ci dica quale Le serve: i sistemi più richiesti salgono nella roadmap.',
+    roadmapReleased: 'Appena pubblicati',
+    roadmapRequests: 'Non ancora pianificati',
+    roadmapRequestsText: 'Scelga quello che Le serve. I sistemi più richiesti salgono nella lista.',
     requestCountOne: '1 richiesta',
     requestCountMany: '{n} richieste',
     requestOther: 'Richiedere un altro sistema',
-    releasedOn: 'Pubblicato il {date}',
     newsTitle: 'Novità',
     newsIntro: 'Nuovi plugin, nuove funzioni e ciò a cui stiamo lavorando.',
     newsMetaTitle: 'Novità: nuovi plugin di traduzione e funzioni | Supertext',
@@ -1163,11 +1350,8 @@ const STRINGS = {
     newsMore: 'Altre novità',
     newsInArticle: 'Integrazioni in questo articolo',
     newsFeed: 'Feed RSS',
-    readMore: 'Leggi di più',
     newsEmpty: 'Ancora nessuna novità in questa categoria.',
     status: 'Stato',
-    statusLiveText: 'pronto da installare',
-    statusDevText: 'lo stiamo sviluppando, vedere la roadmap',
     plannedMetaTitleRoadmap: 'Tradurre {system}: plugin in arrivo',
     plannedMetaTitleRequest: 'Tradurre {system}: come fare già oggi',
     plannedMetaDescription: 'Come tradurre già oggi i contenuti di {system} con Supertext, passo dopo passo: con file, gli SDK Supertext o un assistente IA.',
@@ -1196,25 +1380,23 @@ const STRINGS = {
     plannedCountText: '{count} finora',
     faqHeading: 'Domande e risposte',
     categoryLabel: 'Categoria',
-    fAttachments: 'Screenshot o file (facoltativo)',
+    fAttachments: 'Screenshot o file',
     fAttachmentsHelp: 'Fino a 5 file di 5 MB ciascuno: immagini, PDF, file di testo e di log, XLIFF.',
     fAttachmentsPublic: 'I file possono essere mostrati nell’issue pubblica su GitHub (non contengono dati personali)',
     errFiles: 'Controlli i file: al massimo 5, di 5 MB ciascuno, immagini, PDF o file di testo.',
     inDevelopment: 'In sviluppo',
-    latestRelease: 'Ultima versione',
     viewOnGitHub: 'Codice sorgente',
     viewOnMarketplace: 'Ottenerlo su Microsoft Marketplace',
     viewOnDrupal: 'Modulo su drupal.org',
     viewMore: 'Configurare',
     learnMore: 'Scopri di più',
-    typeOfIntegration: 'Tipo di integrazione',
     installationGuide: 'Guida all’installazione',
     userGuide: 'Guida per l’utente',
     gettingStarted: 'Primi passi',
     gettingStartedSignIn: 'Non ha ancora un account Supertext? [Ne crei uno su supertext.com]({account}). Poi acceda ai componenti aggiuntivi con questo account; non serve una chiave API.',
     gettingStartedText: 'Non ha ancora un account Supertext? [Ne crei uno su supertext.com]({account}). Generi la Sua chiave API in [supertext.com → Integrations → API]({apiKey}) (richiede il ruolo Admin).',
-    gettingStartedPlatform: 'Non ha ancora un account Supertext? [Ne crei uno su platform.supertext.com]({account}). Generi la Sua chiave di workspace in [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
-    gettingStartedPlatformOption: 'Usa l’API di piattaforma di Supertext (API classica disattivata)? [Crei un account su platform.supertext.com]({account}) e generi una chiave di workspace in [platform.supertext.com → Settings → Integrations → API keys]({apiKey}).',
+    gettingStartedPlatform: 'Non ha ancora un account Supertext? [Ne crei uno su platform.supertext.com]({account}). Generi la Sua chiave di workspace in [platform.supertext.com → Impostazioni → Integrazioni → Chiavi API]({apiKey}).',
+    gettingStartedPlatformOption: 'Usa l’API di piattaforma di Supertext (API classica disattivata)? [Crei un account su platform.supertext.com]({account}) e generi una chiave di workspace in [platform.supertext.com → Impostazioni → Integrazioni → Chiavi API]({apiKey}).',
     supportForPlatform: 'Supporto per {system}',
     supportForPlatformText: 'Aiuto per configurazione, aggiornamenti e domande, con tempi di risposta garantiti.',
     seePlans: 'Vedere i piani',
@@ -1230,18 +1412,15 @@ const STRINGS = {
     notFoundTitle: 'Pagina non trovata',
     notFoundText: 'Questa pagina non esiste, o non ancora in questa lingua.',
     menu: 'Menu',
+    closeMenu: 'Chiudi il menu',
+    skipToContent: 'Vai al contenuto',
     language: 'Lingua',
-    changeLanguage: 'Cambia lingua',
     back: 'Indietro',
     previewMode: 'Anteprima: sta vedendo modifiche non pubblicate.',
     exitPreview: 'Esci dall’anteprima',
-    machineTranslated: 'Questa pagina è stata tradotta automaticamente dall’inglese con [Supertext](https://www.supertext.com).',
-    noResults: 'Ancora nessuna integrazione in questa categoria.',
     searchLabel: 'Cerca integrazioni',
     searchPlaceholder: 'Cerchi, ad es. WordPress, negozio, PHP',
-    searchNone: 'Non esiste ancora un plugin per «{query}».',
     searchRequest: 'Lo richieda',
-    searchAll: 'Cerchi in tutte le categorie',
     siblingWpmlText: 'Usa WPML invece di Polylang? Supertext è disponibile anche come plugin per WPML.',
     siblingWpmlLink: 'Supertext per WPML',
     siblingPolylangText: 'Usa Polylang invece di WPML? Supertext è disponibile anche come plugin per Polylang.',
@@ -1253,6 +1432,7 @@ const STRINGS = {
     technology: 'Tecnologia',
     supportedVersions: 'Versioni supportate',
     license: 'Licenza',
+    screenshotAlt: 'Traduzione Supertext in {system}',
     aboutSystem: 'Informazioni su {system}',
     whatItDoes: 'Cosa fa Supertext in {system}',
     howItWorks: 'Come funziona',
@@ -1268,52 +1448,139 @@ const STRINGS = {
     metaTail: 'Plugin gratuito e open source di Supertext.',
     moreIntegrations: 'Altre integrazioni',
     integrationNews: 'Novità su {system}',
-    allNewsLink: 'Tutte le novità',
     integrationName: 'Supertext per {system}',
-    sdkCardTitle: 'Crei la Sua integrazione',
-    sdkCardText: 'Crei Lei stesso l’integrazione con gli SDK Supertext per TypeScript, PHP, Python, .NET, Java e Kotlin.',
+    sdkCardTitle: 'La crei Lei',
+    sdkCardText: 'SDK per TypeScript, PHP, Python, .NET, Java e Kotlin.',
     sdkCardCta: 'Vedere gli SDK',
+    integrate: 'Integri',
+    hubFeatured: 'In evidenza',
+    hubFeaturedText: 'Un buon punto di partenza',
+    hubShop: 'Shop e PIM',
+    hubDocs: 'Documentazione e ufficio',
+    hubCmsText: 'Traduca pagine e voci dove la redazione già lavora',
+    hubShopText: 'Prodotti, categorie e cataloghi in ogni lingua',
+    hubDesignText: 'Il testo esce, la traduzione rientra, la formattazione resta',
+    hubDocsText: 'La traduzione negli strumenti in cui scrive',
+    hubAiText: 'Usi Supertext dalla Sua chat',
+    hubDevelopmentText: 'Non ancora pronti da installare',
+    clearSearch: 'Cancelli la ricerca',
+    emptyTitle: 'Non abbiamo ancora «{system}»',
+    emptyText: 'Le serve? Ce lo dica: Le scriveremo quando iniziamo a lavorarci.',
+    emptyRoadmap: '{system} è nella nostra roadmap',
+    emptyRoadmapText: 'Lo richieda e Le scriveremo quando iniziamo a lavorarci.',
+    emptyLive: '{system} è già disponibile',
+    emptyRequest: 'Richieda {system}',
+    emptySdk: 'Lo crei con l’SDK',
+    missingTitle: 'Manca il Suo sistema?',
+    missingText: 'Ci dica che cosa usa. Le scriveremo quando iniziamo a lavorarci.',
+    missingCta: 'Richieda',
+    categories: 'Categorie',
+    groupIntegrations: 'Integrazioni: {category}',
+    installPlugin: 'Installi il plugin',
+    worksWith: 'Compatibile con',
+    price: 'Prezzo',
+    priceOpenSource: 'Gratuito e open source ({license})',
+    help: 'Aiuto',
+    demoTitle: 'Provi il pannello',
+    demoStep1: 'Scelga le lingue',
+    demoStep1Text: 'Il pannello è accanto a ogni voce salvata.',
+    demoStep2: 'Traduca',
+    demoStep2Text: 'Basta un clic per tutte.',
+    demoStep3: 'Apra la bozza',
+    demoStep3Text: 'La controlli, poi pubblichi. Nulla va online da solo.',
+    demoCaption: 'Una demo con testi di esempio, non vere traduzioni Supertext. Il pannello reale funziona allo stesso modo in {system}.',
+    askElse: 'Un’altra domanda?',
+    askUs: 'Ci scriva',
+    sdkLanguage: 'Linguaggio di programmazione',
+    sdkNotPublished: 'Non ancora su {registry},',
+    sdkGetRelease: 'vada alla release',
+    sdkCopyInstall: 'Copi la riga di installazione per {language}',
+    copy: 'Copi',
+    copied: 'Copiato',
+    sdkStepsTitle: 'Tre passi fino alla prima traduzione',
+    sdkStep1: 'Crei un account',
+    sdkStep1Text: 'Si registri su [platform.supertext.com]({account}).',
+    sdkStep2: 'Generi una chiave',
+    sdkStep2Text: 'In [Impostazioni → Integrazioni → Chiavi API]({apiKey}). Serve il ruolo Admin nello spazio di lavoro.',
+    sdkStep3: 'Installi e traduca',
+    sdkStep3Text: 'Scelga il linguaggio qui sopra e copi la riga.',
+    sdkGuideText: 'Imparato da oltre 30 plugin Supertext e raccolto nella [guida all’integrazione]({guide}).',
+    kindQuestionText: 'Come funziona qualcosa',
+    kindBugText: 'Qualcosa non funziona',
+    kindFeatureText: 'Per migliorare un plugin',
+    kindRequestText: 'Per uno strumento che ci manca',
+    supportDetails: 'Aggiungere dettagli o file',
+    supportDetailsRequest: 'Aggiungere nome o azienda',
+    optional: 'facoltativo',
+    chooseFiles: '**Scelga i file** o li trascini qui',
+    nextTitle: 'E poi?',
+    nextReply: 'Rispondiamo via e-mail',
+    nextReplyText: 'Il Suo indirizzo non viene mai pubblicato.',
+    nextGitHub: 'Il Suo testo va su GitHub',
+    nextGitHubText: 'In un’issue pubblica, senza il Suo nome, così anche altri trovano la risposta.',
+    nextSecrets: 'Niente di segreto',
+    nextSecretsText: 'Nessuna password, chiave API o dato personale.',
+    newsFilter: 'Filtrare le notizie per categoria',
+    newsShowMore: 'Mostrare altro',
+    newsCountOne: '1 articolo',
+    newsCountMany: '{n} articoli',
+    roadmapReleasedText: 'Le ultime versioni dei plugin',
+    roadmapNeed: 'Mi serve',
+    roadmapSearchLabel: 'Cercare nella roadmap',
+    roadmapSearchPlaceholder: 'Cercare, ad es. Figma, Jira, Notion',
+    versionNumber: 'Versione {version}',
   },
 };
 
-/** Supertext's login page in the reader's language (de-CH for every German variant and Swiss German). */
-export const loginUrl = (code) =>
-  `https://login.supertext.com/${{ de: 'de-CH', fr: 'fr', it: 'it' }[baseLanguage(code)] || 'en'}`;
-export const ACCOUNT_URL = 'https://www.supertext.com/person/en/account/signin';
-// nosemgrep: node_api_key -- a public URL (the page where the key is generated), not a key
-export const KEY_PAGE_URL = 'https://www.supertext.com/en/integrations/api';
-/** Supertext's platform API (API v2): accounts and workspace keys are made on platform.supertext.com. */
-export const PLATFORM_ACCOUNT_URL = 'https://platform.supertext.com/en/signup';
-export const PLATFORM_KEY_URL = 'https://platform.supertext.com/en/settings/integrations';
+/** The Neo platform's login (login.supertext.com, as on www.supertext.com) in the reader's language: same five codes. */
+export const loginUrl = (code) => `https://login.supertext.com/${siteLanguage(code).code}`;
 
+const TABLES = new Map();
 /**
- * The reviewed string table of a language (plain object, so it can be passed to client
- * components). Languages without a reviewed table get English here; pages use getStrings()
- * (lib/interface-texts.js), which adds their Supertext translations from the CMS.
+ * The interface texts of a site language (plain object, so it can be passed to client
+ * components). Every language has every text: the tables are complete (test/i18n.test.mjs), and
+ * German for Germany is the Swiss German table in Germany's spelling.
  */
-export const strings = (locale) => ({ ...STRINGS.en, ...(STRINGS[siteLanguage(locale).strings] || {}) });
+export function strings(locale) {
+  const row = siteLanguage(locale);
+  if (!TABLES.has(row.code)) {
+    const table = { ...STRINGS.en, ...STRINGS[row.strings] };
+    TABLES.set(row.code, row.germany ? Object.fromEntries(Object.entries(table).map(([key, text]) => [key, toGermany(text)])) : table);
+  }
+  return TABLES.get(row.code);
+}
 
 /** One string with {placeholder} substitution. */
 export const format = (table, key, values = {}) =>
   (table[key] ?? key).replace(/\{(\w+)\}/g, (m, name) => (name in values ? values[name] : m));
 
-/** CMS links are written with /en/…; show them in the reader's language. */
 /**
- * The language segment for a path: an article (/news/<slug>) of a regional variant goes to its
- * parent's address (de-de → de-ch), the one the article's canonical names, so links don't point
- * at a copy. Everything else, the news list included, stays in the reader's language.
+ * A link to an article (already in the reader's language) that the language doesn't have
+ * (`newsGaps`, see languagePath): the article itself in English, or in the language it was written
+ * in, instead of an address that only redirects to the news list.
  */
-export const articleLocale = (locale, path) => (/^\/news\/[^/?#]+/.test(path) ? newsLocale(locale) : locale);
+export function existingArticleHref(url, locale, newsGaps = {}) {
+  const article = String(url || '').match(/^\/[^/]+\/news\/([^/?#]+)(.*)$/);
+  const versions = article && newsGaps[article[1]];
+  if (!versions?.length || versions.includes(locale)) return url;
+  return `/${versions.includes('en') ? 'en' : versions[0]}/news/${article[1]}${article[2]}`;
+}
+/** An address of this site written out in full (https://integrations.supertext.com/de-ch/…) with today's language code. */
+export function currentSiteUrl(url) {
+  const own = String(url || '').match(/^(https:\/\/integrations\.supertext\.com)\/([^/?#]+)(.*)$/);
+  const code = own && localeFor(own[2]);
+  return code ? `${own[1]}/${code}${own[3]}` : url;
+}
 
-/** `/${locale}/news/${slug}`: an article's address for a reader of `locale` (see articleLocale). */
-export const articleHref = (locale, slug) => `/${newsLocale(locale)}/news/${slug}`;
+/** `/${locale}/news/${slug}`: an article's address. */
+export const articleHref = (locale, slug) => `/${locale}/news/${slug}`;
 
+/** CMS links are written with /en/…; show them in the reader's language. */
 export function localizeHref(url, locale) {
   if (!url) return '#';
   const match = url.match(LOCALE_PREFIX);
   if (!match) return url;
-  const rest = url.slice(match[0].length);
-  return `/${articleLocale(locale, rest)}${rest}`;
+  return `/${locale}${url.slice(match[0].length)}`;
 }
 
 export const isExternal = (url) => /^https?:\/\//.test(url || '');

@@ -1,5 +1,6 @@
 // "Supported versions" is shared by all languages in the CMS (version numbers don't change).
 // Its few English words are translated here: whole sentences first, then the connecting words.
+import { baseLanguage } from './i18n.js';
 
 const SENTENCES = {
   de: {
@@ -32,8 +33,9 @@ const WORDS = {
 };
 
 export function localizeVersions(text, locale) {
-  if (!text || !WORDS[locale]) return text;
-  const sentence = SENTENCES[locale][text];
+  const language = baseLanguage(locale);
+  if (!text || !WORDS[language]) return text;
+  const sentence = SENTENCES[language][text];
   if (sentence) return sentence;
-  return WORDS[locale].reduce((out, [en, local]) => out.split(en).join(local), text);
+  return WORDS[language].reduce((out, [en, local]) => out.split(en).join(local), text);
 }

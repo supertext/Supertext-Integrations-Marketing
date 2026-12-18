@@ -1,20 +1,18 @@
 'use strict';
 // The website's language codes (path segments, web/src/lib/i18n.js → SITE_LANGUAGES) as far as the
 // CMS needs them: links back to the site, and the base language for emails and Stripe.
-const SITE_CODES = ['en', 'de-ch', 'de-de', 'de-at', 'gsw-zh', 'gsw-be', 'fr-ch', 'fr-fr', 'it', 'bg', 'cs', 'da', 'el', 'es', 'fi'];
+// The five languages of www.supertext.com, under the same codes.
+const SITE_CODES = ['en', 'de-DE', 'de-CH', 'fr', 'it'];
+// Codes the site used before December 2026 (lower case) and where they went.
+const MOVED = { de: 'de-CH', 'de-at': 'de-DE', 'gsw-zh': 'de-CH', 'gsw-be': 'de-CH', 'fr-ch': 'fr', 'fr-fr': 'fr' };
 
-/** A site code from a request, else English. Old codes (de, fr) map to the Swiss versions. */
+/** A site code from a request (in any spelling, old codes included), else English. */
 function siteCode(code) {
   const value = String(code || '').toLowerCase();
-  if (SITE_CODES.includes(value)) return value;
-  return { de: 'de-ch', fr: 'fr-ch' }[value] || 'en';
+  return SITE_CODES.find((c) => c.toLowerCase() === value) || MOVED[value] || 'en';
 }
 
-/** en, de, fr or it: the language of emails and of Stripe's checkout page (Swiss German → de). */
-function baseLanguage(code) {
-  const language = siteCode(code).split('-')[0];
-  if (language === 'gsw') return 'de';
-  return ['de', 'fr', 'it'].includes(language) ? language : 'en';
-}
+/** en, de, fr or it: the language of emails and of Stripe's checkout page. */
+const baseLanguage = (code) => siteCode(code).split('-')[0];
 
 module.exports = { SITE_CODES, siteCode, baseLanguage };

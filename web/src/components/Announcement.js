@@ -12,7 +12,7 @@ export default function Announcement({ announcement, locale }) {
     </>
   );
   return (
-    <div className="announcement" role="region" aria-label={label || text}>
+    <div className="announcement" role="region" aria-label={label || text} data-behind-menu="">
       {link?.url ? (
         <CmsLink link={link} locale={locale} className="announcement-inner">{content}</CmsLink>
       ) : (

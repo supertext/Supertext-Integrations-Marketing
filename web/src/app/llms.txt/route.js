@@ -41,7 +41,7 @@ export async function GET() {
     'Key facts:',
     '- Translations run on Swiss servers; editors review the results in their own system before publishing.',
     '- Target languages are regional (for example de-CH, fr-CH, it-CH), with formal or informal address.',
-    '- Each plugin needs a Supertext account and API key: https://www.supertext.com/en/integrations/api',
+    '- Each plugin needs a Supertext account and API key: sign up at https://platform.supertext.com/en/signup, keys under Settings → Integrations → API keys (https://platform.supertext.com/en/settings/integrations/api-keys). Plugins on the Classic API use keys from https://www.supertext.com/en/integrations/api.',
     '',
     '## Pages',
     ...pages

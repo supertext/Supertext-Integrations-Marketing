@@ -36,7 +36,7 @@ const nextConfig = {
       cache('/fonts/:path*', 'public, max-age=31536000, immutable'),
       // The icon file's name changes with its content (scripts/icon-sprite.mjs).
       cache('/:file(icons-[0-9a-f]+\\.svg)', 'public, max-age=31536000, immutable'),
-      cache('/:file(supertext-logo\\.svg|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|icon-512\\.png)', 'public, max-age=86400'),
+      cache('/:file(supertext-(?:wordmark|symbol)\\.svg|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|icon-512\\.png)', 'public, max-age=86400'),
       cache('/og/:path*', 'public, max-age=86400'),
       cache('/videos/:path*', 'public, max-age=86400'),
       {

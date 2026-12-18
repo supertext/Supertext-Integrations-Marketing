@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New design for the whole site, in the look of Supertext's platform: a light top bar (Integrations, SDK, Support, News, Roadmap, *Log in*, *Get your API key*) with a drawer on phones, and a small footer. The stylesheet is split by area (`web/src/app/styles/`).
+  - Start page: one searchable hub with a list of categories. A search without a match leads to a filled-in request; systems that aren't built yet are found by name and point to the roadmap. The cards have no screenshots any more (about 700 KB less on computers).
+  - Every integration page uses one template: top panel with screenshot, a row of facts, sections in two columns. Sections without content are left out. The Strapi page has a small demo with example texts.
+  - SDK page with the first call in every language and copy buttons; support page with four topics; news list with *Show more*; roadmap with search and requests grouped by category.
+  - The ☰ menu with supertext.com's links is gone; the language menu and the pages without a place in the menu are in the footer. The start page no longer lists systems that aren't built yet: they are on the roadmap.
+  - New interface texts in English, German, French, Italian and the regional variants; the other languages are translated by the CMS after the deployment. Addresses, redirects, structured data, sitemap, RSS and llms.txt are unchanged.
+- Fixed: release notes on the Swiss German and Swiss French integration pages were shown in English only, and the words in *Works with* (*or later*, *and*) were not translated everywhere, also in the page descriptions.
 - The Webflow FAQ and news article write their example addresses as `example.com/de-ch/about-us` → `example.com/de-ch/ueber-uns` (Google took the bare `/de-ch/…` paths for pages of this site and reported them as not found).
 - Links in translated texts that showed as `[text] (/address)` work again (nine places in Finnish, Czech, Greek and French (France)); the background translation now joins such links itself, and puts back placeholders it renamed (`{system}` → `{sistema}`). The repair of existing translations works again: since December it had compared only the entries' ids and changed nothing. Finnish: the category names *E-commerce*, *Email marketing*, *Design files* and *Documentation and office* were mixed up.
 - New language: Finnish `/fi/`, machine-translated from English (news shows the English articles). Dates and numbers in Finnish formats, og:locale `fi_FI`.

@@ -1,14 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Icon } from '@/components/Icons';
 import IntegrationCard from '@/components/IntegrationCard';
 import Markdown from '@/components/Markdown';
-import NewsCard, { articleSystems, newsDate } from '@/components/NewsCard';
-import SectionHead from '@/components/blocks/SectionHead';
+import NewsCard, { PostMeta, articleSystems } from '@/components/NewsCard';
 import { getArticle, getArticles, getIntegrations, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { JsonLd, ORG, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
-import { articleHref, isLocale, langTag, newsLocale } from '@/lib/i18n';
+import { articleHref, isLocale, langTag } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
+import { DEFAULT_CARD } from '@/lib/og-cards';
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
@@ -61,11 +62,12 @@ export default async function ArticlePage({ params }) {
         description: article.excerpt,
         datePublished: article.date,
         dateModified: article.updatedAt || article.date,
-        inLanguage: langTag(newsLocale(locale)),
+        inLanguage: langTag(locale),
         // Translated from English, unless the article was written in its language (no English version).
-        ...translatedBy(newsLocale(locale), versions.includes('en')),
+        ...translatedBy(locale, versions.includes('en')),
         mainEntityOfPage: pageUrl,
-        ...(cover && { image: [cover.src] }),
+        // Google wants an image for an article: without a cover, the site's card (as in og:image).
+        image: [cover ? cover.src : `${SITE_URL}${DEFAULT_CARD}`],
         author: { '@type': 'Organization', name: 'Supertext', url: ORG.url },
         publisher: ORG,
         ...(systems.length && { about: systems.map((s) => ({ '@type': 'SoftwareApplication', name: s.system })) }),
@@ -85,46 +87,39 @@ export default async function ArticlePage({ params }) {
     <>
       <JsonLd data={jsonLd} />
       <article>
-        <header className="hero hero-compact article-hero">
-          <div className="container article-container">
-            <p style={{ marginBottom: 24 }}>
-              <Link href={`/${locale}/news`} className="btn btn-text">← {t.newsAll}</Link>
-            </p>
-            <p className="news-meta">
-              <time dateTime={article.date}>{newsDate(article.date, locale)}</time> ·{' '}
-              <Link href={`/${locale}/news?category=${article.category}`}>{t[`newsCat_${article.category}`]}</Link>
-            </p>
-            <h1 className="display article-title">{article.title}</h1>
-            <p className="hero-sub">{article.excerpt}</p>
+        <header className={`dark-panel article-hero${cover ? '' : ' plain'}`}>
+          <div>
+            <Link className="back-link" href={`/${locale}/news`}><Icon name="arrow" />{t.newsTitle}</Link>
+            <PostMeta article={article} locale={locale} t={t} />
+            <h1>{article.title}</h1>
+            <p className="lede">{article.excerpt}</p>
           </div>
+          {cover && (
+            <figure>
+              <Image src={cover.src} alt={cover.alt || ''} width={cover.width} height={cover.height} sizes="(max-width: 1000px) 100vw, 640px" preload fetchPriority="high" />
+            </figure>
+          )}
         </header>
-        <div className="container article-container">
-          {cover && <Image className="article-cover" src={cover.src} alt={cover.alt || ''} width={cover.width} height={cover.height} sizes="(max-width: 820px) 100vw, 760px" preload fetchPriority="high" />}
-          <Markdown locale={locale} className="prose article-body">{article.body}</Markdown>
-        </div>
+        <Markdown locale={locale} t={t} className="prose article-body">{article.body}</Markdown>
       </article>
 
       {cards.length > 0 && (
-        <section className="section">
-          <div className="container">
-            <SectionHead title={t.newsInArticle} />
-            <div className="integrations">
-              {cards.map((item) => <IntegrationCard key={item.slug} item={item} locale={locale} t={t} />)}
-            </div>
+        <section className="section" id="integrations">
+          <h2>{t.newsInArticle}</h2>
+          <div className="card-grid three">
+            {cards.map((item) => <IntegrationCard key={item.slug} item={item} locale={locale} t={t} />)}
           </div>
         </section>
       )}
 
       {more.length > 0 && (
-        <section className="section" style={cards.length ? { paddingTop: 0 } : undefined}>
-          <div className="container">
-            <SectionHead title={t.newsMore} />
-            <div className="news-grid">
-              {more.map((a) => <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={all} />)}
-            </div>
-            <p className="roadmap-link">
-              <Link href={`/${locale}/news`} className="btn btn-text">{t.newsAll} →</Link>
-            </p>
+        <section className="section more-news">
+          <div className="section-head">
+            <h2>{t.newsMore}</h2>
+            <Link className="arrow-link" href={`/${locale}/news`}>{t.newsAll}<Icon name="arrow" /></Link>
+          </div>
+          <div className="news-grid">
+            {more.map((a) => <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={all} />)}
           </div>
         </section>
       )}

@@ -1,4 +1,4 @@
-import { LOCALES, hreflangTag, hreflangs, indexedLanguage, newsLocale, ogLocale } from './i18n';
+import { LOCALES, hreflangs, ogLocale } from './i18n';
 import { DEFAULT_CARD } from './og-cards';
 
 export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -10,11 +10,11 @@ export const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replac
 export const indexingAllowed = () => process.env.ALLOW_INDEXING === 'true';
 
 /**
- * robots metadata for a page: noindex (links still followed) before launch, in languages kept out
- * of search (indexedLanguage) and where the CMS entry says so (`noIndex`, then nofollow too).
+ * robots metadata for a page: noindex (links still followed) before launch and where the CMS
+ * entry says so (`noIndex`, then nofollow too).
  */
 export const robotsFor = (locale, noIndex = false) =>
-  noIndex || !indexingAllowed() || !indexedLanguage(locale) ? { index: false, follow: !noIndex } : undefined;
+  noIndex || !indexingAllowed() ? { index: false, follow: !noIndex } : undefined;
 
 export const ORG = {
   '@type': 'Organization',
@@ -32,20 +32,12 @@ export const ORG = {
 };
 
 /**
- * canonical + hreflang for a path that exists in `locales` (translated versions).
- * A locale without its own version shows the English text, so its canonical is the English page
- * (news: the parent language's article). hreflang keys are language tags (de-CH, plus the de/fr
- * catch-alls; none for Swiss German), paths use the site's codes (/de-ch/).
- * `path` is the part after the locale ('' for the start page, '/pricing', …).
+ * canonical + hreflang for a path that exists in `locales` (the languages with a version). Every
+ * version is its own canonical and lists all of them, x-default included, so the set is reciprocal.
+ * `path` is the part after the language ('' for the start page, '/pricing', …).
  */
 export function alternates(locale, path, locales = LOCALES) {
-  // An article in a regional variant is its parent language's (de-de shows de-ch's article).
-  const parent = path.startsWith('/news/') ? newsLocale(locale) : null;
-  const own = locales.includes(locale) ? locale : parent && locales.includes(parent) ? parent : 'en';
-  // Swiss German pages carry no hreflang (Google has no code for them, hreflangTag), so they
-  // aren't part of the set; every other version lists the set without them.
-  const languages = hreflangTag(locale) ? hreflangs(locales, (l) => `/${l}${path}`) : {};
-  return { canonical: `/${own}${path}`, languages };
+  return { canonical: `/${locale}${path}`, languages: hreflangs(locales, (l) => `/${l}${path}`) };
 }
 
 /**

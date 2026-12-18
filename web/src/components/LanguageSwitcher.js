@@ -2,72 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { LOCALE_PREFIX, SITE_LANGUAGES, langTag, languagePath } from '@/lib/i18n';
-
-// Variants of one language (Deutsch (Schweiz), Deutsch (Deutschland) …) under one heading; a
-// family with a single version (and every language not listed here) is a plain option.
-const FAMILIES = [
-  { label: 'Deutsch', test: /^(de|gsw)(-|$)/ },
-  { label: 'Français', test: /^fr(-|$)/ },
-  { label: 'Italiano', test: /^it(-|$)/ },
-  { label: 'Português', test: /^pt(-|$)/ },
-  { label: 'Srpski', test: /^sr(-|$)/ },
-  { label: '中文', test: /^zh(-|$)/ },
-];
-const family = (code) => FAMILIES.find((f) => f.test.test(code));
-const GROUPS = [];
-for (const { code } of SITE_LANGUAGES) {
-  const f = family(code);
-  const label = f ? f.label : code;
-  const group = GROUPS.find((g) => g.label === label);
-  if (group) group.codes.push(code);
-  else GROUPS.push({ label, codes: [code] });
-}
-const NAMES = Object.fromEntries(SITE_LANGUAGES.map((l) => [l.code, l.name]));
-
-/** Every site language as a link (families grouped), the current one marked with aria-current. */
-export function LanguageLinks({ locale, href }) {
-  const item = (code) => (
-    <li key={code}>
-      <a href={href(code)} lang={langTag(code)} hrefLang={langTag(code)} aria-current={code === locale ? 'true' : undefined}>
-        {NAMES[code]}
-      </a>
-    </li>
-  );
-  return (
-    <ul>
-      {GROUPS.map((group) =>
-        group.codes.length === 1 ? (
-          item(group.codes[0])
-        ) : (
-          <li key={group.label} className="lang-group">
-            <span>{group.label}</span>
-            <ul>{group.codes.map(item)}</ul>
-          </li>
-        )
-      )}
-    </ul>
-  );
-}
+import { LOCALE_PREFIX, languagePath, menuLanguages, siteLanguage } from '@/lib/i18n';
 
 /**
- * `/<code>/…`: the current page in another language (no query string, see LanguageSwitcher); for an
- * article that language doesn't have, its news list (`newsGaps`, from getNewsGaps()).
+ * The language menu, as on supertext.com: a button with the current language that opens a list of
+ * the four languages (German once; `german` is the German version for this visitor, lib/i18n.js →
+ * germanFor). Real links in a <details>, so search engines find the versions in the HTML and it
+ * works without JavaScript. Each link goes to the same page in that language (an article's news
+ * list where it has no version, `newsGaps`); the list closes on Escape and on a click outside.
+ * `down`: in the phone menu, where the list opens downwards and the button shows the language's
+ * name (supertext.com's footer button shows the short code, its phone menu the name).
  */
-export function useLanguageHref(newsGaps) {
-  const rest = (usePathname() || '/').replace(LOCALE_PREFIX, '');
-  return (code) => languagePath(code, rest, newsGaps);
-}
-
-/**
- * The language menu: a button that opens a list of real links (<details> with <a href>), so search
- * engines find every language version of the page in the HTML, and it works without JavaScript.
- * Each link goes to the same page in that language (an article's news list where it has no version); the list closes on Escape and on a click outside.
- */
-export default function LanguageSwitcher({ locale, label, icon, newsGaps }) {
+export default function LanguageSwitcher({ locale, german, label, newsGaps, down }) {
   const ref = useRef(null);
   // No query string: useSearchParams would keep the menu out of the server-rendered HTML.
-  const href = useLanguageHref(newsGaps);
+  const rest = (usePathname() || '/').replace(LOCALE_PREFIX, '');
   useEffect(() => {
     const close = (event) => {
       const menu = ref.current;
@@ -81,20 +30,21 @@ export default function LanguageSwitcher({ locale, label, icon, newsGaps }) {
       document.removeEventListener('keydown', close);
     };
   }, []);
+  const current = siteLanguage(locale);
   return (
-    <details className="lang-switch" ref={ref}>
-      <summary className="lang-select" aria-label={`${label}: ${NAMES[locale] || locale}`}>
-        {icon && (
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1.2" />
-            <ellipse cx="7" cy="7" rx="2.5" ry="6" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M1 7h12" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
-        )}
-        {NAMES[locale] || locale}
+    <details className={down ? 'lang-switch lang-down' : 'lang-switch'} ref={ref}>
+      <summary aria-label={`${label}: ${current.name}`}>
+        <svg aria-hidden="true" focusable="false"><use href="/footer-icons.svg#globe" /></svg>
+        {down ? current.name : current.short}
       </summary>
       <nav className="lang-panel" aria-label={label}>
-        <LanguageLinks locale={locale} href={href} />
+        <ul>
+          {menuLanguages(locale, german).map(({ code, name, current: own }) => (
+            <li key={code}>
+              <a href={languagePath(code, rest, newsGaps)} lang={code} hrefLang={code} aria-current={own ? 'true' : undefined}>{name}</a>
+            </li>
+          ))}
+        </ul>
       </nav>
     </details>
   );

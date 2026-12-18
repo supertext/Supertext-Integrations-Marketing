@@ -26,11 +26,21 @@ test('systems without a plugin yet', () => {
 });
 
 test('preview paths', () => {
-  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'de'), '/de');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'de'), '/de-CH');
   assert.equal(previewPath('api::page.page', { slug: 'pricing' }, 'en'), '/en/pricing');
   assert.equal(previewPath('api::integration.integration', { slug: 'strapi' }, 'fr'), '/fr/integrations/strapi');
-  assert.equal(previewPath('api::article.article', { slug: 'roadmap' }, 'de'), '/de/news/roadmap');
+  assert.equal(previewPath('api::article.article', { slug: 'roadmap' }, 'de'), '/de-CH/news/roadmap');
+  assert.equal(previewPath('api::page.page', { slug: 'faq' }, 'it'), '/it/faq');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, undefined), '/en');
   assert.equal(previewPath('api::subscription.subscription', {}, 'en'), null);
+});
+
+test('preview of locales the site no longer reads shows the language that replaced them', () => {
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'de-AT'), '/de-DE');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'de-DE'), '/de-DE');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'gsw-u-sd-chzh'), '/de-CH');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'fr-FR'), '/fr');
+  assert.equal(previewPath('api::page.page', { slug: 'home' }, 'fi'), '/en');
 });
 
 test('every screenshot source belongs to a seeded integration with a repo', () => {

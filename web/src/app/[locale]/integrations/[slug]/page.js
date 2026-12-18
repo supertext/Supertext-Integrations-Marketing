@@ -1,17 +1,20 @@
-import Image from 'next/image';
+import { Fragment } from 'react';
 import { IN_SUBSCRIPTION } from '@/lib/inSubscription';
 import { PLATFORM_ONLY, PLATFORM_OPTION } from '@/lib/platformApi';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isHiddenLink } from '@/lib/hidden-links';
 import Blocks from '@/components/Blocks';
-import SectionHead from '@/components/blocks/SectionHead';
+import { DEMOS } from '@/components/demos';
+import DetailHero from '@/components/DetailHero';
+import Facts from '@/components/Facts';
+import { Icon } from '@/components/Icons';
 import Markdown from '@/components/Markdown';
-import Mark from '@/components/Mark';
 import IntegrationCard from '@/components/IntegrationCard';
 import NewsCard, { articleSystems } from '@/components/NewsCard';
 import PlannedIntegration from '@/components/PlannedIntegration';
-import { Check } from '@/components/Icons';
+import Rows from '@/components/Rows';
+import Split from '@/components/Split';
 import VideoPlayer from '@/components/VideoPlayer';
 import { posterFor, youtubeId } from '@/lib/video';
 import { getArticles, getIntegration, getIntegrations, getRequestCounts, hasPlugin, imageProps, mediaUrl, translatedLocales } from '@/lib/strapi';
@@ -19,9 +22,11 @@ import { ogCard } from '@/lib/og-cards';
 import { JsonLd, ORG, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
 import { plainText } from '@/lib/page';
 import { faqJsonLd } from '@/lib/page';
+import { CATEGORY_NAMES, groupOf, relatedTo } from '@/lib/hub';
 import { localizeVersions } from '@/lib/versions';
-import { ACCOUNT_URL, KEY_PAGE_URL, PLATFORM_ACCOUNT_URL, PLATFORM_KEY_URL, format, isLocale, formatLocale, langTag } from '@/lib/i18n';
+import { format, isLocale, formatLocale, langTag } from '@/lib/i18n';
 import { getStrings } from '@/lib/interface-texts';
+import { CLASSIC_ACCOUNT_URL, CLASSIC_KEY_URL, localizeSupertextUrl, neoKeyUrl, neoSignupUrl } from '@/lib/supertextMenu';
 
 /** The main button's label, by where it leads. */
 function linkLabel(url, t) {
@@ -52,8 +57,11 @@ export async function generateMetadata({ params }) {
   const title =
     item.seo?.metaTitle ||
     brandTitle(planned ? format(t, roadmap ? 'plannedMetaTitleRoadmap' : 'plannedMetaTitleRequest', system) : format(t, 'integrationTitle', system));
-  // Name the system in the description (summaries often don't), and fill short ones from the description text.
-  const named = (text) => (text && !text.toLowerCase().includes(item.system.toLowerCase()) ? `${item.system}: ${text}` : text);
+  // Lead with what people search for ("Shopify AI translation plugin: …") where the summary doesn't name
+  // the system; fill short ones from the description text.
+  // French puts a (non-breaking) space before the colon.
+  const colon = locale === 'fr' ? '\u00a0: ' : ': ';
+  const named = (text) => (text && !text.toLowerCase().includes(item.system.toLowerCase()) ? `${format(t, 'integrationTitle', system)}${colon}${text}` : text);
   const firstSentence = (md) => plainText(md || '').match(/^.*?[.!?](\s|$)/)?.[0]?.trim();
   const description = item.seo?.metaDescription
     ? metaDescription([item.seo.metaDescription])
@@ -94,8 +102,7 @@ export default async function IntegrationPage({ params }) {
     { id: youtubeId(listed?.demoVideo ?? item.demoVideo), label: t.videoDemo, poster: posterFor(slug, 'demo') },
     { id: youtubeId(listed?.installVideo ?? item.installVideo), label: t.videoInstall, poster: posterFor(slug, 'install') },
   ].filter((v) => v.id);
-  const related = all.filter((i) => i.category === item.category && i.slug !== slug && hasPlugin(i)).slice(0, 4)
-    .map((i) => ({ ...i, logoUrl: mediaUrl(i.logo), screenshot: imageProps(i.screenshot) }));
+  const related = relatedTo(item, all, 3).map((i) => ({ ...i, logoUrl: mediaUrl(i.logo) }));
   // News about this integration: every article that lists it in its systems, newest first.
   const systems = all.map((i) => ({ slug: i.slug, system: i.system, logoUrl: mediaUrl(i.logo), screenshot: imageProps(i.screenshot) }));
   const news = (await getArticles(locale).catch(() => []))
@@ -114,6 +121,8 @@ export default async function IntegrationPage({ params }) {
         url: pageUrl,
         applicationCategory: 'BusinessApplication',
         applicationSubCategory: 'Translation plugin',
+        // A plugin runs inside its system: that is its platform for search engines.
+        operatingSystem: item.system,
         inLanguage: langTag(locale),
         ...(item.supportedVersions && { softwareRequirements: item.supportedVersions }),
         ...(release?.version && { softwareVersion: release.version }),
@@ -140,190 +149,134 @@ export default async function IntegrationPage({ params }) {
   };
   const faq = faqJsonLd(item.blocks, locale);
   const docs = item.repo ? `https://github.com/${item.repo}/blob/main/docs` : null;
+  const main = docs
+    ? { href: `${docs}/INSTALLATION.md`, label: item.stage === 'in_development' ? t.installationGuide : t.installPlugin }
+    : item.url && { href: item.url, label: linkLabel(item.url, t) };
+  const system = { system: item.system };
+  const sibling = SIBLINGS[item.slug];
+  const demo = DEMOS[item.slug];
 
   return (
     <>
       <JsonLd data={jsonLd} />
       {faq && <JsonLd data={faq} />}
-      <section className="hero hero-compact">
-        <div className="container">
-          <p style={{ marginBottom: 24 }}>
-            <Link href={`/${locale}/integrations`} className="btn btn-text">← {t.allIntegrations}</Link>
-          </p>
-          <div className="integration-hero">
-            <Mark slug={item.slug} name={item.system} logo={mediaUrl(item.logo)} large />
-            <div style={{ display: 'grid', gap: 16 }}>
-              <h1 className="display">
-                <span className="h1-kicker">{t.integrationHeading}</span> {item.system}
-              </h1>
-              <p className="hero-sub">{item.summary}</p>
-              <div className="integration-meta">
-                {item.stage === 'in_development' ? (
-                  <Link href={`/${locale}/roadmap`} className="status dev">{t.inDevelopment}</Link>
-                ) : (
-                  <span className="status live">{t.stage_live}</span>
-                )}
-                <span className="tag">{t[`category_${item.category}`]}</span>
-                {release?.version && <a className="tag version" href={release.url} target="_blank" rel="noopener">v{release.version}</a>}
-              </div>
-              {SIBLINGS[item.slug] && (
-                <p className="sibling-plugin">
-                  {t[`${SIBLINGS[item.slug].key}Text`]}{' '}
-                  <Link href={`/${locale}/integrations/${SIBLINGS[item.slug].slug}`}>{t[`${SIBLINGS[item.slug].key}Link`]} →</Link>
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <DetailHero
+        back={{ href: `/${locale}/integrations#${groupOf(item.category)}`, label: format(t, 'groupIntegrations', { category: t[CATEGORY_NAMES[groupOf(item.category)] || `category_${item.category}`] }) }}
+        item={{ ...item, logoUrl: mediaUrl(item.logo) }}
+        title={`${t.integrationHeading} ${item.system}`}
+        text={item.summary}
+        image={screenshot}
+      >
+        {main && <a className="btn btn-primary" href={main.href} target="_blank" rel="noopener">{main.label}</a>}
+        {docs && <a className="btn btn-secondary" href={`${docs}/USER_GUIDE.md`} target="_blank" rel="noopener">{t.userGuide}</a>}
+      </DetailHero>
+      <Facts
+        items={[
+          item.stage === 'in_development' && [t.status, <Link key="s" href={`/${locale}/roadmap`}>{t.inDevelopment}</Link>],
+          [t.worksWith, localizeVersions(item.supportedVersions, locale)],
+          release?.version && [t.statsColVersion, <a key="v" className="quiet" href={release.url} target="_blank" rel="noopener">{release.version}{release.releasedAt && `, ${dateFormat(release.releasedAt, locale)}`}</a>],
+          [t.price, IN_SUBSCRIPTION.has(item.slug) ? t.inSubscriptionTitle : item.license ? format(t, 'priceOpenSource', { license: item.license }) : t.free],
+          [t.help, (
+            <Fragment key="h">
+              {item.url && item.url !== main?.href && <a href={item.url} target="_blank" rel="noopener">{linkLabel(item.url, t)}</a>}
+              <Link href={`/${locale}/support?platform=${item.slug}`}>{t.supportNav}</Link>
+            </Fragment>
+          )],
+        ]}
+      />
 
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container detail">
-          <div style={{ display: 'grid', gap: 24 }}>
-            {screenshot && (
-              <figure className="screenshot">
-                <Image src={screenshot.src} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} sizes="(max-width: 960px) 100vw, 860px" preload fetchPriority="high" />
-              </figure>
-            )}
-            {item.description && (
-              <section className="card detail-section">
-                <h2>{t.howItWorks}</h2>
-                <Markdown locale={locale}>{item.description}</Markdown>
-              </section>
-            )}
-            {videos.length > 0 && (
-              <section className="card detail-section">
-                <h2 className="video-title">
-                  {t.videosTitle}
-                  {locale !== 'en' && <span className="video-lang">{t.videoEnglish}</span>}
-                </h2>
-                <div className={`videos${videos.length === 1 ? ' single' : ''}`}>
-                  {videos.map((v) => (
-                    <VideoPlayer key={v.id} id={v.id} label={v.label} poster={v.poster} playLabel={t.videoPlay} title={format(t, 'videoFrameTitle', { system: item.system, video: v.label })} />
-                  ))}
-                </div>
-                <p className="video-note">{t.videoPrivacy}</p>
-              </section>
-            )}
-            {item.features?.length > 0 && (
-              <section className="card detail-section">
-                <h2>{format(t, 'whatItDoes', { system: item.system })}</h2>
-                <ul className="check-list">
-                  {item.features.map((f, i) => (
-                    <li key={f.id ?? i}><Check /><span>{f.text}</span></li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {item.aboutSystem && (
-              <section className="card detail-section">
-                <h2>{format(t, 'aboutSystem', { system: item.system })}</h2>
-                <Markdown locale={locale}>{item.aboutSystem}</Markdown>
-              </section>
-            )}
-            {item.fileExport && (
-              <section className="card detail-section">
-                <h2>{t.filesTeaserTitle}</h2>
-                <p>{format(t, 'filesTeaserText', { formats: localizeVersions(item.fileFormats, locale) })}</p>
-                <p><Link href={`/${locale}/integrations/${slug}/files`} className="btn btn-text">{/html/i.test(item.fileFormats || '') ? t.filesTeaserLink : t.filesTeaserLinkXliff} →</Link></p>
-              </section>
-            )}
-            {item.builtInTranslation && (
-              <section className="card detail-section">
-                <h2>{t.comparedWithBuiltIn}</h2>
-                <Markdown locale={locale}>{item.builtInTranslation}</Markdown>
-                <p><Link href={`/${locale}/compare`} className="btn btn-text">{t.compareLink} →</Link></p>
-              </section>
-            )}
-            {item.security && (
-              <section className="card detail-section" id="security">
-                <h2>{t.securityTitle}</h2>
-                <Markdown locale={locale}>{item.security}</Markdown>
-              </section>
-            )}
-            <div className="notice highlight" style={{ margin: 0, maxWidth: 'none' }}>
-              <h2 style={{ fontSize: 20, marginBottom: 8 }}>{t.gettingStarted}</h2>
-              {PLATFORM_ONLY.has(item.slug) ? (
-                <Markdown locale={locale}>{format(t, 'gettingStartedPlatform', { account: PLATFORM_ACCOUNT_URL, apiKey: PLATFORM_KEY_URL })}</Markdown>
-              ) : (
-                <Markdown locale={locale}>{format(t, IN_SUBSCRIPTION.has(item.slug) ? 'gettingStartedSignIn' : 'gettingStartedText', { account: ACCOUNT_URL, apiKey: KEY_PAGE_URL })}</Markdown>
-              )}
-              {PLATFORM_OPTION.has(item.slug) && (
-                <Markdown locale={locale}>{format(t, 'gettingStartedPlatformOption', { account: PLATFORM_ACCOUNT_URL, apiKey: PLATFORM_KEY_URL })}</Markdown>
-              )}
+      {demo && (
+        <Split
+          id="try"
+          title={t.demoTitle}
+          aside={<ol className="steps">{demo.steps.map(([name, text]) => <li key={name}><div><b>{t[name]}</b>{t[text]}</div></li>)}</ol>}
+        >
+          <demo.Demo />
+          <p className="caption">{format(t, 'demoCaption', system)}</p>
+        </Split>
+      )}
+      {item.features?.length > 0 && (
+        <Split title={format(t, 'whatItDoes', system)}>
+          <Rows items={item.features.map((f) => f.text)} locale={locale} />
+        </Split>
+      )}
+      {item.description && (
+        <Split id="how" title={t.howItWorks} text={[item.integrationType, item.technology].filter(Boolean).map((line) => <span key={line} className="line">{line}</span>)}>
+          <Markdown locale={locale}>{item.description}</Markdown>
+          {sibling && (
+            <div className="box">
+              <p>{t[`${sibling.key}Text`]}</p>
+              <Link className="btn btn-small btn-secondary" href={`/${locale}/integrations/${sibling.slug}`}>{t[`${sibling.key}Link`]}</Link>
             </div>
+          )}
+        </Split>
+      )}
+      {videos.length > 0 && (
+        <Split id="videos" title={locale === 'en' ? t.videosTitle : `${t.videosTitle} ${t.videoEnglish}`} text={t.videoPrivacy}>
+          <div className={`videos${videos.length === 1 ? ' single' : ''}`}>
+            {videos.map((v) => (
+              <VideoPlayer key={v.id} id={v.id} label={v.label} poster={v.poster} playLabel={t.videoPlay} title={format(t, 'videoFrameTitle', { system: item.system, video: v.label })} />
+            ))}
           </div>
-          <aside className="facts">
-            <div className="card">
-              <dl>
-                <div>
-                  <dt>{t.status}</dt>
-                  <dd>
-                    {item.stage === 'in_development' ? (
-                      <><Link href={`/${locale}/roadmap`}>{t.inDevelopment}</Link>{' · '}{t.statusDevText}</>
-                    ) : (
-                      <>{t.stage_live}{' · '}{t.statusLiveText}</>
-                    )}
-                  </dd>
-                </div>
-                {item.integrationType && (<div><dt>{t.typeOfIntegration}</dt><dd>{item.integrationType}</dd></div>)}
-                {item.supportedVersions && (<div><dt>{t.supportedVersions}</dt><dd>{localizeVersions(item.supportedVersions, locale)}</dd></div>)}
-                {item.technology && (<div><dt>{t.technology}</dt><dd>{item.technology}</dd></div>)}
-                {item.license && (<div><dt>{t.license}</dt><dd>{item.license}</dd></div>)}
-                {release?.version && (
-                  <div>
-                    <dt>{t.latestRelease}</dt>
-                    <dd><a href={release.url} target="_blank" rel="noopener">v{release.version}</a>{release.releasedAt && ` · ${dateFormat(release.releasedAt, locale)}`}</dd>
-                  </div>
-                )}
-              </dl>
-              <div style={{ display: 'grid', gap: 8, marginTop: 20 }}>
-                {item.url && <a className="btn btn-primary btn-block" href={item.url} target="_blank" rel="noopener">{linkLabel(item.url, t)}</a>}
-                {docs && <a className="btn btn-secondary btn-block" href={`${docs}/INSTALLATION.md`} target="_blank" rel="noopener">{t.installationGuide}</a>}
-                {docs && <a className="btn btn-secondary btn-block" href={`${docs}/USER_GUIDE.md`} target="_blank" rel="noopener">{t.userGuide}</a>}
-              </div>
-            </div>
-            <div className="card" style={{ background: 'var(--dark-green)', color: 'var(--solid-white)', borderColor: 'var(--dark-green)', display: 'grid', gap: 12 }}>
-              {IN_SUBSCRIPTION.has(item.slug) ? (
-                <>
-                  <h2 style={{ fontSize: 20 }}>{t.inSubscriptionTitle}</h2>
-                  <p style={{ color: '#c9d4d3', fontSize: 14 }}>{format(t, 'inSubscriptionText', { system: item.system })}</p>
-                  <a className="btn btn-mint" href={`https://www.supertext.com/${locale}/subscriptions`} target="_blank" rel="noopener">{t.seeSubscriptions}</a>
-                </>
-              ) : (
-                <>
-                  <h2 style={{ fontSize: 20 }}>{format(t, 'supportForPlatform', { system: item.system })}</h2>
-                  <p style={{ color: '#c9d4d3', fontSize: 14 }}>{t.supportForPlatformText}</p>
-                  {!isHiddenLink('/pricing') && <Link className="btn btn-mint" href={`/${locale}/pricing?platform=${item.slug}`}>{t.seePlans}</Link>}
-                </>
-              )}
-              <Link className="btn btn-text support-link" href={`/${locale}/support?platform=${item.slug}`}>{t.supportLink} →</Link>
-            </div>
-          </aside>
-        </div>
-      </section>
+        </Split>
+      )}
+      {item.fileExport && (
+        <Split id="files" title={t.filesTeaserTitle}>
+          <p className="muted">{format(t, 'filesTeaserText', { formats: localizeVersions(item.fileFormats, locale) })}</p>
+          <p><Link href={`/${locale}/integrations/${slug}/files`} className="text-link">{/html/i.test(item.fileFormats || '') ? t.filesTeaserLink : t.filesTeaserLinkXliff}</Link></p>
+        </Split>
+      )}
+      {item.builtInTranslation && (
+        <Split id="compared" title={t.comparedWithBuiltIn}>
+          <Markdown locale={locale}>{item.builtInTranslation}</Markdown>
+          <p><Link href={`/${locale}/compare`} className="text-link">{t.compareLink}</Link></p>
+        </Split>
+      )}
+      {item.security && <Split id="security" title={t.securityTitle}><Markdown locale={locale}>{item.security}</Markdown></Split>}
+      {item.aboutSystem && <Split id="about" title={format(t, 'aboutSystem', system)}><Markdown locale={locale}>{item.aboutSystem}</Markdown></Split>}
+      <Split id="start" title={t.gettingStarted}>
+        {PLATFORM_ONLY.has(item.slug) ? (
+          <Markdown locale={locale}>{format(t, 'gettingStartedPlatform', { account: neoSignupUrl(locale), apiKey: neoKeyUrl(locale) })}</Markdown>
+        ) : (
+          <Markdown locale={locale} classic>{format(t, IN_SUBSCRIPTION.has(item.slug) ? 'gettingStartedSignIn' : 'gettingStartedText', { account: CLASSIC_ACCOUNT_URL, apiKey: CLASSIC_KEY_URL })}</Markdown>
+        )}
+        {PLATFORM_OPTION.has(item.slug) && (
+          <Markdown locale={locale} className="prose more">{format(t, 'gettingStartedPlatformOption', { account: neoSignupUrl(locale), apiKey: neoKeyUrl(locale) })}</Markdown>
+        )}
+        {IN_SUBSCRIPTION.has(item.slug) ? (
+          <div className="box">
+            <div><b>{t.inSubscriptionTitle}</b><p>{format(t, 'inSubscriptionText', system)}</p></div>
+            <a className="btn btn-small btn-secondary" href={localizeSupertextUrl('https://www.supertext.com/en/subscriptions', locale)} target="_blank" rel="noopener">{t.seeSubscriptions}</a>
+          </div>
+        ) : (
+          <div className="box">
+            <div><b>{format(t, 'supportForPlatform', system)}</b><p>{t.supportForPlatformText}</p></div>
+            {isHiddenLink('/pricing')
+              ? <Link className="btn btn-small btn-secondary" href={`/${locale}/support?platform=${item.slug}`}>{t.supportLink}</Link>
+              : <Link className="btn btn-small btn-secondary" href={`/${locale}/pricing?platform=${item.slug}`}>{t.seePlans}</Link>}
+          </div>
+        )}
+      </Split>
 
-      <Blocks blocks={item.blocks} locale={locale} t={t} />
+      <Blocks blocks={item.blocks} locale={locale} t={t} platform={item.slug} />
 
       {news.length > 0 && (
-        <section className="section">
-          <div className="container">
-            <SectionHead title={format(t, 'integrationNews', { system: item.system })} />
-            <div className="news-grid">
-              {news.map((a) => <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={systems} />)}
-            </div>
-            <p className="roadmap-link"><Link href={`/${locale}/news`} className="btn btn-text">{t.allNewsLink} →</Link></p>
+        <section className="section" id="news">
+          <div className="section-head">
+            <h2>{format(t, 'integrationNews', system)}</h2>
+            <Link className="arrow-link" href={`/${locale}/news`}>{t.newsAll}<Icon name="arrow" /></Link>
+          </div>
+          <div className="news-grid">
+            {news.map((a) => <NewsCard key={a.slug} article={a} locale={locale} t={t} systems={systems} />)}
           </div>
         </section>
       )}
 
       {related.length > 0 && (
         <section className="section">
-          <div className="container">
-            <SectionHead title={t.moreIntegrations} subtitle={t[`category_${item.category}`]} />
-            <div className="integrations">
-              {related.map((r) => <IntegrationCard key={r.slug} item={r} locale={locale} t={t} />)}
-            </div>
+          <h2>{t.moreIntegrations}</h2>
+          <div className="card-grid three">
+            {related.map((r) => <IntegrationCard key={r.slug} item={r} locale={locale} t={t} />)}
           </div>
         </section>
       )}

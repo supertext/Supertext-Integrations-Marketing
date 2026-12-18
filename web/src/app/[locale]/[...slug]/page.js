@@ -1,8 +1,8 @@
 import { CmsPage, pageMetadata } from '@/lib/page';
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { locale, slug } = await params;
-  return pageMetadata(slug.join('/'), locale);
+  return pageMetadata(slug.join('/'), locale, await searchParams);
 }
 
 export default async function Page({ params, searchParams }) {

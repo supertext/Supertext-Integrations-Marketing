@@ -23,6 +23,16 @@ const mediaToIds = (value) =>
 
 const INTEGRATION = 'api::integration.integration';
 
+/**
+ * The locales the website reads (en and translate-site.js's TARGETS: de, fr, it) that exist in this
+ * CMS. The ones used before December 2026 (de-DE, gsw-…, fr-FR, bg …) are left as they are.
+ */
+async function siteLocales(strapi) {
+  const { TARGETS } = require('./translate-site');
+  const existing = new Set((await strapi.plugin('i18n').service('locales').find()).map((l) => l.code));
+  return ['en', ...TARGETS].filter((code) => existing.has(code));
+}
+
 /** Technology, versions, licence, about text, features and description: only fills empty fields. */
 async function addIntegrationDetails(strapi) {
   const DETAILS = require('./seed/integration-details.json');
@@ -2053,7 +2063,7 @@ async function addSiteExamples(strapi) {
   const GERMAN = ['typo3-automatisch-uebersetzen', 'contao-uebersetzen', 'shopify-shop-uebersetzen', 'wordpress-mehrsprachig', 'joomla-automatisch-uebersetzen'];
   const change = async (slug, locale, edit) => {
     const doc = await docs.findFirst({ locale, status: 'draft', filters: { slug } });
-    if (!doc?.body || doc.body.includes('integrations.supertext.com/gsw-zh')) return;
+    if (!doc?.body || /integrations\.supertext\.com\/(gsw-zh|de-CH)\b/.test(doc.body)) return;
     const body = edit(doc.body);
     if (!body || body === doc.body) return;
     const live = await docs.findOne({ documentId: doc.documentId, locale, status: 'published', fields: ['updatedAt'] });
@@ -2078,6 +2088,34 @@ async function addSiteExamples(strapi) {
     await change(slug, 'de', (body) =>
       body.replace(/^(> \*\*Schweizer Hochdeutsch:\*\*.*?)$/m, (line) => line + examples.deBox)
     );
+  }
+  return true;
+}
+
+/**
+ * The site examples after the languages changed (December 2026): the Zurich and Bernese German
+ * versions are gone, so the articles compare German (Switzerland) with German (Germany). Replaces
+ * the November wording where a version still has it, in every language it was written in; versions
+ * with unpublished edits are left alone.
+ */
+async function updateSiteExamples(strapi) {
+  const ARTICLE = 'api::article.article';
+  const { NOVEMBER, ...current } = require('./seed/site-examples');
+  const docs = strapi.documents(ARTICLE);
+  const pairs = { en: ['en'], de: ['de', 'deBox'], fr: ['fr'], it: ['it'] };
+  for (const [locale, keys] of Object.entries(pairs)) {
+    const versions = await docs.findMany({ locale, status: 'draft', fields: ['documentId', 'slug', 'body', 'updatedAt'], limit: 500 });
+    for (const doc of versions) {
+      if (!doc.body?.includes('integrations.supertext.com/gsw-zh')) continue;
+      let body = doc.body;
+      for (const key of keys) body = body.replace(NOVEMBER[key], current[key]);
+      if (body === doc.body) continue;
+      const live = await docs.findOne({ documentId: doc.documentId, locale, status: 'published', fields: ['updatedAt'] });
+      if (live && new Date(doc.updatedAt) - new Date(live.updatedAt) > 1000) continue;
+      await docs.update({ documentId: doc.documentId, locale, data: { body } });
+      if (live) await docs.publish({ documentId: doc.documentId, locale });
+      strapi.log.info(`[setup] ${doc.slug} (${locale}): site examples for the five languages`);
+    }
   }
   return true;
 }
@@ -2112,23 +2150,6 @@ const SHORT_NEWS_TITLES = {
   'website-speed': { fr: 'Comment nous avons rendu notre site deux fois plus rapide' },
 };
 
-/**
- * Shorter search titles for pages whose machine translation passes 70 characters (found by
- * scripts/seo-check.py after a new language), written in that language.
- */
-const SHORT_PAGE_TITLES = {
-  // bg (December 2026): 73 characters.
-  // cs (December 2026): 77 characters.
-  // el (December 2026): 75 characters.
-  // es (December 2026): 85 characters.
-  faq: {
-    bg: 'Въпроси за интеграциите на Supertext: езици, речници, цени',
-    cs: 'Otázky k integracím Supertextu: jazyky, slovníky, ceny',
-    el: 'Ερωτήσεις για τις ενσωματώσεις Supertext: γλώσσες, γλωσσάρια, τιμές',
-    es: 'Integraciones de Supertext: idiomas, glosarios y costes',
-  },
-};
-
 async function shortNewsTitles(strapi, uid = 'api::article.article', table = SHORT_NEWS_TITLES) {
   const docs = strapi.documents(uid);
   for (const [slug, titles] of Object.entries(table)) {
@@ -2157,7 +2178,7 @@ const neutralDeChPaths = (text) =>
   typeof text === 'string' ? text.replace(/(?<![\w.])\/de-ch\/(about-us|ueber-uns)\b/g, 'example.com/de-ch/$1') : text;
 
 async function neutralDeChExamplePaths(strapi) {
-  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  const locales = await siteLocales(strapi);
   const unedited = async (docs, documentId, locale, draft) => {
     const live = await docs.findOne({ documentId, locale, status: 'published', fields: ['updatedAt'] });
     return live && new Date(draft.updatedAt) - new Date(live.updatedAt) <= 1000;
@@ -2211,7 +2232,7 @@ async function neutralExamplePaths(strapi) {
   const docs = strapi.documents('api::article.article');
   const swap = (text) =>
     text.replaceAll('`/about-us`', '`example.com/about-us`').replaceAll('`/de/ueber-uns`', '`example.com/de/ueber-uns`');
-  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  const locales = await siteLocales(strapi);
   for (const locale of locales) {
     const list = await docs.findMany({ locale, status: 'draft', fields: ['body', 'updatedAt'], limit: 500 });
     for (const doc of list) {
@@ -2228,19 +2249,15 @@ async function neutralExamplePaths(strapi) {
 
 /**
  * Footer (December 2026): without the comparison and the Swiss German page (still linked from the
- * menu and the pages), in every language. The variants' footer labels are then put back from the
- * reviewed wording, paired by address (they had slid one place where links were added in between).
+ * menu and the pages), in every language of the site.
  */
 async function trimFooterLinks(strapi) {
   const GLOBAL = 'api::global.global';
-  const { applyReviewed, dictionary } = require('./translate-site');
   const drop = (url) => /\/(compare|swiss-german)$/.test(url || '');
-  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
-  let documentId;
+  const locales = await siteLocales(strapi);
   for (const locale of locales) {
     const draft = await strapi.documents(GLOBAL).findFirst({ locale, status: 'draft', populate: { footerColumns: { populate: '*' } } });
     if (!draft) continue;
-    documentId = draft.documentId;
     const footerColumns = stripIds(draft.footerColumns || []);
     if (!footerColumns.some((c) => (c.links || []).some((l) => drop(l.url)))) continue;
     for (const column of footerColumns) column.links = (column.links || []).filter((l) => !drop(l.url));
@@ -2249,10 +2266,6 @@ async function trimFooterLinks(strapi) {
     await strapi.documents(GLOBAL).update({ documentId: draft.documentId, locale, data: { footerColumns } });
     if (live && !edited) await strapi.documents(GLOBAL).publish({ documentId: draft.documentId, locale });
   }
-  for (const locale of ['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR']) {
-    const dict = dictionary(locale);
-    if (dict && documentId && locales.includes(locale)) await applyReviewed(strapi, GLOBAL, documentId, locale, dict);
-  }
   return true;
 }
 
@@ -2260,14 +2273,14 @@ async function trimFooterLinks(strapi) {
  * Footer (December 2026), supertext.com's layout: the web app adds supertext.com's own Contact,
  * Legal and Company columns (web/src/lib/supertextMenu.js), so the CMS keeps only this site's
  * columns (Integrations, Get started). Then the reviewed wording (supertext.com's terms: FAQ,
- * Documentation API) goes into the reviewed languages and their variants.
+ * Documentation API) goes into the reviewed languages.
  */
 async function supertextFooter(strapi) {
   const GLOBAL = 'api::global.global';
-  const { applyReviewed, dictionary } = require('./translate-site');
+  const { applyReviewed, dictionary, TARGETS } = require('./translate-site');
   const company = (url) => /^https:\/\/www\.supertext\.com\/en\/(about-supertext|contact|solutions\/security|imprint|gtc|privacy)$/.test(url || '');
   const drop = (column) => (column.links || []).length > 0 && column.links.every((l) => company(l.url));
-  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
+  const locales = await siteLocales(strapi);
   let documentId;
   for (const locale of locales) {
     const draft = await strapi.documents(GLOBAL).findFirst({ locale, status: 'draft', populate: { footerColumns: { populate: '*' } } });
@@ -2280,7 +2293,7 @@ async function supertextFooter(strapi) {
     await strapi.documents(GLOBAL).update({ documentId: draft.documentId, locale, data: { footerColumns: columns.filter((c) => !drop(c)) } });
     if (live && !edited) await strapi.documents(GLOBAL).publish({ documentId: draft.documentId, locale });
   }
-  for (const locale of ['de', 'fr', 'it', 'de-DE', 'de-AT', 'fr-FR']) {
+  for (const locale of TARGETS) {
     const dict = dictionary(locale);
     if (dict && documentId && locales.includes(locale)) await applyReviewed(strapi, GLOBAL, documentId, locale, dict);
   }
@@ -2706,16 +2719,11 @@ const UPDATES = [
   { id: '2026-11-faq-links', run: addFaqLinks },
   // Example paths in articles that Google mistook for this site's pages (404s in Search Console).
   { id: '2026-12-neutral-example-paths', run: neutralExamplePaths },
-  // Footer without the comparison and the Swiss German page; variants' labels re-paired.
+  // Footer without the comparison and the Swiss German page.
   { id: '2026-12-footer-links', run: trimFooterLinks },
   { id: '2026-12-supertext-footer', run: supertextFooter },
   // Plan cards lost their plans in every translated language (fixed in translate-site.js).
   { id: '2026-12-relink-plans', run: relinkPlans },
-  // Search titles of new languages' pages that came out over 70 characters.
-  { id: '2026-12-short-page-titles-bg', run: (strapi) => shortNewsTitles(strapi, PAGE, SHORT_PAGE_TITLES) },
-  { id: '2026-12-short-page-titles-cs', run: (strapi) => shortNewsTitles(strapi, PAGE, { faq: { cs: SHORT_PAGE_TITLES.faq.cs } }) },
-  { id: '2026-12-short-page-titles-el', run: (strapi) => shortNewsTitles(strapi, PAGE, { faq: { el: SHORT_PAGE_TITLES.faq.el } }) },
-  { id: '2026-12-short-page-titles-es', run: (strapi) => shortNewsTitles(strapi, PAGE, { faq: { es: SHORT_PAGE_TITLES.faq.es } }) },
   // Supertext's own Drupal module (API v2): a page next to the drupal.org module, translated by translate-site.js.
   { id: '2026-12-drupal-v2', run: addDrupalV2 },
   // SDK page: links to the packages on Packagist, PyPI and NuGet.
@@ -2753,6 +2761,8 @@ const UPDATES = [
   { id: '2026-12-neutral-de-ch-example-paths', run: neutralDeChExamplePaths },
   { id: '2026-12-go-live-check-cards', run: (strapi) => goLiveCheckCards(strapi, { Technical: [TECHNICAL_V1, TECHNICAL_V2], SEO: SEO_V1 }) },
   // Kentico and Drupal (API v2) use platform.supertext.com's accounts and workspace keys, not supertext.com → Integrations → API.
+  // The site examples in the Swiss German articles: German (Switzerland) and German (Germany) only.
+  { id: '2026-12-site-examples-five-languages', run: updateSiteExamples },
   { id: '2026-12-platform-key-links', run: (strapi) => replaceInArticle(strapi, 'webflow-kentico-drupal', [[
     'Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the Admin role). Missing your system?',
     "Generate your API key at [supertext.com → Integrations → API](https://www.supertext.com/en/integrations/api) (requires the Admin role). Xperience by Kentico and Drupal on API v2 use Supertext's platform API instead: [create an account at platform.supertext.com](https://platform.supertext.com/en/signup) and generate a workspace key at [platform.supertext.com → Settings → Integrations → API keys](https://platform.supertext.com/en/settings/integrations). Missing your system?",
@@ -2771,7 +2781,7 @@ async function relinkPlans(strapi) {
   const plans = strapi.documents('api::service-plan.service-plan');
   const populate = populateAll(strapi, strapi.contentType(PAGE).attributes);
   const attributes = { blocks: strapi.contentType(PAGE).attributes.blocks };
-  const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code).filter((l) => l !== 'en');
+  const locales = (await siteLocales(strapi)).filter((l) => l !== 'en');
   const pages = await docs.findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
   for (const { documentId } of pages) {
     const source = await docs.findOne({ documentId, locale: 'en', status: 'draft', populate });
@@ -2844,11 +2854,11 @@ async function sdkPackageLinks(strapi) {
   await docs.publish({ documentId: draft.documentId, locale: 'en' });
   const store = strapi.store({ type: 'plugin', name: 'site-setup' });
   const state = (await store.get({ key: 'autoTranslations' })) || {};
-  // Every machine-translated language version again (an editor's own translation stays as it is).
+  // Every language version again (de, fr and it also where an editor had translated it).
   const { TARGETS } = require('./translate-site');
   for (const locale of TARGETS) {
     const key = `${PAGE}:${draft.documentId}:${locale}`;
-    if (['done', 'reviewed'].includes(state[key]) || locale === 'de' || locale === 'fr' || locale === 'it') state[key] = 'started';
+    state[key] = 'started';
   }
   await store.set({ key: 'autoTranslations', value: state });
   strapi.log.info('[setup] SDK page: links to Packagist, PyPI and NuGet');

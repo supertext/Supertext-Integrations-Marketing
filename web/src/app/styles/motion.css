@@ -1,0 +1,35 @@
+/* Motion. Transform, opacity and dashes (and the height of FAQ answers); everything here stands still with reduced motion. */
+@keyframes dash { to { stroke-dashoffset: -20; } }
+@keyframes bob { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+@keyframes wire { to { transform: translateX(-20px); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+@keyframes settle-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Language menu and the support form's confirmation: one short entrance */
+  .lang-switch[open] .lang-panel { transform-origin: bottom left; animation: menu-in 250ms var(--ease-out); }
+  .support-hero[role='status'] { animation: settle-in 450ms var(--ease-out); }
+  /* FAQ answers open and close (browsers with interpolate-size; the others open instantly). */
+  @supports (interpolate-size: allow-keywords) {
+    .faq details { interpolate-size: allow-keywords; }
+    .faq details::details-content {
+      block-size: 0; opacity: 0; overflow: clip;
+      transition: block-size 300ms var(--ease-out), opacity 300ms var(--ease-out), content-visibility 300ms allow-discrete;
+    }
+    .faq details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  /* Statistics: bars grow once when they scroll into view (Reveal.js), a few milliseconds apart. */
+  .stats-bar .bar { transform-origin: bottom; transition: transform 900ms var(--ease-out) calc(min(var(--i, 0), 18) * 50ms); }
+  .stats-hbars .fill { transform-origin: left; transition: transform 900ms var(--ease-out) calc(min(var(--i, 0), 12) * 60ms); }
+  /* Every hero line flows towards the text, each out of step with the next (7 phases over one loop). */
+  .hero-lines path { animation: dash 2.4s linear calc(var(--i, 0) * -0.34s) infinite; }
+  .hero-tile { animation: bob 6s ease-in-out var(--delay) infinite alternate; }
+  .wire::before { animation: wire 2.4s linear infinite; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-reveal='pending'] .stats-bar .bar { transform: scaleY(0); }
+  [data-reveal='pending'] .stats-hbars .fill { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}

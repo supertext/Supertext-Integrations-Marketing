@@ -1,44 +1,33 @@
 'use strict';
 
-// Reviewed wording for the regional variants (seed/translations/<locale>.json).
+// Reviewed wording (seed/translations/<locale>.json) and what restore() puts back after a translation.
 const test = require('node:test');
 const assert = require('node:assert');
-const { dictionary } = require('../src/translate-site');
+const fs = require('node:fs');
+const path = require('node:path');
+const { dictionary, TARGETS, INTERFACE_TARGETS } = require('../src/translate-site');
 
-const REGIONAL = ['de-DE', 'de-AT', 'fr-FR', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe'];
 const marks = (text) => (text.match(/\{\w+\}|\]\([^)\s]+\)|https?:\/\/[^\s)"']+|`[^`\n]+`/g) || []).sort();
 
-// Languages added from December 2026: only the few texts the machine translation left in English or mixed up.
-const ADDED = ['bg', 'cs', 'da', 'el', 'es', 'fi'];
+test('the site is translated into German (Switzerland), French and Italian only', () => {
+  assert.deepStrictEqual(TARGETS, ['de', 'fr', 'it']);
+  // All three have reviewed interface texts in the website code.
+  assert.deepStrictEqual(INTERFACE_TARGETS, []);
+  const files = fs.readdirSync(path.join(__dirname, '../src/seed/translations')).map((f) => f.replace(/\.json$/, '')).sort();
+  assert.deepStrictEqual(files, ['de', 'fr', 'it']);
+});
 
-test('every regional variant has reviewed wording', () => {
-  for (const locale of REGIONAL) assert.ok(Object.keys(dictionary(locale) || {}).length > 100, locale);
-  assert.strictEqual(dictionary('en'), null);
+test('every language has reviewed wording, other locales none', () => {
+  for (const locale of TARGETS) assert.ok(Object.keys(dictionary(locale) || {}).length > 100, locale);
+  for (const locale of ['en', 'de-DE', 'gsw-u-sd-chzh', 'fr-FR', 'fi']) assert.strictEqual(dictionary(locale), null, locale);
 });
 
 test('reviewed wording keeps placeholders, links and code of the English text', () => {
-  for (const locale of [...REGIONAL, ...ADDED]) {
+  for (const locale of TARGETS) {
     for (const [english, text] of Object.entries(dictionary(locale))) {
       assert.deepStrictEqual(marks(text), marks(english), `${locale}: ${english.slice(0, 60)}`);
     }
   }
-});
-
-test('German (Germany) uses ß and German quotation marks, Swiss spelling only in examples', () => {
-  const texts = Object.values(dictionary('de-DE')).join('\n');
-  assert.ok(!texts.includes('«'));
-  assert.match(texts, /außerdem/);
-  assert.doesNotMatch(texts, /\binnert\b/);
-  assert.match(texts, /„Straße“ statt „Strasse“/);
-});
-
-test('the two Swiss German dialects differ', () => {
-  const zurich = dictionary('gsw-u-sd-chzh');
-  const bern = dictionary('gsw-u-sd-chbe');
-  const shared = Object.keys(zurich).filter((english) => bern[english]);
-  const different = shared.filter((english) => zurich[english] !== bern[english] && /\s/.test(english));
-  const sentences = shared.filter((english) => /\s/.test(english));
-  assert.ok(different.length / sentences.length > 0.6, `${different.length} of ${sentences.length} differ`);
 });
 
 test('restore puts back link targets the translation changed, and heading levels', () => {
@@ -51,26 +40,12 @@ test('restore puts back link targets the translation changed, and heading levels
   );
 });
 
-test('texts for the added languages match an English interface text', () => {
-  const english = new Set(Object.values(require('../src/seed/interface-texts.json')));
-  for (const locale of ADDED) for (const text of Object.keys(dictionary(locale))) assert.ok(english.has(text), `${locale}: ${text}`);
-});
-
 test('restore puts back placeholders the translation renamed', () => {
   const { restoreText } = require('../src/translate-site');
   assert.strictEqual(restoreText('Support for {system}', 'Soporte para {sistema}'), 'Soporte para {system}');
   assert.strictEqual(restoreText('{system}: {video} (video)', '{vídeo} de {system}'), '{video} de {system}');
   assert.strictEqual(restoreText('{n} of {total}', '{total}: {n}'), '{total}: {n}');
   assert.strictEqual(restoreText('Support for {system}', 'Soporte'), 'Soporte');
-});
-
-test('the repair notices a changed text in a whole document', () => {
-  const { restore, unchanged } = require('../src/translate-site');
-  const english = { documentId: 'a', locale: 'en', body: 'The [SDKs](/en/sdk)' };
-  const broken = { documentId: 'a', locale: 'fi', body: '[SDK:t] (/en/sdk)' };
-  const right = { documentId: 'a', locale: 'fi', body: '[SDK:t](/en/sdk)' };
-  assert.strictEqual(unchanged(restore(english, broken), broken), false);
-  assert.strictEqual(unchanged(restore(english, right), right), true);
 });
 
 test('restore joins links the translation broke with a space', () => {

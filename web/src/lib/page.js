@@ -10,7 +10,8 @@ const pathOf = (slug) => (slug === 'home' ? '' : `/${slug}`);
 /** "| Supertext" is added only where it fits, and never twice. */
 const titleOf = (text) => ({ absolute: brandTitle(text) });
 
-export async function pageMetadata(slug, locale) {
+/** Metadata of a CMS page. A search (?q=, filled in by ListSearch) is the same page: canonical to it, and not indexed itself. */
+export async function pageMetadata(slug, locale, searchParams = {}) {
   const page = await getPage(slug, locale).catch(() => null);
   if (!page) return {};
   const seo = page.seo || {};
@@ -23,7 +24,7 @@ export async function pageMetadata(slug, locale) {
   return {
     title: titleOf(title),
     description,
-    robots: robotsFor(locale, seo.noIndex),
+    robots: searchParams.q ? { index: false, follow: true } : robotsFor(locale, seo.noIndex),
     alternates: alt,
     ...social({ title, description, path: alt.canonical, locale, image: mediaUrl(seo.ogImage) }),
   };

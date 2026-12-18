@@ -7,7 +7,7 @@ Log in to the Strapi admin at `https://<cms>/admin`. All content is under **Cont
 | **Page** | A page of the site, built from blocks. The slug `home` is the start page; `pricing` and `integrations` are the other main pages. |
 | **Integration** | One Supertext plugin: its name, category, description and GitHub repository. Each one gets its own page under `/integrations/<slug>`. |
 | **Service plan** | A subscription in the shop: name, prices, features and the Stripe price IDs. |
-| **Global** | Announcement bar, header menu, header buttons, footer columns and default SEO texts. For the time being, links to *Pricing* are not shown on the website: not in the header menu or footer columns, and no *See plans* buttons (a call-to-action band whose only button leads to Pricing is left out). Editing them in Strapi still works; they show again once Pricing is switched back on. |
+| **Global** | Announcement bar, header menu, header buttons, footer columns and default SEO texts. For the time being, links to *Pricing* are not shown on the website: not in the header menu or footer, and no *See plans* buttons (a call-to-action band whose only button leads to Pricing is left out). Editing them in Strapi still works; they show again once Pricing is switched back on. |
 | **GitHub release** | Filled in automatically every hour and on every deploy. Don't edit it. |
 | **Subscription** | Orders from the shop, written by Stripe. Stripe is the reference; changes here aren't sent back. |
 | **Support request** | Requests from the support page, with the sender's contact details and the linked GitHub issue. |
@@ -20,10 +20,10 @@ A page's **blocks** field holds the sections from top to bottom. *Add a componen
 | --- | --- |
 | Hero | Page title, subtitle, up to two buttons, optional image (*centered* or *split*) |
 | Plan cards | Pick service plans; shows them as cards with a monthly/annual toggle and checkout |
-| Feature cards | Two to four cards with title, text and optional image or link. Without images they're numbered steps. |
+| Feature cards | Two to four cards with title, text and optional image or link. |
 | Use case | A short story with line items and values, like "What that looks like in practice" |
 | Comparison table | Columns (plans) and rows. In a row's *cells*, write one value per line, in the column order. |
-| Integration grid | All integrations, or one category, with a search field (*showSearch*) and filter buttons (*showFilters*) |
+| Integration grid | All integrations, or one category, with a search field (*showSearch*) and the list of categories (*showFilters*) |
 | Logo strip | A row of logos |
 | FAQ | Questions with expandable answers |
 | Call to action | A coloured band with a title and buttons (*dark*, *accent* or *light*) |
@@ -63,9 +63,9 @@ Not translated yet? Visitors see the English version of that page or integration
 
 ## SDK page
 
-**Search words.** The search above the integration grid finds an integration by everything on its card (name, summary, versions, category) and by its type of integration and technology, and by the words in its field **searchTerms** (comma-separated, all languages in one field, not shown on the site), e.g. *WooCommerce* for WordPress or *Onlineshop, boutique, negozio* for the shops. Add the names people might type: products built on the system, other names, generic words. A search without a result offers *Request it* with the typed system filled in.
+**Search words.** The search on the start page finds an integration by everything on its card (name, summary, versions, category) and by its type of integration and technology, and by the words in its field **searchTerms** (comma-separated, all languages in one field, not shown on the site), e.g. *WooCommerce* for WordPress or *Onlineshop, boutique, negozio* for the shops. Add the names people might type: products built on the system, other names, generic words. A search without a result offers *Request …* with the typed system filled in.
 
-The Supertext SDKs have a permanent place on the site: the page **sdk** (`/sdk`, built from blocks like any page), the **SDK** item in the main menu, the section *Your system isn’t listed?* on the start page, a link in the footer and a *Build your own integration* card at the end of every integration grid. The card's texts are part of the website (all four languages); everything else is edited in the CMS.
+The Supertext SDKs have a permanent place on the site: the page **sdk** (`/sdk`, built from blocks like any page), the **SDK** item in the main menu, and a *Build your own* card at the end of the integrations on the start page. The card's texts are part of the website (all four languages); everything else is edited in the CMS.
 
 ## Support requests
 
@@ -103,7 +103,7 @@ Click a title to open it.
 
 ## Roadmap page
 
-The page **roadmap** (`/roadmap`, linked in the footer and below every integration grid) is built by its *Roadmap* block from the integrations' *stage*: **In development** (`in_development`), **On the roadmap** (`roadmap`, with a "Request the plugin" link and the request count) and **Request a plugin** (`request`, grouped by category, most-requested first), plus plugins released in the last four months. *Roadmap items* (their own content type) add things that aren't integrations, in the column of their *phase* (`now`, `next`, `later`); three are prepared as drafts: publish the ones you want to show. To move a system along, change its *stage* and publish.
+The page **roadmap** (`/roadmap`, linked in the menu) is built by its *Roadmap* block from the integrations' *stage*: **In development** (`in_development`), **On the roadmap** (`roadmap`, with a "Request the plugin" link and the request count) and **Request a plugin** (`request`, grouped by category, most-requested first), plus plugins released in the last four months. *Roadmap items* (their own content type) add things that aren't integrations, in the column of their *phase* (`now`, `next`, `later`); three are prepared as drafts: publish the ones you want to show. To move a system along, change its *stage* and publish.
 
 ## Statistics page
 
@@ -125,17 +125,17 @@ The page **compare** (`/compare`) compares Supertext with DeepL and Google Trans
 
 ## Announcement bar
 
-The dark bar at the very top of every page, for short-lived news like the SDK launch. Untick *enabled* once the news is old; the SDK stays on the site through the SDK page and menu. Edit it in **Global → announcement**: a short *label* ("New"), the *text* and a *link*. Untick *enabled* to hide it. It's translated like the rest of Global.
+The light green bar at the very top of every page, for short-lived news like the SDK launch. Untick *enabled* once the news is old; the SDK stays on the site through the SDK page and menu. Edit it in **Global → announcement**: a short *label* ("New"), the *text* and a *link*. Untick *enabled* to hide it. It's translated like the rest of Global.
 
 ## Integrations
 
-- *category* decides the filter button; *order* the position in the grid.
-- *supportedVersions*, *technology* and *license* (shared by all languages) appear in the fact box of the integration's page; *supportedVersions* also on its card.
+- *category* decides the group on the start page; *order* the position in it.
+- *supportedVersions*, *technology* and *license* (shared by all languages) appear on the integration's page: versions and licence in the row of facts under its top panel, the technology next to *How it works*.
 - *description* ("How it works"), *features* ("What Supertext does in …") and *aboutSystem* ("About …") are the sections of the integration's page, translated per language.
-- *stage* is the status: `live` (label "Live"), `in_development` ("In development", not in the platform list at checkout), `roadmap` ("On the roadmap": card without a page of its own, links to the roadmap) or `request` (not built yet: a small "+ System" link under its category that opens the request form). Systems with `roadmap` or `request` need only *system*, *category*, *summary* and, for their page, *aboutSystem* and *translateToday*: the page shows the status, what the system is, how to translate its content today (*translateToday*: a lead paragraph, numbered steps and a tip, in Markdown; the lead is also the FAQ answer and the steps become HowTo structured data), what a plugin would do, two FAQ and the request button (with the number of requests). They are in the sitemap, but stay out of the checkout and the support form's plugin list. The 54 systems without a plugin come from openloc.com/integrations (November 2026, without other translation engines; Claude, ChatGPT and Copilot are covered by the live *Claude, ChatGPT and Copilot* integration, the Supertext Translation MCP).
+- *stage* is the status: `live` (label "Live"), `in_development` ("In development", not in the platform list at checkout), `roadmap` ("On the roadmap") or `request` (not built yet). These two are listed on the roadmap page, not on the start page; the search on the start page points to them. Systems with `roadmap` or `request` need only *system*, *category*, *summary* and, for their page, *aboutSystem* and *translateToday*: the page shows the status, what the system is, how to translate its content today (*translateToday*: a lead paragraph, numbered steps and a tip, in Markdown; the lead is also the FAQ answer and the steps become HowTo structured data), what a plugin would do, two FAQ and the request button (with the number of requests). They are in the sitemap, but stay out of the checkout and the support form's plugin list. The 54 systems without a plugin come from openloc.com/integrations (November 2026, without other translation engines; Claude, ChatGPT and Copilot are covered by the live *Claude, ChatGPT and Copilot* integration, the Supertext Translation MCP).
 - *repo* is the GitHub repository (`Supertext/<name>`). It links the guides and brings in the latest version every hour.
-- *screenshot*: the image on the integration's card and at the top of its page: a full-screen view of the system with Supertext in it. Where a plugin's repo has no full-screen view yet, the best screenshot from its guides stands in until one exists. Integrations listed in `cms/src/seed/screenshots.js` get one automatically from their plugin's repo; replace it any time in the admin (your upload is never overwritten). Without a screenshot, the card shows the initials instead.
-- *demoVideo* and *installVideo* (shared by all languages): the YouTube video id (e.g. `z-kyu9i-jOs`) or link of the plugin's demo and of its install and configuration video. They appear in the *See it in action* card after *How it works*, side by side (stacked on phones), marked "(English)" on German, French and Italian pages; leave both empty to hide the card. Visitors see a picture from the video with a play button (our own image, made by `scripts/video-posters.py`); the video is loaded from YouTube (youtube-nocookie.com) only when they click it. New videos listed in `cms/src/seed/videos.js` are filled in automatically after the next deploy, but only into empty fields: your own value, or a field you emptied, is never changed.
+- *screenshot*: the image at the top of the integration's page: a full-screen view of the system with Supertext in it. Where a plugin's repo has no full-screen view yet, the best screenshot from its guides stands in until one exists. Integrations listed in `cms/src/seed/screenshots.js` get one automatically from their plugin's repo; replace it any time in the admin (your upload is never overwritten). Without a screenshot, the page shows the system's logo instead.
+- *demoVideo* and *installVideo* (shared by all languages): the YouTube video id (e.g. `z-kyu9i-jOs`) or link of the plugin's demo and of its install and configuration video. They appear in the section *See it in action* after *How it works*, side by side (stacked on phones), marked "(English)" on German, French and Italian pages; leave both empty to hide the section. Visitors see a picture from the video with a play button (our own image, made by `scripts/video-posters.py`); the video is loaded from YouTube (youtube-nocookie.com) only when they click it. New videos listed in `cms/src/seed/videos.js` are filled in automatically after the next deploy, but only into empty fields: your own value, or a field you emptied, is never changed.
 - *logo*: without one, the site shows the initials.
 - *builtInTranslation*: the section *Compared with built-in translation*: what the system offers for translation itself and what Supertext adds (Markdown, translated per language), with a link to the comparison page.
 - *security*: the section *Security and privacy* (Markdown, translated per language): who can use the plugin or app, what it may do in the system, which data it stores and where, how it is deleted and protected. Shown when filled in; the HubSpot page has one (`2026-11-hubspot-security`).

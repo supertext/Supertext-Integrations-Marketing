@@ -9,23 +9,14 @@ const { translateSite, INTERFACE_TARGETS } = require('./translate-site');
 const { syncInterfaceTexts } = require('./interface-texts');
 const { watchContentChanges } = require('./revalidate');
 
-// The CMS codes de and fr are the Swiss versions (the site shows them at /de-ch/ and /fr-ch/);
-// the other variants use Supertext's own codes (Strapi's list has no Swiss German dialects).
+// The four languages the website reads: de is German (Switzerland), the site's /de-CH/ (its /de-DE/
+// is derived from it, ss → ß), fr and it are French and Italian (Switzerland).
+// The locales created before December 2026 (de-DE, de-AT, gsw-u-sd-chzh, gsw-u-sd-chbe, fr-FR, bg,
+// cs, da, el, es, fi) are no longer used by the site and can be removed in the admin after launch.
 const LOCALES = [
   { code: 'de', name: 'German (Switzerland) (de)' },
-  { code: 'de-DE', name: 'German (Germany) (de-DE)' },
-  { code: 'de-AT', name: 'German (Austria) (de-AT)' },
-  { code: 'gsw-u-sd-chzh', name: 'Swiss German (Zurich) (gsw-u-sd-chzh)' },
-  { code: 'gsw-u-sd-chbe', name: 'Swiss German (Bern) (gsw-u-sd-chbe)' },
   { code: 'fr', name: 'French (Switzerland) (fr)' },
-  { code: 'fr-FR', name: 'French (France) (fr-FR)' },
   { code: 'it', name: 'Italian (it)' },
-  { code: 'bg', name: 'Bulgarian (bg)' },
-  { code: 'cs', name: 'Czech (cs)' },
-  { code: 'da', name: 'Danish (da)' },
-  { code: 'el', name: 'Greek (el)' },
-  { code: 'es', name: 'Spanish (es)' },
-  { code: 'fi', name: 'Finnish (fi)' },
 ];
 
 /** Content types the front end reads with its API token (read only). */
@@ -80,10 +71,11 @@ async function ensureLocales(strapi) {
       await strapi.db.query('plugin::i18n.locale').update({ where: { id: found.id }, data: { name: locale.name } });
     }
   }
-  return (await locales.find()).map((l) => l.code);
+  const codes = new Set((await locales.find()).map((l) => l.code));
+  return ['en', ...LOCALES.map((l) => l.code)].filter((code) => codes.has(code));
 }
 
-/** Strapi doesn't grant locales added later to existing roles: give the Editor role all of them. */
+/** Strapi doesn't grant locales added later to existing roles: give the Editor role the site's locales. */
 async function grantEditorAllLocales(strapi, codes) {
   const role = await strapi.service('admin::role').findOne({ code: 'strapi-editor' });
   if (!role) return;

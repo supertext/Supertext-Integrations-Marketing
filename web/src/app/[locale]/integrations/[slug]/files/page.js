@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import DetailHero from '@/components/DetailHero';
+import Facts from '@/components/Facts';
 import Markdown from '@/components/Markdown';
-import Mark from '@/components/Mark';
+import Split from '@/components/Split';
 import { getIntegration, mediaUrl, translatedLocales } from '@/lib/strapi';
 import { JsonLd, SITE_URL, alternates, brandTitle, metaDescription, social, robotsFor, translatedBy } from '@/lib/seo';
 import { format, isLocale } from '@/lib/i18n';
@@ -72,74 +74,31 @@ export default async function FilesPage({ params }) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <section className="hero hero-compact">
-        <div className="container">
-          <p style={{ marginBottom: 24 }}>
-            <Link href={`/${locale}/integrations/${slug}`} className="btn btn-text">← {format(t, 'filesBack', { system: item.system })}</Link>
-          </p>
-          <div className="integration-hero">
-            <Mark slug={item.slug} name={item.system} logo={mediaUrl(item.logo)} large />
-            <div style={{ display: 'grid', gap: 16 }}>
-              <h1 className="display">
-                <span className="h1-kicker">{kicker}</span> {item.system}
-              </h1>
-              {item.fileIntro && <p className="hero-sub">{item.fileIntro}</p>}
-              <div className="integration-meta">
-                {(item.fileFormats || '').split(/,| and /).map((f) => f.trim()).filter(Boolean).map((f) => <span key={f} className="tag">{f}</span>)}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DetailHero
+        back={{ href: `/${locale}/integrations/${slug}`, label: format(t, 'filesBack', { system: item.system }) }}
+        item={{ slug: item.slug, system: item.system, logoUrl: mediaUrl(item.logo) }}
+        title={`${kicker} ${item.system}`}
+        text={item.fileIntro}
+      >
+        {guide && <a className="btn btn-primary" href={guide} target="_blank" rel="noopener">{t.filesGuide}</a>}
+      </DetailHero>
+      <Facts
+        items={[
+          [t.filesFormats, formats],
+          [t.filesAvailability, item.fileReleased ? t.filesAvailable : t.filesNextRelease],
+          [t.help, <Link key="h" href={`/${locale}/support?platform=${slug}`}>{t.supportNav}</Link>],
+        ]}
+      />
 
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container detail">
-          <div style={{ display: 'grid', gap: 24 }}>
-            <section className="card detail-section">
-              <h2>{t.filesStep1}</h2>
-              <Markdown locale={locale}>{item.fileExport}</Markdown>
-            </section>
-            <section className="card detail-section">
-              <h2>{t.filesStep2}</h2>
-              <p>{t.filesStep2Text}{html ? ` ${t.filesStep2Html}` : ''}</p>
-            </section>
-            {item.fileImport && (
-              <section className="card detail-section">
-                <h2>{t.filesStep3}</h2>
-                <Markdown locale={locale}>{item.fileImport}</Markdown>
-              </section>
-            )}
-            {item.fileKeeps && (
-              <section className="card detail-section">
-                <h2>{t.filesKeeps}</h2>
-                <Markdown locale={locale}>{item.fileKeeps}</Markdown>
-              </section>
-            )}
-            {item.fileLimits && (
-              <section className="card detail-section">
-                <h2>{t.filesLimits}</h2>
-                <Markdown locale={locale}>{item.fileLimits}</Markdown>
-              </section>
-            )}
-          </div>
-          <aside className="facts">
-            <div className="card">
-              <dl>
-                <div><dt>{t.filesFormats}</dt><dd>{formats}</dd></div>
-                <div><dt>{t.filesAvailability}</dt><dd>{item.fileReleased ? t.filesAvailable : t.filesNextRelease}</dd></div>
-              </dl>
-              <div style={{ display: 'grid', gap: 8, marginTop: 20 }}>
-                {guide && <a className="btn btn-primary btn-block" href={guide} target="_blank" rel="noopener">{t.filesGuide}</a>}
-              </div>
-            </div>
-            <div className="card" style={{ background: 'var(--dark-green)', color: 'var(--solid-white)', borderColor: 'var(--dark-green)', display: 'grid', gap: 12 }}>
-              <p style={{ color: '#c9d4d3', fontSize: 14 }}>{format(t, 'filesOrSupertext', { system: item.system })}</p>
-              <Link className="btn btn-mint" href={`/${locale}/integrations/${slug}`}>{format(t, 'filesBack', { system: item.system })}</Link>
-              <Link className="btn btn-text support-link" href={`/${locale}/support?platform=${slug}`}>{t.supportLink} →</Link>
-            </div>
-          </aside>
-        </div>
-      </section>
+      <Split title={t.filesStep1}><Markdown locale={locale} t={t}>{item.fileExport}</Markdown></Split>
+      <Split title={t.filesStep2}><p className="muted">{t.filesStep2Text}{html ? ` ${t.filesStep2Html}` : ''}</p></Split>
+      {item.fileImport && <Split title={t.filesStep3}><Markdown locale={locale} t={t}>{item.fileImport}</Markdown></Split>}
+      {item.fileKeeps && <Split title={t.filesKeeps}><Markdown locale={locale}>{item.fileKeeps}</Markdown></Split>}
+      {item.fileLimits && <Split title={t.filesLimits}><Markdown locale={locale}>{item.fileLimits}</Markdown></Split>}
+      <div className="box after-page">
+        <p>{format(t, 'filesOrSupertext', { system: item.system })}</p>
+        <Link className="btn btn-small btn-secondary" href={`/${locale}/integrations/${slug}`}>{format(t, 'filesBack', { system: item.system })}</Link>
+      </div>
     </>
   );
 }

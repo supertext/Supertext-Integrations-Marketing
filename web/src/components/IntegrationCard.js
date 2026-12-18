@@ -1,6 +1,3 @@
-import { shortUploadPath } from '@/lib/strapi';
-import { localizeVersions } from '@/lib/versions';
-import Image from 'next/image';
 import Link from 'next/link';
 import Mark from './Mark';
 
@@ -9,38 +6,23 @@ export function integrationHref(item, locale) {
   return `/${locale}/integrations/${item.slug}`;
 }
 
-// The status shows on the integration's own page, not on the card. `search` holds only the words not
-// visible on the card (type, technology, keywords): the search adds the card's text (GridFilter.js).
-export default function IntegrationCard({ item, locale, t, search }) {
+/**
+ * One integration in a list: logo, name and what it does; the whole card is the link. `search` holds
+ * only the words that aren't visible on the card: the search adds the card's text (ListSearch.js).
+ */
+export default function IntegrationCard({ item, locale, t, search, plain, heading: Heading = 'h3' }) {
+  const live = !item.stage || item.stage === 'live';
   return (
-    <Link href={integrationHref(item, locale)} className={`tile integration${item.stage === 'roadmap' ? ' planned' : ''}`} data-search={search}>
-      <div className="shot" aria-hidden={!item.screenshot}>
-        {item.screenshot ? (
-          <Image
-            src={shortUploadPath(item.screenshot.src)}
-            alt={item.screenshot.alt}
-            width={item.screenshot.width}
-            height={item.screenshot.height}
-            sizes="(max-width: 620px) 100vw, (max-width: 1100px) 50vw, 320px"
-          />
-        ) : (
-          <span className="shot-placeholder">
-            <Mark slug={item.slug} name={item.system} logo={item.logoUrl} large />
-          </span>
-        )}
-      </div>
-      <div className="integration-top">
-        <Mark slug={item.slug} name={item.system} logo={item.logoUrl} />
-        <h3>{item.system}</h3>
-      </div>
-      <div className="integration-text">
+    <article className="app-card" data-search={search}>
+      <Mark slug={item.slug} name={item.system} logo={item.logoUrl} />
+      <div>
+        <Heading><Link href={integrationHref(item, locale)}>{item.system}</Link></Heading>
         <p>{item.summary}</p>
-        {item.supportedVersions && <p className="versions">{localizeVersions(item.supportedVersions, locale)}</p>}
       </div>
-      <div className="integration-meta">
-        <span className="tag">{t[`category_${item.category}`]}</span>
-        {item.release?.version && <span className="tag version">v{item.release.version}</span>}
-      </div>
-    </Link>
+      {/* The same link once more, above the card's link area, so the button reacts only to a pointer on
+          itself; out of the tab order and hidden from screen readers (the name is the link). */}
+      {!plain && live && <Link href={integrationHref(item, locale)} className="app-card-action" tabIndex={-1} aria-hidden="true" prefetch={false}>{t.integrate}</Link>}
+      {item.stage === 'in_development' && <span className="app-card-note">{t.inDevelopment}</span>}
+    </article>
   );
 }

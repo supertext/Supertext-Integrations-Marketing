@@ -1,7 +1,5 @@
 'use strict';
 
-const crypto = require('node:crypto');
-
 // Translation of the site into its other languages with the Supertext plugin.
 // Runs in the background after start-up (translating takes a while and must not hold up the
 // health check). Each entry and language is translated once: a published language version
@@ -11,22 +9,15 @@ const crypto = require('node:crypto');
 // The plugin translates every text field, so afterwards the parts that must stay as they are
 // get the English value back: slugs, link targets, code blocks and inline code.
 
-const TARGETS = ['de', 'fr', 'it', 'de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da', 'el', 'es', 'fi'];
-// Regional variants added in November 2026 get everything but the news: the website shows
-// their parent language's article there (de-CH for German and Swiss German, fr-CH for French).
-// The languages added from December 2026 (bg …) get no news either: theirs are the English articles.
-const WITHOUT_NEWS = new Set(['de-DE', 'de-AT', 'gsw-u-sd-chzh', 'gsw-u-sd-chbe', 'fr-FR', 'bg', 'cs', 'da', 'el', 'es', 'fi']);
+// The languages the website reads besides English: German (Switzerland), the site's /de-CH/ and
+// the source of its /de-DE/, French and Italian. The locales used before December 2026 (de-DE,
+// de-AT, gsw-…, fr-FR, bg, cs, da, el, es, fi) are no longer translated.
+const TARGETS = ['de', 'fr', 'it'];
 // Interface texts: German (Switzerland), French (Switzerland) and Italian have reviewed tables in
-// the website code, so only the other languages need them translated.
+// the website code, so only languages without one need them translated (none at the moment).
 const REVIEWED_INTERFACE = new Set(['de', 'fr', 'it']);
 /** The languages the interface texts are translated into. */
 const INTERFACE_TARGETS = TARGETS.filter((l) => !REVIEWED_INTERFACE.has(l));
-// Swiss German is translated from the reviewed German (Switzerland) version where there is one:
-// Supertext's dialect translation from standard German is closer than from English.
-const SOURCE = { 'gsw-u-sd-chzh': 'de', 'gsw-u-sd-chbe': 'de' };
-// Bump a locale's number to translate its machine translations once more (from SOURCE).
-// 1: Swiss German from German (Switzerland) instead of English (November 2026).
-const RETRANSLATE = { 'gsw-u-sd-chzh': 1, 'gsw-u-sd-chbe': 1 };
 // Service plans before pages: a pricing page's plan cards link to the plans in its own language.
 const TYPES = ['api::interface-text.interface-text', 'api::global.global', 'api::service-plan.service-plan', 'api::page.page', 'api::integration.integration', 'api::roadmap-item.roadmap-item', 'api::article.article'];
 const KEEP = new Set(['slug', 'url', 'key']);
@@ -208,20 +199,12 @@ function linkRelations(strapi, attributes, source, data, locale) {
   return data;
 }
 
-/** The language a version is translated from: SOURCE when that version exists, else English. */
-async function sourceFor(strapi, uid, documentId, locale) {
-  const from = SOURCE[locale];
-  if (!from) return 'en';
-  const version = await strapi.documents(uid).findOne({ documentId, locale: from, status: 'draft', fields: ['id'] });
-  return version ? from : 'en';
-}
-
 async function translateEntry(strapi, uid, documentId, locale) {
   const model = strapi.contentType(uid);
   const [result] = await strapi.plugin('supertext').service('translator').translate({
     uid,
     documentId,
-    sourceLocale: await sourceFor(strapi, uid, documentId, locale),
+    sourceLocale: 'en',
     targetLocales: [locale],
   });
   if (result?.status === 'error') {
@@ -323,93 +306,6 @@ const dictionary = (locale) => {
   }
 };
 
-const dictionaryHash = (locale) => {
-  const dict = dictionary(locale);
-  // nosemgrep: node_sha1 -- change detection of the glossary, not a security hash
-  return dict ? crypto.createHash('sha1').update(JSON.stringify(dict)).digest('hex') : null;
-};
-
-/**
- * Regional variants (WITHOUT_NEWS) are machine translations only, so when their reviewed wording
- * changes it is applied again (reviewed → done), and RETRANSLATE translates them once more.
- * Kept in the store key regionalVersions. The Swiss versions (de, fr, it) are never redone:
- * editors may have changed them since.
- */
-async function refreshRegional(store, state, save) {
-  const stored = (await store.get({ key: 'regionalVersions' })) || {};
-  let changed = false;
-  for (const locale of WITHOUT_NEWS) {
-    const want = { hash: dictionaryHash(locale), retranslate: RETRANSLATE[locale] || 0 };
-    const have = stored[locale] || {};
-    if (have.hash === want.hash && have.retranslate === want.retranslate) continue;
-    const redo = (have.retranslate || 0) < want.retranslate;
-    for (const key of Object.keys(state)) {
-      if (!key.endsWith(`:${locale}`)) continue;
-      if (redo && ['done', 'reviewed'].includes(state[key])) state[key] = 'started';
-      else if (state[key] === 'reviewed') state[key] = 'done';
-    }
-    stored[locale] = want;
-    changed = true;
-  }
-  if (!changed) return;
-  await save();
-  await store.set({ key: 'regionalVersions', value: stored });
-}
-
-// Bump to run repairRegional() once more after changing what restore() puts back.
-// 1: link targets the translation changed, heading levels (November 2026).
-// 4: links broken by a space, `[text] (/address)`, and renamed placeholders (December 2026; 2 and
-//    3 changed nothing, because the comparison below only saw the document's id).
-const REPAIR_VERSION = 4;
-
-/** Whether restore() changed nothing. Not through toData(): it reduces a document to its id. */
-const unchanged = (fixed, target) => JSON.stringify(fixed) === JSON.stringify(target);
-
-/**
- * Puts back what restore() restores (code, link targets, heading levels, placeholders) in the regional variants'
- * versions made before it did: machine translations had translated link targets into addresses
- * that don't exist. Once per REPAIR_VERSION (store key regionalRepair); a version an editor is
- * working on (unpublished changes) is left alone.
- */
-async function repairRegional(strapi, store) {
-  if ((await store.get({ key: 'regionalRepair' })) === REPAIR_VERSION) return;
-  const repaired = {};
-  for (const uid of TYPES) {
-    if (uid === 'api::article.article') continue;
-    const model = strapi.contentType(uid);
-    const populate = populateAll(strapi, model.attributes);
-    const documents = strapi.documents(uid);
-    const entries = await documents.findMany({ locale: 'en', status: 'draft', fields: ['documentId'], limit: 500 });
-    for (const { documentId } of entries) {
-      const source = await documents.findOne({ documentId, locale: 'en', status: 'draft', populate });
-      for (const locale of WITHOUT_NEWS) {
-        try {
-          const target = await documents.findOne({ documentId, locale, status: 'draft', populate });
-          if (!source || !target) continue;
-          const live = await documents.findOne({ documentId, locale, status: 'published', fields: ['updatedAt'] });
-          if (live && new Date(target.updatedAt) - new Date(live.updatedAt) > 1000) continue;
-          const fixed = restore(source, target);
-          if (unchanged(fixed, target)) continue;
-          const data = {};
-          for (const [name, attribute] of Object.entries(model.attributes)) {
-            if (SKIP.has(name) || attribute.type === 'relation') continue;
-            const value = attribute.pluginOptions?.i18n?.localized === false ? source[name] : fixed[name];
-            if (value !== undefined) data[name] = toData(value);
-          }
-          linkRelations(strapi, model.attributes, source, data, locale);
-          await documents.update({ documentId, locale, data });
-          if (live) await documents.publish({ documentId, locale });
-          repaired[uid.split('.').pop()] = (repaired[uid.split('.').pop()] || 0) + 1;
-        } catch (error) {
-          strapi.log.warn(`[translate] Repair ${uid} ${documentId} ${locale}: ${error.message}`);
-        }
-      }
-    }
-  }
-  await store.set({ key: 'regionalRepair', value: REPAIR_VERSION });
-  strapi.log.info(`[translate] Repaired links, headings and placeholders in regional language versions: ${JSON.stringify(repaired)}`);
-}
-
 /** Machine translations made here get the reviewed wording (once; unpublished edits are left alone). */
 async function reviewTranslations(strapi, state, save) {
   let reviewed = 0;
@@ -439,8 +335,6 @@ async function translateSite(strapi) {
   const store = strapi.store({ type: 'plugin', name: 'site-setup' });
   const state = (await store.get({ key: 'autoTranslations' })) || {};
   const save = () => store.set({ key: 'autoTranslations', value: state });
-  await refreshRegional(store, state, save);
-  await repairRegional(strapi, store);
   let translated = 0;
   // Reviewed wording for what is translated already first (quick, no API calls), then the rest.
   await reviewTranslations(strapi, state, save);
@@ -458,7 +352,6 @@ async function translateSite(strapi) {
         )
       );
       for (const locale of TARGETS) {
-        if (uid === 'api::article.article' && WITHOUT_NEWS.has(locale)) continue;
         if (uid === 'api::interface-text.interface-text' && REVIEWED_INTERFACE.has(locale)) continue;
         const key = `${uid}:${documentId}:${locale}`;
         if (['done', 'reviewed', 'skipped'].includes(state[key])) continue;
@@ -491,4 +384,4 @@ async function translateSite(strapi) {
   await reviewTranslations(strapi, state, save);
 }
 
-module.exports = { TARGETS, ENGLISH_ONLY_PAGES, INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, unchanged, restoreText, reviewedData, applyReviewed, dictionary };
+module.exports = { TARGETS, ENGLISH_ONLY_PAGES, INTERFACE_TARGETS, populateAll, linkRelations, toData, translateSite, restore, restoreText, reviewedData, applyReviewed, dictionary };

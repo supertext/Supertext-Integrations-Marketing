@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { draftMode } from 'next/headers';
+import { cookies, draftMode, headers } from 'next/headers';
 import { Archivo, Inter } from 'next/font/google';
 import { preload } from 'react-dom';
 import Announcement from '@/components/Announcement';
@@ -7,7 +7,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PreviewListener from '@/components/PreviewListener';
 import { getGlobal, getNewsGaps } from '@/lib/strapi';
-import { LOCALES, isLocale, langTag } from '@/lib/i18n';
+import { siteNavigation } from '@/lib/navigation';
+import { LOCALES, germanFor, isLocale, langTag } from '@/lib/i18n';
 import { JsonLd, ORG, SITE_URL, metaDescription, robotsFor, translatedBy } from '@/lib/seo';
 import '../globals.css';
 import { getStrings } from '@/lib/interface-texts';
@@ -56,6 +57,10 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
   const [{ isEnabled: preview }, global, newsGaps] = await Promise.all([draftMode(), getGlobal(locale).catch(() => null), getNewsGaps().catch(() => ({}))]);
   const t = await getStrings(locale);
+  // The German version the language menu offers a reader of another language.
+  // The German last read (cookie set by proxy.js), else the browser's.
+  const german = germanFor((await headers()).get('accept-language'), (await cookies()).get('NEXT_LOCALE_GERMAN')?.value);
+  const navigation = siteNavigation(global?.navigation);
   const strapiOrigin = (process.env.STRAPI_PUBLIC_URL || process.env.STRAPI_URL || 'http://localhost:1337').replace(/\/$/, '');
   return (
     <html lang={langTag(locale)} className={`${inter.variable} ${archivo.variable}`}>
@@ -72,22 +77,29 @@ export default async function LocaleLayout({ children, params }) {
                 name: 'Supertext integrations',
                 inLanguage: langTag(locale),
                 publisher: { '@id': ORG['@id'] },
+                // The start page's search opens filled in from ?q= (ListSearch.js).
+                potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/${locale}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
                 ...translatedBy(locale),
               },
             ],
           }}
         />
         {preview && (
-          <div className="preview-bar">
+          <div className="preview-bar" data-behind-menu="">
             {t.previewMode}
             <a href={`/api/exit-preview?url=/${locale}`}>{t.exitPreview}</a>
             <PreviewListener strapiOrigin={new URL(strapiOrigin).origin} />
           </div>
         )}
+        <a className="skip-link" href="#main" data-behind-menu="">{t.skipToContent}</a>
         <Announcement announcement={global?.announcement} locale={locale} />
-        <Header global={global} locale={locale} t={{ language: t.language, menu: t.menu, changeLanguage: t.changeLanguage, back: t.back }} newsGaps={newsGaps} />
-        <main>{children}</main>
-        <Footer global={global} locale={locale} t={t} newsGaps={newsGaps} />
+        <div className="app">
+          <Header global={global} navigation={navigation} locale={locale} german={german} newsGaps={newsGaps} t={t} />
+          <div className="page" data-behind-menu="">
+            <main id="main" tabIndex={-1}>{children}</main>
+            <Footer global={global} navigation={navigation} locale={locale} german={german} t={t} newsGaps={newsGaps} />
+          </div>
+        </div>
       </body>
     </html>
   );

@@ -22,96 +22,106 @@ test('the CMS translates the current English texts (cms/src/seed/interface-texts
   assert.deepEqual(seed, STRING_TABLES.en, 'run node web/scripts/export-interface-texts.mjs');
 });
 
-test('site languages: unique codes, existing tables, news from a language with news', async () => {
-  const { SITE_LANGUAGES, NEWS_LOCALES, formatLocale, LOCALE_PREFIX } = await import('../src/lib/i18n.js');
-  const codes = SITE_LANGUAGES.map((l) => l.code);
-  assert.equal(new Set(codes).size, codes.length);
-  assert.equal(new Set(SITE_LANGUAGES.map((l) => l.cms)).size, codes.length, 'one CMS locale per site language');
+test('the five languages of supertext.com, under its codes', async () => {
+  const { SITE_LANGUAGES, LOCALES, DEFAULT_LOCALE, formatLocale, langTag, cmsLocale, LOCALE_PREFIX } = await import('../src/lib/i18n.js');
+  assert.deepEqual(LOCALES, ['en', 'de-DE', 'de-CH', 'fr', 'it']);
+  assert.equal(DEFAULT_LOCALE, 'de-CH');
   for (const l of SITE_LANGUAGES) {
-    if (l.strings) assert.ok(STRING_TABLES[l.strings], `${l.code}: table ${l.strings}`);
-    if (l.news) assert.ok(NEWS_LOCALES.includes(l.news), `${l.code}: news from ${l.news}`);
+    assert.ok(STRING_TABLES[l.strings], `${l.code}: table ${l.strings}`);
+    assert.equal(langTag(l.code), l.code, 'html lang and hreflang are the code');
     assert.doesNotThrow(() => new Intl.DateTimeFormat(formatLocale(l.code)), `${l.code}: date format`);
     assert.equal(`/${l.code}/pricing`.match(LOCALE_PREFIX)?.[1], l.code);
   }
-  assert.equal('/de/pricing'.match(LOCALE_PREFIX)?.[1], 'de', 'old addresses are recognised too');
+  assert.deepEqual(LOCALES.map((l) => cmsLocale(l)), ['en', 'de', 'de', 'fr', 'it'], 'both German versions read the German content');
 });
 
-test('per-language texts (supertext.com menu, og:locale) find every site language', async () => {
-  const { SITE_LANGUAGES, baseLanguage, ogLocale } = await import('../src/lib/i18n.js');
-  for (const l of SITE_LANGUAGES) {
-    assert.ok(['en', 'de', 'fr', 'it'].includes(baseLanguage(l.code)), `${l.code}: base language`);
-    assert.match(ogLocale(l.code), /^[a-z]{2,3}_[A-Z]{2}$/, `${l.code}: og:locale`);
-  }
+test('formats and og:locale', async () => {
+  const { LOCALES, formatLocale, ogLocale, baseLanguage } = await import('../src/lib/i18n.js');
+  assert.deepEqual(LOCALES.map(formatLocale), ['en-CH', 'de-DE', 'de-CH', 'fr-CH', 'it-CH']);
+  assert.deepEqual(LOCALES.map(ogLocale), ['en_US', 'de_DE', 'de_CH', 'fr_CH', 'it_CH']);
+  assert.deepEqual(LOCALES.map(baseLanguage), ['en', 'de', 'de', 'fr', 'it']);
 });
 
-test('languages outside Switzerland: their own formats, og:locale with their country, English base', async () => {
-  const { formatLocale, ogLocale, baseLanguage, newsLocale } = await import('../src/lib/i18n.js');
-  assert.equal(formatLocale('bg'), 'bg');
-  assert.equal(formatLocale('it'), 'it-CH');
-  assert.equal(formatLocale('en'), 'en-CH');
-  assert.equal(ogLocale('bg'), 'bg_BG');
-  assert.equal(ogLocale('de-ch'), 'de_CH');
-  assert.equal(ogLocale('gsw-zh'), 'gsw_CH');
-  assert.equal(ogLocale('it'), 'it_CH');
-  assert.equal(baseLanguage('bg'), 'en');
-  assert.equal(newsLocale('bg'), 'en');
-  assert.equal(formatLocale('cs'), 'cs');
-  assert.equal(ogLocale('cs'), 'cs_CZ');
-  assert.equal(baseLanguage('cs'), 'en');
-  assert.equal(newsLocale('cs'), 'en');
-  assert.equal(formatLocale('da'), 'da');
-  assert.equal(ogLocale('da'), 'da_DK');
-  assert.equal(baseLanguage('da'), 'en');
-  assert.equal(newsLocale('da'), 'en');
-  assert.equal(formatLocale('el'), 'el');
-  assert.equal(ogLocale('el'), 'el_GR');
-  assert.equal(baseLanguage('el'), 'en');
-  assert.equal(newsLocale('el'), 'en');
-  assert.equal(formatLocale('es'), 'es');
-  assert.equal(ogLocale('es'), 'es_ES');
-  assert.equal(baseLanguage('es'), 'en');
-  assert.equal(newsLocale('es'), 'en');
-  assert.equal(formatLocale('fi'), 'fi');
-  assert.equal(ogLocale('fi'), 'fi_FI');
-  assert.equal(baseLanguage('fi'), 'en');
-  assert.equal(newsLocale('fi'), 'en');
-});
-
-test('hreflang: no Swiss German (Google has no code for it), de and fr catch-alls, x-default', async () => {
-  const { LOCALES, NEWS_LOCALES, hreflangs, hreflangTag } = await import('../src/lib/i18n.js');
+test('hreflang: the five codes and x-default (English, else the default language)', async () => {
+  const { LOCALES, hreflangs } = await import('../src/lib/i18n.js');
   const all = hreflangs(LOCALES, (l) => `/${l}`);
-  assert.equal(hreflangTag('gsw-zh'), null);
-  assert.ok(!Object.keys(all).some((tag) => tag.startsWith('gsw')));
-  assert.equal(all.de, '/de-de');
-  assert.equal(all.fr, '/fr-fr');
-  assert.equal(all['x-default'], '/en');
-  assert.equal(all['de-CH'], '/de-ch');
-  // Only Google's codes: ISO 639-1 language, optional ISO 15924 script, optional ISO 3166-1 region.
-  for (const tag of Object.keys(all)) assert.match(tag, /^([a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?|x-default)$/);
-  // News exists in de-ch and fr-ch only: the catch-alls go there.
-  const news = hreflangs(NEWS_LOCALES, (l) => `/${l}`);
-  assert.equal(news.de, '/de-ch');
-  assert.equal(news.fr, '/fr-ch');
+  assert.deepEqual(all, { en: '/en', 'de-DE': '/de-DE', 'de-CH': '/de-CH', fr: '/fr', it: '/it', 'x-default': '/en' });
+  // A German-only article
+  assert.deepEqual(hreflangs(['de-CH', 'de-DE'], (l) => `/${l}`), { 'de-DE': '/de-DE', 'de-CH': '/de-CH', 'x-default': '/de-CH' });
 });
 
-test('the Swiss German dialects are kept out of search, everything else is indexed', async () => {
-  const { INDEXED_LOCALES, LOCALES, indexedLanguage } = await import('../src/lib/i18n.js');
-  assert.equal(indexedLanguage('gsw-zh'), false);
-  assert.equal(indexedLanguage('gsw-be'), false);
-  assert.deepEqual(INDEXED_LOCALES, LOCALES.filter((l) => !l.startsWith('gsw')));
+test('old codes and other spellings lead to today\'s codes', async () => {
+  const { localeFor, localizeHref, LOCALE_PREFIX } = await import('../src/lib/i18n.js');
+  const moved = { de: 'de-CH', 'de-ch': 'de-CH', 'DE-ch': 'de-CH', 'de-de': 'de-DE', 'de-at': 'de-DE', 'gsw-zh': 'de-CH', 'gsw-be': 'de-CH', 'fr-ch': 'fr', 'fr-fr': 'fr', FR: 'fr', es: 'en', bg: 'en', EN: 'en' };
+  for (const [old, now] of Object.entries(moved)) assert.equal(localeFor(old), now, old);
+  assert.equal(localeFor('pricing'), null);
+  assert.equal(localeFor('integrations'), null);
+  // Links in CMS texts, whatever code they were written with
+  assert.equal(localizeHref('/en/pricing', 'de-DE'), '/de-DE/pricing');
+  assert.equal(localizeHref('/de-ch/pricing?x=1', 'fr'), '/fr/pricing?x=1');
+  assert.equal(localizeHref('/de/news/abc', 'it'), '/it/news/abc');
+  assert.equal(localizeHref('/fr-ch', 'en'), '/en');
+  assert.equal(localizeHref('/italy', 'en'), '/italy', 'not a language');
+  assert.equal(localizeHref('https://example.com/en/x', 'fr'), 'https://example.com/en/x');
+  assert.equal('/design'.match(LOCALE_PREFIX), null);
 });
 
-test('the language menu links an article only where it exists, else that language\'s news list', async () => {
+test('an address without a language: the remembered one, the browser\'s, else Swiss German (as on supertext.com)', async () => {
+  const { preferredLocale } = await import('../src/lib/i18n.js');
+  const cases = { de: 'de-DE', 'de-AT,de;q=0.9': 'de-DE', 'de-DE,de;q=0.9,en;q=0.8': 'de-DE', 'de-CH,de;q=0.9': 'de-CH', 'fr-CH,fr;q=0.9': 'fr', 'it-IT': 'it', 'en-GB,en;q=0.9': 'en', es: 'de-CH', '': 'de-CH', 'es,en;q=0.5': 'en', 'en;q=0.5,fr;q=0.9': 'fr', '*': 'de-CH' };
+  for (const [header, locale] of Object.entries(cases)) assert.equal(preferredLocale(header), locale, header);
+  assert.equal(preferredLocale('de-DE', 'it'), 'it', 'the remembered language wins');
+  assert.equal(preferredLocale('fr', 'de-ch'), 'fr', 'an unknown cookie value is ignored');
+});
+
+test('the language menu lists German once, as on supertext.com', async () => {
+  const { menuLanguages, germanFor } = await import('../src/lib/i18n.js');
+  assert.deepEqual(menuLanguages('en', 'de-DE').map((l) => [l.code, l.name]), [['en', 'English'], ['de-DE', 'Deutsch'], ['fr', 'Français'], ['it', 'Italiano']]);
+  assert.deepEqual(menuLanguages('de-CH', 'de-DE').map((l) => l.code), ['en', 'de-CH', 'fr', 'it'], 'a German reader stays in their German');
+  assert.deepEqual(menuLanguages('de-DE').filter((l) => l.current).map((l) => l.code), ['de-DE']);
+  assert.equal(germanFor('en-US,en;q=0.9'), 'de-CH');
+  assert.equal(germanFor('en-GB,de;q=0.8'), 'de-DE');
+  assert.equal(germanFor('fr-CH,de;q=0.8'), 'de-CH');
+  assert.equal(germanFor('en,de-AT;q=0.8'), 'de-DE');
+  assert.equal(germanFor('en-DE'), 'de-DE');
+  assert.equal(germanFor('en', 'de-DE'), 'de-DE', 'the remembered German wins');
+  assert.equal(germanFor(null), 'de-CH');
+});
+
+test('language menu: an article missing in a language links that language\'s news list', async () => {
   const { languagePath } = await import('../src/lib/i18n.js');
-  const gaps = { 'joomla-automatisch-uebersetzen': ['de-ch'] };
-  assert.equal(languagePath('it', '/news/joomla-automatisch-uebersetzen', gaps), '/it/news');
-  assert.equal(languagePath('en', '/news/joomla-automatisch-uebersetzen', gaps), '/en/news');
-  // de-de and gsw-zh show de-ch's articles
-  assert.equal(languagePath('de-de', '/news/joomla-automatisch-uebersetzen', gaps), '/de-de/news/joomla-automatisch-uebersetzen');
-  assert.equal(languagePath('gsw-zh', '/news/joomla-automatisch-uebersetzen', gaps), '/gsw-zh/news/joomla-automatisch-uebersetzen');
-  // articles in every news language, other pages: unchanged
-  assert.equal(languagePath('it', '/news/website-speed', gaps), '/it/news/website-speed');
-  assert.equal(languagePath('it', '/integrations/joomla', gaps), '/it/integrations/joomla');
-  assert.equal(languagePath('it', '', gaps), '/it');
-  assert.equal(languagePath('it', '/news', gaps), '/it/news');
+  const gaps = { 'joomla-automatisch-uebersetzen': ['de-DE', 'de-CH'] };
+  assert.equal(languagePath('fr', '/news/joomla-automatisch-uebersetzen', gaps), '/fr/news');
+  assert.equal(languagePath('de-DE', '/news/joomla-automatisch-uebersetzen', gaps), '/de-DE/news/joomla-automatisch-uebersetzen');
+  assert.equal(languagePath('fr', '/news/everywhere', gaps), '/fr/news/everywhere');
+  assert.equal(languagePath('it', '/pricing', gaps), '/it/pricing');
+});
+
+test('German for Germany: every text of the Swiss table, in Germany\'s spelling', async () => {
+  const { strings } = await import('../src/lib/i18n.js');
+  const swiss = strings('de-CH');
+  const germany = strings('de-DE');
+  assert.deepEqual(Object.keys(germany), Object.keys(swiss));
+  for (const key of Object.keys(swiss)) {
+    assert.doesNotMatch(germany[key], /[«»‹›]/, `${key}: German quotation marks`);
+    assert.deepEqual(placeholders(germany[key]), placeholders(swiss[key]), `${key}: placeholders`);
+    assert.deepEqual(urls(germany[key]), urls(swiss[key]), `${key}: links`);
+    assert.doesNotMatch(swiss[key], /ß/, `${key}: Swiss spelling has no ß`);
+  }
+  assert.notDeepEqual(germany, swiss);
+  for (const locale of ['en', 'fr', 'it']) assert.equal(Object.keys(strings(locale)).length, Object.keys(swiss).length, locale);
+});
+
+test('links in texts: an article the language lacks, and full addresses with an old code', async () => {
+  const { existingArticleHref, currentSiteUrl } = await import('../src/lib/i18n.js');
+  const gaps = { 'kotlin-sdk': ['en'], 'contao-uebersetzen': ['de-DE', 'de-CH'] };
+  assert.equal(existingArticleHref('/fr/news/kotlin-sdk#install', 'fr', gaps), '/en/news/kotlin-sdk#install');
+  assert.equal(existingArticleHref('/it/news/contao-uebersetzen', 'it', gaps), '/de-DE/news/contao-uebersetzen');
+  assert.equal(existingArticleHref('/de-CH/news/contao-uebersetzen', 'de-CH', gaps), '/de-CH/news/contao-uebersetzen');
+  assert.equal(existingArticleHref('/fr/news/everywhere', 'fr', gaps), '/fr/news/everywhere');
+  assert.equal(existingArticleHref('/fr/pricing', 'fr', gaps), '/fr/pricing');
+  assert.equal(currentSiteUrl('https://integrations.supertext.com/de-ch/sdk'), 'https://integrations.supertext.com/de-CH/sdk');
+  assert.equal(currentSiteUrl('https://integrations.supertext.com/de-de'), 'https://integrations.supertext.com/de-DE');
+  assert.equal(currentSiteUrl('https://integrations.supertext.com/llms.txt'), 'https://integrations.supertext.com/llms.txt');
+  assert.equal(currentSiteUrl('https://www.supertext.com/de-ch/x'), 'https://www.supertext.com/de-ch/x');
 });

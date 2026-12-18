@@ -6,14 +6,12 @@ export default function LogoStrip({ block }) {
   if (!logos.length) return null;
   return (
     <section className="section">
-      <div className="container">
-        <SectionHead title={block.title} />
-        <div className="logos">
-          {logos.map((logo) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={logo.id} src={mediaUrl(logo)} alt={logo.alternativeText || logo.name || ''} loading="lazy" />
-          ))}
-        </div>
+      <SectionHead title={block.title} />
+      <div className="logos">
+        {logos.map((logo) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={logo.id} src={mediaUrl(logo)} alt={logo.alternativeText || logo.name || ''} loading="lazy" />
+        ))}
       </div>
     </section>
   );
